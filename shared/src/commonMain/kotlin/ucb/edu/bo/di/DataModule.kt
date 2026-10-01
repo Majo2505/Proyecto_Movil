@@ -3,6 +3,10 @@ package ucb.edu.bo.di
 import org.koin.dsl.module
 import ucb.edu.bo.home.data.datasource.HomeDataSource
 import ucb.edu.bo.mood.data.datasource.MockMoodDataSource
+import ucb.edu.bo.places.data.datasource.MockPlacesDataSource
+import ucb.edu.bo.places.data.datasource.PlacesDataSource
+import ucb.edu.bo.places.data.repository.PlacesRepositoryImpl
+import ucb.edu.bo.places.domain.repository.PlacesRepository
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
 import ucb.edu.bo.mood.data.repository.MoodRepositoryImpl
 import ucb.edu.bo.mood.domain.repository.MoodRepository
@@ -22,6 +26,9 @@ val dataModule = module {
     // Mood
     single<MoodDataSource> { MockMoodDataSource() }
     single<MoodRepository> { MoodRepositoryImpl(get()) }
+    // Places
+    single<PlacesDataSource> { MockPlacesDataSource() }
+    single<PlacesRepository> { PlacesRepositoryImpl(get()) }
     // Suggestions
     single<SuggestionsDataSource> { MockSuggestionsDataSource() }
     single<SuggestionsRepository> { SuggestionsRepositoryImpl(get()) }
