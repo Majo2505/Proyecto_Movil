@@ -1,0 +1,142 @@
+package ucb.edu.bo.suggestions.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.CategoryChip
+import ucb.edu.bo.core.designsystem.components.CategoryIcon
+import ucb.edu.bo.core.designsystem.components.CategoryTag
+import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.PlaceLabel
+import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.SmallButton
+import ucb.edu.bo.suggestions.domain.model.Suggestion
+
+@Composable
+fun SuggestionsScreen(
+    initialCategory: Category?,
+    onNavigateToPlaces: () -> Unit,
+    viewModel: SuggestionsViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(initialCategory) {
+        viewModel.emitEvent(SuggestionsEvent.OnInitialCategory(initialCategory))
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                SuggestionsEffect.NavigateToPlaces -> onNavigateToPlaces()
+            }
+        }
+    }
+
+    SuggestionsContent(state = state, onEvent = viewModel::emitEvent)
+}
+
+@Composable
+fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            ScreenTitle("BreakU")
+            IconButton(onClick = { onEvent(SuggestionsEvent.OnSearchClick) }, modifier = Modifier.align(Alignment.CenterEnd)) {
+                Icon(Icons.Filled.Search, contentDescription = "Buscar lugares")
+            }
+        }
+        Text(
+            "Sugerencias para tu descanso",
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        )
+
+        // Filtro por duración
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(DurationFilters) { minutes ->
+                CategoryChip(
+                    category = Category.ESTUDIO,
+                    selected = state.maxMinutes == minutes,
+                    onClick = { onEvent(SuggestionsEvent.OnDurationClick(minutes)) },
+                    label = "≤ $minutes min",
+                )
+            }
+        }
+        // Filtro por categoría
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+            items(Category.entries) { category ->
+                CategoryChip(
+                    category = category,
+                    selected = state.category == category,
+                    onClick = { onEvent(SuggestionsEvent.OnCategoryClick(category)) },
+                )
+            }
+        }
+
+        val visible = state.visible
+        if (visible.isEmpty()) {
+            Text(
+                "No hay sugerencias con estos filtros",
+                color = NeutroMedio,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
+            )
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                items(visible, key = { it.id }) { s ->
+                    SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionCard(suggestion: Suggestion, onStart: () -> Unit) {
+    BreakUCard {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CategoryTag(suggestion.category)
+                    PlaceLabel(suggestion.place)
+                }
+                Text(suggestion.title, style = MaterialTheme.typography.titleMedium)
+                Text(suggestion.description, style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+            }
+            CategoryIcon(suggestion.category)
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DurationLabel(suggestion.minutes, suggestion.category)
+            SmallButton("Start", onClick = onStart)
+        }
+    }
+}

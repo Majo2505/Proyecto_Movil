@@ -5,6 +5,7 @@ import org.koin.dsl.module
 import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
+import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
 
 /** Casos de uso (singleOf). */
 val domainModule = module {
@@ -13,4 +14,6 @@ val domainModule = module {
     singleOf(::GetHomeSuggestionsUseCase)
     // Mood
     singleOf(::GetMoodsUseCase)
+    // Suggestions
+    singleOf(::GetSuggestionsUseCase)
 }

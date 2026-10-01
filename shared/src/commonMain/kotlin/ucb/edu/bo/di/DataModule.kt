@@ -6,6 +6,10 @@ import ucb.edu.bo.mood.data.datasource.MockMoodDataSource
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
 import ucb.edu.bo.mood.data.repository.MoodRepositoryImpl
 import ucb.edu.bo.mood.domain.repository.MoodRepository
+import ucb.edu.bo.suggestions.data.datasource.MockSuggestionsDataSource
+import ucb.edu.bo.suggestions.data.datasource.SuggestionsDataSource
+import ucb.edu.bo.suggestions.data.repository.SuggestionsRepositoryImpl
+import ucb.edu.bo.suggestions.domain.repository.SuggestionsRepository
 import ucb.edu.bo.home.data.datasource.MockHomeDataSource
 import ucb.edu.bo.home.data.repository.HomeRepositoryImpl
 import ucb.edu.bo.home.domain.repository.HomeRepository
@@ -18,4 +22,7 @@ val dataModule = module {
     // Mood
     single<MoodDataSource> { MockMoodDataSource() }
     single<MoodRepository> { MoodRepositoryImpl(get()) }
+    // Suggestions
+    single<SuggestionsDataSource> { MockSuggestionsDataSource() }
+    single<SuggestionsRepository> { SuggestionsRepositoryImpl(get()) }
 }

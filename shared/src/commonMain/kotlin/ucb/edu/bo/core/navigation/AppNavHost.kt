@@ -15,6 +15,9 @@ import androidx.navigation.compose.rememberNavController
 import ucb.edu.bo.core.designsystem.components.PlaceholderScreen
 import ucb.edu.bo.home.presentation.HomeScreen
 import ucb.edu.bo.mood.presentation.MoodScreen
+import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
+import ucb.edu.bo.core.designsystem.Category
+import androidx.navigation.toRoute
 
 /** Mood es una pantalla de flujo: se oculta la barra inferior. */
 @Composable
@@ -68,7 +71,13 @@ fun AppNavHost() {
                     },
                 )
             }
-            composable<NavRoute.Suggestions> { PlaceholderScreen("Sugerencias") }
+            composable<NavRoute.Suggestions> { entry ->
+                val route = entry.toRoute<NavRoute.Suggestions>()
+                SuggestionsScreen(
+                    initialCategory = route.category?.let { name -> Category.entries.firstOrNull { it.name == name } },
+                    onNavigateToPlaces = { navController.navigate(NavRoute.Places) },
+                )
+            }
             composable<NavRoute.Places> { PlaceholderScreen("Lugares") }
             composable<NavRoute.Social> { PlaceholderScreen("Social") }
             composable<NavRoute.Discover> { PlaceholderScreen("Descubre") }
