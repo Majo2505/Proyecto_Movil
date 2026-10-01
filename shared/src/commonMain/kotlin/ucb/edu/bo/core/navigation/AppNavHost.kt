@@ -1,0 +1,62 @@
+package ucb.edu.bo.core.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import ucb.edu.bo.core.designsystem.components.PlaceholderScreen
+
+/** Mood es una pantalla de flujo: se oculta la barra inferior. */
+@Composable
+fun AppNavHost() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destination = backStackEntry?.destination
+
+    val currentTab = BottomTab.entries.firstOrNull { tab ->
+        destination?.hasRoute(tab.route::class) == true ||
+            (tab == BottomTab.SUGERENCIAS && destination?.hasRoute(NavRoute.Places::class) == true)
+    }
+    val showBottomBar = destination != null && !destination.hasRoute(NavRoute.Mood::class)
+
+    Scaffold(
+        containerColor = Color.White,
+        bottomBar = {
+            if (showBottomBar) {
+                BreakUBottomBar(
+                    selectedTab = currentTab,
+                    onTabClick = { tab ->
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = NavRoute.Home,
+            modifier = Modifier.padding(padding),
+        ) {
+            // Cada feature reemplaza su placeholder al implementarse
+            composable<NavRoute.Home> { PlaceholderScreen("Inicio") }
+            composable<NavRoute.Mood> { PlaceholderScreen("Mood") }
+            composable<NavRoute.Suggestions> { PlaceholderScreen("Sugerencias") }
+            composable<NavRoute.Places> { PlaceholderScreen("Lugares") }
+            composable<NavRoute.Social> { PlaceholderScreen("Social") }
+            composable<NavRoute.Discover> { PlaceholderScreen("Descubre") }
+            composable<NavRoute.Profile> { PlaceholderScreen("Perfil") }
+        }
+    }
+}
