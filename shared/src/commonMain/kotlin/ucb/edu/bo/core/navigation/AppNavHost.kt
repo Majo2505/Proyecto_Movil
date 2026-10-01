@@ -14,6 +14,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ucb.edu.bo.core.designsystem.components.PlaceholderScreen
 import ucb.edu.bo.home.presentation.HomeScreen
+import ucb.edu.bo.mood.presentation.MoodScreen
 
 /** Mood es una pantalla de flujo: se oculta la barra inferior. */
 @Composable
@@ -59,7 +60,14 @@ fun AppNavHost() {
                     },
                 )
             }
-            composable<NavRoute.Mood> { PlaceholderScreen("Mood") }
+            composable<NavRoute.Mood> {
+                MoodScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToSuggestions = { category ->
+                        navController.navigate(NavRoute.Suggestions(category.name))
+                    },
+                )
+            }
             composable<NavRoute.Suggestions> { PlaceholderScreen("Sugerencias") }
             composable<NavRoute.Places> { PlaceholderScreen("Lugares") }
             composable<NavRoute.Social> { PlaceholderScreen("Social") }
