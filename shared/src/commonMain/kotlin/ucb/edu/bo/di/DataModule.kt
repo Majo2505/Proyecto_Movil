@@ -1,6 +1,10 @@
 package ucb.edu.bo.di
 
 import org.koin.dsl.module
+import ucb.edu.bo.discover.data.datasource.DiscoverDataSource
+import ucb.edu.bo.discover.data.datasource.MockDiscoverDataSource
+import ucb.edu.bo.discover.data.repository.DiscoverRepositoryImpl
+import ucb.edu.bo.discover.domain.repository.DiscoverRepository
 import ucb.edu.bo.home.data.datasource.HomeDataSource
 import ucb.edu.bo.mood.data.datasource.MockMoodDataSource
 import ucb.edu.bo.places.data.datasource.MockPlacesDataSource
@@ -36,6 +40,9 @@ val dataModule = module {
     // Social
     single<SocialDataSource> { MockSocialDataSource() }
     single<SocialRepository> { SocialRepositoryImpl(get()) }
+    // Discover
+    single<DiscoverDataSource> { MockDiscoverDataSource() }
+    single<DiscoverRepository> { DiscoverRepositoryImpl(get()) }
     // Suggestions
     single<SuggestionsDataSource> { MockSuggestionsDataSource() }
     single<SuggestionsRepository> { SuggestionsRepositoryImpl(get()) }

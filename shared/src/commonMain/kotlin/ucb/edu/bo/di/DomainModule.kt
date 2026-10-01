@@ -2,6 +2,7 @@ package ucb.edu.bo.di
 
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
@@ -22,6 +23,8 @@ val domainModule = module {
     // Social
     singleOf(::GetSocialActivitiesUseCase)
     singleOf(::JoinActivityUseCase)
+    // Discover
+    singleOf(::GetEventsUseCase)
     // Suggestions
     singleOf(::GetSuggestionsUseCase)
 }

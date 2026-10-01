@@ -1,0 +1,9 @@
+package ucb.edu.bo.discover.domain.usecase
+
+import ucb.edu.bo.discover.domain.model.EventTab
+import ucb.edu.bo.discover.domain.model.UniversityEvent
+import ucb.edu.bo.discover.domain.repository.DiscoverRepository
+
+class GetEventsUseCase(private val repository: DiscoverRepository) {
+    suspend operator fun invoke(tab: EventTab): List<UniversityEvent> = repository.getEvents(tab)
+}

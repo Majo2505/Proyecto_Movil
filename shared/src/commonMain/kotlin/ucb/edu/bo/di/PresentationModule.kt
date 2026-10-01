@@ -2,6 +2,7 @@ package ucb.edu.bo.di
 
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import ucb.edu.bo.discover.presentation.DiscoverViewModel
 import ucb.edu.bo.home.presentation.HomeViewModel
 import ucb.edu.bo.mood.presentation.MoodViewModel
 import ucb.edu.bo.places.presentation.PlacesViewModel
@@ -15,4 +16,5 @@ val presentationModule = module {
     viewModelOf(::SuggestionsViewModel)
     viewModelOf(::PlacesViewModel)
     viewModelOf(::SocialViewModel)
+    viewModelOf(::DiscoverViewModel)
 }
