@@ -13,11 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import ucb.edu.bo.core.designsystem.components.PlaceholderScreen
 import ucb.edu.bo.discover.presentation.DiscoverScreen
 import ucb.edu.bo.home.presentation.HomeScreen
 import ucb.edu.bo.mood.presentation.MoodScreen
 import ucb.edu.bo.places.presentation.PlacesScreen
+import ucb.edu.bo.profile.presentation.ProfileScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 import ucb.edu.bo.core.designsystem.Category
@@ -58,7 +58,6 @@ fun AppNavHost() {
             startDestination = NavRoute.Home,
             modifier = Modifier.padding(padding).statusBarsPadding(),
         ) {
-            // Cada feature reemplaza su placeholder al implementarse
             composable<NavRoute.Home> {
                 HomeScreen(
                     onNavigateToMood = { navController.navigate(NavRoute.Mood) },
@@ -85,7 +84,7 @@ fun AppNavHost() {
             composable<NavRoute.Places> { PlacesScreen() }
             composable<NavRoute.Social> { SocialScreen() }
             composable<NavRoute.Discover> { DiscoverScreen() }
-            composable<NavRoute.Profile> { PlaceholderScreen("Perfil") }
+            composable<NavRoute.Profile> { ProfileScreen() }
         }
     }
 }
