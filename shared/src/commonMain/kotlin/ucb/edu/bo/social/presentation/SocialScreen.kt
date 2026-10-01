@@ -1,0 +1,106 @@
+package ucb.edu.bo.social.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import ucb.edu.bo.core.designsystem.ColorMarca
+import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.CategoryTag
+import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.PlaceLabel
+import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.SmallButton
+import ucb.edu.bo.social.domain.model.SocialActivity
+
+@Composable
+fun SocialScreen(viewModel: SocialViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    SocialContent(state = state, onEvent = viewModel::emitEvent)
+}
+
+@Composable
+fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            ScreenTitle("BreakU")
+            Text(
+                "Mira qué están haciendo otros",
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                "Únete a actividades en curso o inicia una",
+                style = MaterialTheme.typography.bodySmall,
+                color = NeutroMedio,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            )
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 80.dp)) {
+                items(state.activities, key = { it.id }) { a ->
+                    ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = { onEvent(SocialEvent.OnCreateClick) },
+            shape = CircleShape,
+            containerColor = ColorMarca,
+            contentColor = Color.White,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Crear actividad")
+        }
+    }
+}
+
+@Composable
+private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
+    BreakUCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CategoryTag(activity.category)
+            PlaceLabel(activity.place)
+        }
+        Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        Text(activity.description, style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                DurationLabel(activity.minutes, activity.category)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(Icons.Filled.Groups, null, tint = NeutroMedio, modifier = Modifier.size(14.dp))
+                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+                }
+            }
+            SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin)
+        }
+    }
+}

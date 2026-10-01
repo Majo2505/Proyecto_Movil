@@ -17,6 +17,7 @@ import ucb.edu.bo.core.designsystem.components.PlaceholderScreen
 import ucb.edu.bo.home.presentation.HomeScreen
 import ucb.edu.bo.mood.presentation.MoodScreen
 import ucb.edu.bo.places.presentation.PlacesScreen
+import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 import ucb.edu.bo.core.designsystem.Category
 import androidx.navigation.toRoute
@@ -81,7 +82,7 @@ fun AppNavHost() {
                 )
             }
             composable<NavRoute.Places> { PlacesScreen() }
-            composable<NavRoute.Social> { PlaceholderScreen("Social") }
+            composable<NavRoute.Social> { SocialScreen() }
             composable<NavRoute.Discover> { PlaceholderScreen("Descubre") }
             composable<NavRoute.Profile> { PlaceholderScreen("Perfil") }
         }
