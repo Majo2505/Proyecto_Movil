@@ -1,6 +1,6 @@
 package ucb.edu.bo.places.presentation
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.places.domain.model.CampusPlace
 
 data class PlacesState(

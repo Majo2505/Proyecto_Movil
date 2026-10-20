@@ -1,6 +1,6 @@
 package ucb.edu.bo.home.presentation
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.home.domain.model.Gap
 import ucb.edu.bo.home.domain.model.HomeSuggestion
 

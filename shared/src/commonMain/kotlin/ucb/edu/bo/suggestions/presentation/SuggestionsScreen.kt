@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip

@@ -1,6 +1,6 @@
 package ucb.edu.bo.discover.data.datasource
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 

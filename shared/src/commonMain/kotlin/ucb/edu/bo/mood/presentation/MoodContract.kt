@@ -1,6 +1,6 @@
 package ucb.edu.bo.mood.presentation
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.mood.domain.model.Mood
 
 data class MoodState(

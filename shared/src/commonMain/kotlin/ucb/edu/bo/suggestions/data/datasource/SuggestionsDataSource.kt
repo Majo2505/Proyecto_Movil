@@ -1,6 +1,6 @@
 package ucb.edu.bo.suggestions.data.datasource
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.suggestions.domain.model.Suggestion
 
 interface SuggestionsDataSource {

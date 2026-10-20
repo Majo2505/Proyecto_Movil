@@ -1,6 +1,6 @@
 package ucb.edu.bo.home.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 data class HomeSuggestion(
     val id: Int,

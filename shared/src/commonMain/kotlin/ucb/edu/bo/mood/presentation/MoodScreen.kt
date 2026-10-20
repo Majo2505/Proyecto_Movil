@@ -1,5 +1,9 @@
 package ucb.edu.bo.mood.presentation
 
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.light
+import ucb.edu.bo.core.designsystem.tint
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.ColorMarca
 import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.PrimaryButton

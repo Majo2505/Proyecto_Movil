@@ -1,6 +1,6 @@
 package ucb.edu.bo.suggestions.presentation
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.suggestions.domain.model.Suggestion
 
 /** Duraciones máximas disponibles como filtro. */

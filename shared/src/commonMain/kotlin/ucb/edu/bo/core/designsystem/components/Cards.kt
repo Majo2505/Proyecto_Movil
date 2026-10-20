@@ -1,5 +1,7 @@
 package ucb.edu.bo.core.designsystem.components
 
+import ucb.edu.bo.core.designsystem.main
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.ColorMarca
 import ucb.edu.bo.core.designsystem.NeutroMedio
 

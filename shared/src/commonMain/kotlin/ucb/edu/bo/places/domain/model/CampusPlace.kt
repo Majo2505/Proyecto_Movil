@@ -1,6 +1,6 @@
 package ucb.edu.bo.places.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 /** Actividad asociada a un lugar del campus. */
 data class CampusPlace(

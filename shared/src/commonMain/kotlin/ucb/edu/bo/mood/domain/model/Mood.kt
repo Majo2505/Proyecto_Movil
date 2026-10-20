@@ -1,6 +1,6 @@
 package ucb.edu.bo.mood.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 /** Estado de ánimo y la categoría de descanso que sugiere. */
 enum class Mood(val label: String, val category: Category) {

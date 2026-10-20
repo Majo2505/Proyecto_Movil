@@ -1,5 +1,8 @@
 package ucb.edu.bo.discover.presentation
 
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.tint
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
