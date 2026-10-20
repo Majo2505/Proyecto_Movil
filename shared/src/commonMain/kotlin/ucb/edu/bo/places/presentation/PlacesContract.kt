@@ -7,6 +7,8 @@ data class PlacesState(
     val all: List<CampusPlace> = emptyList(),
     val query: String = "",
     val category: Category? = null,
+    val isLoading: Boolean = true,
+    val error: String? = null,
 ) {
     val visible: List<CampusPlace>
         get() = all.filter { p ->
@@ -19,4 +21,6 @@ sealed interface PlacesEvent {
     data class OnQueryChange(val query: String) : PlacesEvent
 
     data class OnCategoryClick(val category: Category) : PlacesEvent
+
+    data object OnRetry : PlacesEvent
 }

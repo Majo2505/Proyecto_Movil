@@ -17,11 +17,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BreakUSearchBar
 import ucb.edu.bo.core.designsystem.components.CategoryChip
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
+import ucb.edu.bo.core.domain.Category
 
 @Composable
 fun PlacesScreen(viewModel: PlacesViewModel = koinViewModel()) {
@@ -49,16 +51,17 @@ fun PlacesContent(state: PlacesState, onEvent: (PlacesEvent) -> Unit) {
         }
 
         val visible = state.visible
-        if (visible.isEmpty()) {
-            Text(
+        when {
+            state.isLoading -> LoadingView()
+            state.error != null -> ErrorView(state.error, onRetry = { onEvent(PlacesEvent.OnRetry) })
+            visible.isEmpty() -> Text(
                 "No se encontraron lugares",
                 color = NeutroMedio,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
             )
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                 items(visible, key = { it.id }) { p ->
                     ActivityRow(title = p.name, place = p.place, minutes = p.minutes, category = p.category)
                 }

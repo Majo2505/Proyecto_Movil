@@ -15,7 +15,7 @@ class PlacesViewModel(private val getPlaces: GetPlacesUseCase) : ViewModel() {
     val state: StateFlow<PlacesState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch { _state.update { it.copy(all = getPlaces()) } }
+        load()
     }
 
     fun emitEvent(event: PlacesEvent) {
@@ -25,6 +25,22 @@ class PlacesViewModel(private val getPlaces: GetPlacesUseCase) : ViewModel() {
             is PlacesEvent.OnCategoryClick -> _state.update {
                 it.copy(category = if (it.category == event.category) null else event.category)
             }
+            PlacesEvent.OnRetry -> load()
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            getPlaces()
+                .onSuccess { list ->
+                    _state.update { it.copy(all = list, isLoading = false) }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los lugares")
+                    }
+                }
         }
     }
 }
