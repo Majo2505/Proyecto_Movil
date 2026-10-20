@@ -20,7 +20,7 @@ class SuggestionsViewModel(private val getSuggestions: GetSuggestionsUseCase) : 
     val effect = _effect.receiveAsFlow()
 
     init {
-        viewModelScope.launch { _state.update { it.copy(all = getSuggestions()) } }
+        load()
     }
 
     fun emitEvent(event: SuggestionsEvent) {
@@ -35,6 +35,22 @@ class SuggestionsViewModel(private val getSuggestions: GetSuggestionsUseCase) : 
             }
             is SuggestionsEvent.OnStartClick -> Unit // Placeholder: aún no hay temporizador
             SuggestionsEvent.OnSearchClick -> viewModelScope.launch { _effect.send(SuggestionsEffect.NavigateToPlaces) }
+            SuggestionsEvent.OnRetry -> load()
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            getSuggestions()
+                .onSuccess { list ->
+                    _state.update { it.copy(all = list, isLoading = false) }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar las sugerencias")
+                    }
+                }
         }
     }
 }

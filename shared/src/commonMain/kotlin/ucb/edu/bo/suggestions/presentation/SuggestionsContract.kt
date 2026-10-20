@@ -10,6 +10,8 @@ data class SuggestionsState(
     val all: List<Suggestion> = emptyList(),
     val category: Category? = null,
     val maxMinutes: Int? = null,
+    val isLoading: Boolean = true,
+    val error: String? = null,
 ) {
     val visible: List<Suggestion>
         get() = all.filter { s ->
@@ -28,6 +30,8 @@ sealed interface SuggestionsEvent {
     data class OnStartClick(val suggestionId: Int) : SuggestionsEvent
 
     data object OnSearchClick : SuggestionsEvent
+
+    data object OnRetry : SuggestionsEvent
 }
 
 sealed interface SuggestionsEffect {
