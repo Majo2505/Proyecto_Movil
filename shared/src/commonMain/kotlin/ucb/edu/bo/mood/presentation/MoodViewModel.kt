@@ -20,7 +20,7 @@ class MoodViewModel(private val getMoods: GetMoodsUseCase) : ViewModel() {
     val effect = _effect.receiveAsFlow()
 
     init {
-        viewModelScope.launch { _state.update { it.copy(moods = getMoods()) } }
+        load()
     }
 
     fun emitEvent(event: MoodEvent) {
@@ -30,6 +30,22 @@ class MoodViewModel(private val getMoods: GetMoodsUseCase) : ViewModel() {
                 send(MoodEffect.NavigateToSuggestions(mood.category))
             }
             MoodEvent.OnBackClick -> send(MoodEffect.NavigateBack)
+            MoodEvent.OnRetry -> load()
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            getMoods()
+                .onSuccess { moods ->
+                    _state.update { it.copy(moods = moods, isLoading = false) }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los estados de ánimo")
+                    }
+                }
         }
     }
 
