@@ -96,7 +96,16 @@ fun AppNavHost() {
             composable<NavRoute.Places> { PlacesScreen() }
             composable<NavRoute.Social> { SocialScreen() }
             composable<NavRoute.Discover> { DiscoverScreen() }
-            composable<NavRoute.Profile> { ProfileScreen() }
+            composable<NavRoute.Profile> {
+                ProfileScreen(
+                    onNavigateToLogin = {
+                        // Vacia todo el historial: despues de cerrar sesion no se puede volver con "atras"
+                        navController.navigate(NavRoute.Login) {
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                        }
+                    },
+                )
+            }
         }
     }
 }
