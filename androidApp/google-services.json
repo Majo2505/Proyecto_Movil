@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "291392364254",
+    "project_id": "breaku-ucb",
+    "storage_bucket": "breaku-ucb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:291392364254:android:204a4cacb40110f330ec4f",
+        "android_client_info": {
+          "package_name": "ucb.edu.bo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhUQI0X2fRRGX_tF5RaIHbsflNXHtofaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:291392364254:android:4f694378f006116830ec4f",
+        "android_client_info": {
+          "package_name": "ucb.edu.bo.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAhUQI0X2fRRGX_tF5RaIHbsflNXHtofaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
