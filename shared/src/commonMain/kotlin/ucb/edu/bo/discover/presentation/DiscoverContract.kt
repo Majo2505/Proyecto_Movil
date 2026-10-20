@@ -6,10 +6,14 @@ import ucb.edu.bo.discover.domain.model.UniversityEvent
 data class DiscoverState(
     val selectedTab: EventTab = EventTab.HOY,
     val events: List<UniversityEvent> = emptyList(),
+    val isLoading: Boolean = true,
+    val error: String? = null,
 )
 
 sealed interface DiscoverEvent {
     data class OnTabSelected(val tab: EventTab) : DiscoverEvent
 
     data class OnDetailsClick(val eventId: Int) : DiscoverEvent
+
+    data object OnRetry : DiscoverEvent
 }

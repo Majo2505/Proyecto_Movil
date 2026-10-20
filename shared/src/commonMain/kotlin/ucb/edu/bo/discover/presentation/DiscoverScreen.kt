@@ -1,8 +1,5 @@
 package ucb.edu.bo.discover.presentation
 
-import ucb.edu.bo.core.designsystem.main
-import ucb.edu.bo.core.designsystem.tint
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +32,14 @@ import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.ColorMarca
 import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.core.designsystem.components.icon
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.tint
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
@@ -72,12 +73,16 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
                 )
             }
         }
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(vertical = 12.dp),
-        ) {
-            items(state.events, key = { it.id }) { e ->
-                EventCard(e, onDetails = { onEvent(DiscoverEvent.OnDetailsClick(e.id)) })
+        when {
+            state.isLoading -> LoadingView()
+            state.error != null -> ErrorView(state.error, onRetry = { onEvent(DiscoverEvent.OnRetry) })
+            else -> LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
+            ) {
+                items(state.events, key = { it.id }) { e ->
+                    EventCard(e, onDetails = { onEvent(DiscoverEvent.OnDetailsClick(e.id)) })
+                }
             }
         }
     }
