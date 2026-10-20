@@ -5,9 +5,9 @@ import ucb.edu.bo.home.domain.model.HomeSuggestion
 import ucb.edu.bo.home.domain.repository.HomeRepository
 
 class GetCurrentGapUseCase(private val repository: HomeRepository) {
-    suspend operator fun invoke(): Gap = repository.getCurrentGap()
+    suspend operator fun invoke(): Result<Gap> = repository.getCurrentGap()
 }
 
 class GetHomeSuggestionsUseCase(private val repository: HomeRepository) {
-    suspend operator fun invoke(): List<HomeSuggestion> = repository.getSuggestions()
+    suspend operator fun invoke(): Result<List<HomeSuggestion>> = repository.getSuggestions()
 }

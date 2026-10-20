@@ -30,14 +30,16 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.ColorMarca
 import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BrandCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CircularPercent
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SectionHeader
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.home.domain.model.Gap
 
 @Composable
@@ -68,27 +70,33 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     ) {
         ScreenTitle("BreakU")
 
-        state.gap?.let { GapCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
+        when {
+            state.isLoading -> LoadingView()
+            state.error != null -> ErrorView(state.error, onRetry = { onEvent(HomeEvent.OnRetry) })
+            else -> {
+                state.gap?.let { GapCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
 
-        Spacer(Modifier.height(4.dp))
-        Text("¿Cómo te sientes?", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            CategoryChip(Category.ESTUDIO, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.ESTUDIO)) })
-            CategoryChip(Category.RELAX, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.RELAX)) })
-            Text(
-                "Elige tu mood",
-                style = MaterialTheme.typography.bodyMedium,
-                color = ColorMarca,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier.clickable { onEvent(HomeEvent.OnMoodClick) },
-            )
-        }
+                Spacer(Modifier.height(4.dp))
+                Text("¿Cómo te sientes?", style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CategoryChip(Category.ESTUDIO, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.ESTUDIO)) })
+                    CategoryChip(Category.RELAX, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.RELAX)) })
+                    Text(
+                        "Elige tu mood",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ColorMarca,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { onEvent(HomeEvent.OnMoodClick) },
+                    )
+                }
 
-        SectionHeader("Sugerencias para ti", actionText = "See All", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
-        state.suggestions.forEach { s ->
-            ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                SectionHeader("Sugerencias para ti", actionText = "See All", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
+                state.suggestions.forEach { s ->
+                    ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                }
+                Spacer(Modifier.height(8.dp))
+            }
         }
-        Spacer(Modifier.height(8.dp))
     }
 }
 

@@ -24,9 +24,7 @@ class HomeViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-            _state.update { it.copy(gap = getCurrentGap(), suggestions = getSuggestions()) }
-        }
+        load()
     }
 
     fun emitEvent(event: HomeEvent) {
@@ -34,7 +32,25 @@ class HomeViewModel(
             is HomeEvent.OnCategoryClick -> send(HomeEffect.NavigateToSuggestions(event.category))
             HomeEvent.OnMoodClick -> send(HomeEffect.NavigateToMood)
             HomeEvent.OnSeeAllClick -> send(HomeEffect.NavigateToSuggestions(null))
-            HomeEvent.OnCalendarClick -> Unit // Placeholder: aún no hay calendario
+            HomeEvent.OnCalendarClick -> Unit // Placeholder: aun no hay calendario
+            HomeEvent.OnRetry -> load()
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            val gapResult = getCurrentGap()
+            val suggestionsResult = getSuggestions()
+            val failure = gapResult.exceptionOrNull() ?: suggestionsResult.exceptionOrNull()
+            _state.update {
+                it.copy(
+                    gap = gapResult.getOrNull(),
+                    suggestions = suggestionsResult.getOrDefault(emptyList()),
+                    isLoading = false,
+                    error = failure?.let { e -> e.message ?: "No se pudo cargar la información" },
+                )
+            }
         }
     }
 

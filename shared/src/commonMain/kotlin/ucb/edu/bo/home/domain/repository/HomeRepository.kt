@@ -4,7 +4,7 @@ import ucb.edu.bo.home.domain.model.Gap
 import ucb.edu.bo.home.domain.model.HomeSuggestion
 
 interface HomeRepository {
-    suspend fun getCurrentGap(): Gap
+    suspend fun getCurrentGap(): Result<Gap>
 
-    suspend fun getSuggestions(): List<HomeSuggestion>
+    suspend fun getSuggestions(): Result<List<HomeSuggestion>>
 }
