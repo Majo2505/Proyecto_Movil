@@ -25,16 +25,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.Category
 import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryIcon
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.suggestions.domain.model.Suggestion
 
 @Composable
@@ -98,16 +100,17 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
         }
 
         val visible = state.visible
-        if (visible.isEmpty()) {
-            Text(
+        when {
+            state.isLoading -> LoadingView()
+            state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
+            visible.isEmpty() -> Text(
                 "No hay sugerencias con estos filtros",
                 color = NeutroMedio,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
             )
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                 items(visible, key = { it.id }) { s ->
                     SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
                 }

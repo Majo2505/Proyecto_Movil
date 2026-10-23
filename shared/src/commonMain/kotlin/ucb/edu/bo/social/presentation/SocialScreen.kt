@@ -32,6 +32,8 @@ import ucb.edu.bo.core.designsystem.NeutroMedio
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
@@ -61,9 +63,26 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 80.dp)) {
-                items(state.activities, key = { it.id }) { a ->
-                    ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
+            when {
+                state.isLoading -> LoadingView()
+                state.error != null && state.activities.isEmpty() ->
+                    ErrorView(state.error, onRetry = { onEvent(SocialEvent.OnRetry) })
+                else -> {
+                    // Si falla "Unirse", la lista se conserva y se muestra el error arriba
+                    state.error?.let { message ->
+                        Text(
+                            message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        )
+                    }
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 80.dp)) {
+                        items(state.activities, key = { it.id }) { a ->
+                            ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
+                        }
+                    }
                 }
             }
         }

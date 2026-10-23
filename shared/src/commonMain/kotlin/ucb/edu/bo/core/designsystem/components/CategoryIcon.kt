@@ -1,5 +1,8 @@
 package ucb.edu.bo.core.designsystem.components
 
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.tint
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,7 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 val Category.icon: ImageVector
     get() = when (this) {

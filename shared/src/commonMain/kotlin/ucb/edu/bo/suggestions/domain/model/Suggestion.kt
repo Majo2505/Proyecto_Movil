@@ -1,6 +1,6 @@
 package ucb.edu.bo.suggestions.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 data class Suggestion(
     val id: Int,

@@ -1,6 +1,6 @@
 package ucb.edu.bo.social.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 data class SocialActivity(
     val id: Int,

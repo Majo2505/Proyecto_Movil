@@ -1,6 +1,6 @@
 package ucb.edu.bo.discover.domain.model
 
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 enum class EventTab(val label: String) {
     HOY("Hoy"),

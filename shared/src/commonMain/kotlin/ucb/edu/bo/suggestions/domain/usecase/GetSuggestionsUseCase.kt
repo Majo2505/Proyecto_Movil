@@ -4,5 +4,5 @@ import ucb.edu.bo.suggestions.domain.model.Suggestion
 import ucb.edu.bo.suggestions.domain.repository.SuggestionsRepository
 
 class GetSuggestionsUseCase(private val repository: SuggestionsRepository) {
-    suspend operator fun invoke(): List<Suggestion> = repository.getSuggestions()
+    suspend operator fun invoke(): Result<List<Suggestion>> = repository.getSuggestions()
 }

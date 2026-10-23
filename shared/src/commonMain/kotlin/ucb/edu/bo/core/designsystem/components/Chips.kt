@@ -1,5 +1,8 @@
 package ucb.edu.bo.core.designsystem.components
 
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.light
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 
 /** Chip de filtro por categoría; seleccionado = borde en el color principal. */
 @Composable

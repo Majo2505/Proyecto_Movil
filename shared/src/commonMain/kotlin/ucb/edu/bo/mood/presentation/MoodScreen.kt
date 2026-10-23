@@ -36,10 +36,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.Category
 import ucb.edu.bo.core.designsystem.ColorMarca
 import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
+import ucb.edu.bo.core.designsystem.light
+import ucb.edu.bo.core.designsystem.main
+import ucb.edu.bo.core.designsystem.tint
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.mood.domain.model.Mood
 
 @Composable
@@ -87,19 +92,25 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         )
 
-        // Cuadrícula 2x2
-        state.moods.chunked(2).forEach { row ->
-            Row(
-                Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                row.forEach { mood ->
-                    MoodCard(
-                        mood = mood,
-                        selected = mood == state.selected,
-                        onClick = { onEvent(MoodEvent.OnMoodSelected(mood)) },
-                        modifier = Modifier.weight(1f),
-                    )
+        when {
+            state.isLoading -> LoadingView()
+            state.error != null -> ErrorView(state.error, onRetry = { onEvent(MoodEvent.OnRetry) })
+            else -> {
+                // Cuadrícula 2x2
+                state.moods.chunked(2).forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        row.forEach { mood ->
+                            MoodCard(
+                                mood = mood,
+                                selected = mood == state.selected,
+                                onClick = { onEvent(MoodEvent.OnMoodSelected(mood)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
         }

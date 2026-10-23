@@ -19,15 +19,42 @@ class SocialViewModel(
     val state: StateFlow<SocialState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch { _state.update { it.copy(activities = getActivities()) } }
+        load()
     }
 
     fun emitEvent(event: SocialEvent) {
         when (event) {
-            is SocialEvent.OnJoinClick -> viewModelScope.launch {
-                _state.update { it.copy(activities = joinActivity(event.activityId)) }
-            }
+            is SocialEvent.OnJoinClick -> join(event.activityId)
             SocialEvent.OnCreateClick -> Unit // Placeholder: aún no se pueden crear actividades
+            SocialEvent.OnRetry -> load()
+        }
+    }
+
+    private fun load() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            getActivities()
+                .onSuccess { list ->
+                    _state.update { it.copy(activities = list, isLoading = false) }
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar las actividades")
+                    }
+                }
+        }
+    }
+
+    private fun join(activityId: Int) {
+        viewModelScope.launch {
+            joinActivity(activityId)
+                .onSuccess { list ->
+                    _state.update { it.copy(activities = list, error = null) }
+                }
+                .onFailure { e ->
+                    // La lista se conserva; solo se muestra el error
+                    _state.update { it.copy(error = e.message ?: "No se pudo unir a la actividad") }
+                }
         }
     }
 }

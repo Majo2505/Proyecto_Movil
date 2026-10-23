@@ -20,7 +20,7 @@ import ucb.edu.bo.places.presentation.PlacesScreen
 import ucb.edu.bo.profile.presentation.ProfileScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
-import ucb.edu.bo.core.designsystem.Category
+import ucb.edu.bo.core.domain.Category
 import androidx.navigation.toRoute
 
 /** Mood es una pantalla de flujo: se oculta la barra inferior. */

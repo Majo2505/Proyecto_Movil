@@ -4,5 +4,5 @@ import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
 interface DiscoverRepository {
-    suspend fun getEvents(tab: EventTab): List<UniversityEvent>
+    suspend fun getEvents(tab: EventTab): Result<List<UniversityEvent>>
 }
