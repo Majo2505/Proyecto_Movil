@@ -16,7 +16,10 @@ data class EventDocument(
     val category: String = "ESTUDIO",
     val tab: String = "HOY",
     val updatedAt: Long = 0,
-)
+) {
+    val isValid: Boolean
+        get() = id != 0 && title.isNotBlank()
+}
 
 class DiscoverFirestoreDataSource : RemoteStore<EventEntity> {
     private val store = FirestoreCollectionStore(
@@ -25,7 +28,7 @@ class DiscoverFirestoreDataSource : RemoteStore<EventEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<EventEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
+    override suspend fun getAll(): List<EventEntity> = store.getAll().filter { it.isValid }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<EventEntity>) = store.save(items.map { it.toDocument() })
 }

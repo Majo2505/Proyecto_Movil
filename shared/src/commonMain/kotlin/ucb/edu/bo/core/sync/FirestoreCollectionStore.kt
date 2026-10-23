@@ -12,7 +12,9 @@ class FirestoreCollectionStore<D : Any>(
     private val firestore by lazy { Firebase.firestore }
 
     suspend fun getAll(): List<D> =
-        firestore.collection(name).get().documents.map { it.data(serializer) }
+        firestore.collection(name).get().documents.mapNotNull { snapshot ->
+            runCatching { snapshot.data(serializer) }.getOrNull()
+        }
 
     suspend fun save(items: List<D>) {
         val collection = firestore.collection(name)

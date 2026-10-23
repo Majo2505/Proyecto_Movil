@@ -17,7 +17,10 @@ data class ActivityDocument(
     val people: Int = 0,
     val category: String = "ESTUDIO",
     val updatedAt: Long = 0,
-)
+) {
+    val isValid: Boolean
+        get() = id != 0 && title.isNotBlank()
+}
 
 class SocialFirestoreDataSource : RemoteStore<ActivityEntity> {
     private val store = FirestoreCollectionStore(
@@ -26,7 +29,7 @@ class SocialFirestoreDataSource : RemoteStore<ActivityEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<ActivityEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
+    override suspend fun getAll(): List<ActivityEntity> = store.getAll().filter { it.isValid }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<ActivityEntity>) = store.save(items.map { it.toDocument() })
 }

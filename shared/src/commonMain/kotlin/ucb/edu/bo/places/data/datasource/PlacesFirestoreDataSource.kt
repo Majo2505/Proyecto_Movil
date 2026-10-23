@@ -15,7 +15,10 @@ data class PlaceDocument(
     val minutes: Int = 0,
     val category: String = "ESTUDIO",
     val updatedAt: Long = 0,
-)
+) {
+    val isValid: Boolean
+        get() = id != 0 && name.isNotBlank()
+}
 
 class PlacesFirestoreDataSource : RemoteStore<PlaceEntity> {
     private val store = FirestoreCollectionStore(
@@ -24,7 +27,7 @@ class PlacesFirestoreDataSource : RemoteStore<PlaceEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<PlaceEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
+    override suspend fun getAll(): List<PlaceEntity> = store.getAll().filter { it.isValid }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<PlaceEntity>) = store.save(items.map { it.toDocument() })
 }

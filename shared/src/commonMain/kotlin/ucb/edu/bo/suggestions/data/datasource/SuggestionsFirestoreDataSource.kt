@@ -16,7 +16,10 @@ data class SuggestionDocument(
     val minutes: Int = 0,
     val category: String = "ESTUDIO",
     val updatedAt: Long = 0,
-)
+) {
+    val isValid: Boolean
+        get() = id != 0 && title.isNotBlank()
+}
 
 class SuggestionsFirestoreDataSource : RemoteStore<SuggestionEntity> {
     private val store = FirestoreCollectionStore(
@@ -25,7 +28,7 @@ class SuggestionsFirestoreDataSource : RemoteStore<SuggestionEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<SuggestionEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
+    override suspend fun getAll(): List<SuggestionEntity> = store.getAll().filter { it.isValid }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<SuggestionEntity>) = store.save(items.map { it.toDocument() })
 }
