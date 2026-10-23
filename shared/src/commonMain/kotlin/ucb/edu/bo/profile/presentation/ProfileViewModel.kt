@@ -9,13 +9,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.push.domain.usecase.UnregisterPushTokenUseCase
 import ucb.edu.bo.signin.domain.usecase.LogoutUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
 
 class ProfileViewModel(
     observeCurrentUser: ObserveCurrentUserUseCase,
     private val logoutUseCase: LogoutUseCase,
-) : ViewModel() {
+    private val unregisterPushToken: UnregisterPushTokenUseCase,
+): ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state.asStateFlow()
@@ -41,6 +43,7 @@ class ProfileViewModel(
         if (_state.value.isLoading) return
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
+            unregisterPushToken()
             // La sesion local se borra siempre, aunque falle el cierre remoto
             logoutUseCase()
             _state.update { it.copy(isLoading = false) }
