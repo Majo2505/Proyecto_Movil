@@ -1,0 +1,11 @@
+package ucb.edu.bo.di
+
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import ucb.edu.bo.core.session.SessionStorage
+import ucb.edu.bo.core.session.SharedPreferencesSessionStorage
+
+actual fun platformModule(): Module = module {
+    single<SessionStorage> { SharedPreferencesSessionStorage(androidContext()) }
+}

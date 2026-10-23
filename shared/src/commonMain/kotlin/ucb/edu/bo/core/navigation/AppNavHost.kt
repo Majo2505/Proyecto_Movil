@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -14,12 +15,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import org.koin.compose.koinInject
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.discover.presentation.DiscoverScreen
 import ucb.edu.bo.home.presentation.HomeScreen
 import ucb.edu.bo.mood.presentation.MoodScreen
 import ucb.edu.bo.places.presentation.PlacesScreen
 import ucb.edu.bo.profile.presentation.ProfileScreen
+import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
 import ucb.edu.bo.signin.presentation.LoginScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
@@ -28,6 +31,10 @@ import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    val observeCurrentUser = koinInject<ObserveCurrentUserUseCase>()
+    val startDestination: NavRoute = remember {
+        if (observeCurrentUser().value != null) NavRoute.Home else NavRoute.Login
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
 
@@ -58,7 +65,7 @@ fun AppNavHost() {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = NavRoute.Login,
+            startDestination = startDestination,
             modifier = Modifier.padding(padding).statusBarsPadding(),
         ) {
             composable<NavRoute.Login> {

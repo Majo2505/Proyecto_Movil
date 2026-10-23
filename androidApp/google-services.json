@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "291392364254",
+    "firebase_url": "https://breaku-ucb-default-rtdb.firebaseio.com",
     "project_id": "breaku-ucb",
     "storage_bucket": "breaku-ucb.firebasestorage.app"
   },

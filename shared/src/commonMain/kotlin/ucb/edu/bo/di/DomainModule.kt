@@ -7,6 +7,9 @@ import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
 import ucb.edu.bo.places.domain.usecase.GetPlacesUseCase
+import ucb.edu.bo.push.domain.usecase.RefreshPushTokenUseCase
+import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
+import ucb.edu.bo.push.domain.usecase.UnregisterPushTokenUseCase
 import ucb.edu.bo.signin.domain.usecase.LoginUseCase
 import ucb.edu.bo.signin.domain.usecase.LogoutUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
@@ -34,4 +37,7 @@ val domainModule = module {
     singleOf(::LoginUseCase)
     singleOf(::LogoutUseCase)
     singleOf(::ObserveCurrentUserUseCase)
+    singleOf(::RegisterPushTokenUseCase)
+    singleOf(::UnregisterPushTokenUseCase)
+    singleOf(::RefreshPushTokenUseCase)
 }
