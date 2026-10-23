@@ -2,6 +2,8 @@ package ucb.edu.bo.core.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import ucb.edu.bo.discover.data.datasource.EventDocument
 import ucb.edu.bo.places.data.datasource.PlaceDocument
@@ -50,5 +52,28 @@ class FirestoreDocumentsTest {
         assertEquals(0, entity.people)
         assertEquals(false, entity.joined)
         assertEquals(0L, entity.updatedAt)
+    }
+
+    @Test
+    fun unDocumentoSoloConIdNoEsValido() {
+        val document = json.decodeFromString(SuggestionDocument.serializer(), """{"id": 99}""")
+
+        assertFalse(document.isValid)
+    }
+
+    @Test
+    fun unDocumentoConIdYTextoEsValido() {
+        val suggestion = json.decodeFromString(SuggestionDocument.serializer(), """{"id": 1, "title": "Deep Work"}""")
+        val place = json.decodeFromString(PlaceDocument.serializer(), """{"id": 1, "name": "Cafeteria"}""")
+
+        assertTrue(suggestion.isValid)
+        assertTrue(place.isValid)
+    }
+
+    @Test
+    fun unDocumentoConIdSinDefinirNoEsValido() {
+        val document = json.decodeFromString(ActivityDocument.serializer(), """{"title": "Tutorias"}""")
+
+        assertFalse(document.isValid)
     }
 }
