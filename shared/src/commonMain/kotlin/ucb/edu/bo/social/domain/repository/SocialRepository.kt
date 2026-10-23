@@ -7,4 +7,6 @@ interface SocialRepository {
 
     /** Suma una persona a la actividad y devuelve la lista actualizada. */
     suspend fun join(activityId: Int): Result<List<SocialActivity>>
+
+    suspend fun sync(): Result<Unit>
 }
