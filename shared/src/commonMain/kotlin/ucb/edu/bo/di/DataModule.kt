@@ -60,5 +60,5 @@ val dataModule = module {
     single<SessionRepository> { SessionRepositoryImpl(get()) }
     single { PushTokenProvider() }
     single<PushTokenDataSource> { PushTokenDataBase() }
-    single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get()) }
+    single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get(), get()) }
 }
