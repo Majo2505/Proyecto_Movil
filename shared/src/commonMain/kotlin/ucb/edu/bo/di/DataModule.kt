@@ -14,6 +14,10 @@ import ucb.edu.bo.places.domain.repository.PlacesRepository
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
 import ucb.edu.bo.mood.data.repository.MoodRepositoryImpl
 import ucb.edu.bo.mood.domain.repository.MoodRepository
+import ucb.edu.bo.signin.data.repository.AuthRepositoryImpl
+import ucb.edu.bo.signin.data.repository.SessionRepositoryImpl
+import ucb.edu.bo.signin.domain.repository.AuthRepository
+import ucb.edu.bo.signin.domain.repository.SessionRepository
 import ucb.edu.bo.social.data.datasource.MockSocialDataSource
 import ucb.edu.bo.social.data.datasource.SocialDataSource
 import ucb.edu.bo.social.data.repository.SocialRepositoryImpl
@@ -46,4 +50,7 @@ val dataModule = module {
     // Suggestions
     single<SuggestionsDataSource> { MockSuggestionsDataSource() }
     single<SuggestionsRepository> { SuggestionsRepositoryImpl(get()) }
+    // Sign in / sesion
+    single<AuthRepository> { AuthRepositoryImpl() }
+    single<SessionRepository> { SessionRepositoryImpl() }
 }

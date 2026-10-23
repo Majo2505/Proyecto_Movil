@@ -6,6 +6,8 @@ import ucb.edu.bo.discover.presentation.DiscoverViewModel
 import ucb.edu.bo.home.presentation.HomeViewModel
 import ucb.edu.bo.mood.presentation.MoodViewModel
 import ucb.edu.bo.places.presentation.PlacesViewModel
+import ucb.edu.bo.profile.presentation.ProfileViewModel
+import ucb.edu.bo.signin.presentation.SignInViewModel
 import ucb.edu.bo.social.presentation.SocialViewModel
 import ucb.edu.bo.suggestions.presentation.SuggestionsViewModel
 
@@ -17,4 +19,6 @@ val presentationModule = module {
     viewModelOf(::PlacesViewModel)
     viewModelOf(::SocialViewModel)
     viewModelOf(::DiscoverViewModel)
+    viewModelOf(::SignInViewModel)
+    viewModelOf(::ProfileViewModel)
 }

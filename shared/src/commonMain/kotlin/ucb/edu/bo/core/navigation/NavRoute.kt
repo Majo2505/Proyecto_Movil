@@ -4,6 +4,8 @@ import kotlinx.serialization.Serializable
 
 /** Rutas tipadas de la app. */
 sealed interface NavRoute {
+    @Serializable data object Login : NavRoute
+
     @Serializable data object Home : NavRoute
 
     @Serializable data object Mood : NavRoute
