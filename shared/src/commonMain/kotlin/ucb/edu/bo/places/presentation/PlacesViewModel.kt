@@ -7,9 +7,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.places.domain.usecase.GetPlacesUseCase
 
-class PlacesViewModel(private val getPlaces: GetPlacesUseCase) : ViewModel() {
+class PlacesViewModel(
+    private val getPlaces: GetPlacesUseCase,
+    private val syncAll: SyncAllUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(PlacesState())
     val state: StateFlow<PlacesState> = _state.asStateFlow()
@@ -41,6 +45,8 @@ class PlacesViewModel(private val getPlaces: GetPlacesUseCase) : ViewModel() {
                         it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los lugares")
                     }
                 }
+            syncAll()
+            getPlaces().onSuccess { list -> _state.update { it.copy(all = list) } }
         }
     }
 }

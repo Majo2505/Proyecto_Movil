@@ -8,10 +8,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 
-class DiscoverViewModel(private val getEvents: GetEventsUseCase) : ViewModel() {
+class DiscoverViewModel(
+    private val getEvents: GetEventsUseCase,
+    private val syncAll: SyncAllUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(DiscoverState())
     val state: StateFlow<DiscoverState> = _state.asStateFlow()
@@ -48,6 +52,8 @@ class DiscoverViewModel(private val getEvents: GetEventsUseCase) : ViewModel() {
                         )
                     }
                 }
+            syncAll()
+            getEvents(tab).onSuccess { list -> _state.update { it.copy(events = list) } }
         }
     }
 }

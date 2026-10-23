@@ -9,9 +9,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
 
-class SuggestionsViewModel(private val getSuggestions: GetSuggestionsUseCase) : ViewModel() {
+class SuggestionsViewModel(
+    private val getSuggestions: GetSuggestionsUseCase,
+    private val syncAll: SyncAllUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SuggestionsState())
     val state: StateFlow<SuggestionsState> = _state.asStateFlow()
@@ -51,6 +55,8 @@ class SuggestionsViewModel(private val getSuggestions: GetSuggestionsUseCase) : 
                         it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar las sugerencias")
                     }
                 }
+            syncAll()
+            getSuggestions().onSuccess { list -> _state.update { it.copy(all = list) } }
         }
     }
 }

@@ -7,12 +7,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.social.domain.usecase.GetSocialActivitiesUseCase
 import ucb.edu.bo.social.domain.usecase.JoinActivityUseCase
 
 class SocialViewModel(
     private val getActivities: GetSocialActivitiesUseCase,
     private val joinActivity: JoinActivityUseCase,
+    private val syncAll: SyncAllUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SocialState())
@@ -42,6 +44,8 @@ class SocialViewModel(
                         it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar las actividades")
                     }
                 }
+            syncAll()
+            getActivities().onSuccess { list -> _state.update { it.copy(activities = list) } }
         }
     }
 
