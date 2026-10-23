@@ -75,8 +75,11 @@ Estrategia offline-first. Cada registro tiene un `id` único y un `updatedAt` (e
   Room. En conflicto gana el `updatedAt` más reciente; con el mismo `updatedAt` no se escribe nada. Nunca lanza
   excepciones hacia la UI y sin internet termina sin tocar los datos locales.
 - **Cuándo corre**: al iniciar la app y al abrir cada pantalla (`SyncAllUseCase`).
-- **Social**: el contador de "Unirse" se guarda en Room y se sube con el mismo mecanismo; "ya te uniste" es solo local y
-  no se sube.
+- **Social en tiempo real**: los datos de la actividad (título, lugar, etc.) siguen el flujo Room ↔ Firestore. Los
+  participantes viven en Realtime Database, en el nodo `activities_live/{activityId}/participants/{userKey} = true`
+  (`userKey` es el id del usuario con los caracteres no permitidos escapados). "Unirse" y "Salir" escriben solo ese
+  nodo, y el contador y el botón "Unido" se actualizan en vivo en todos los dispositivos: personas = contador base de
+  la actividad + participantes del nodo. Sin red o con error, la pantalla muestra los datos de Room.
 - **Datos iniciales en Firestore**: `push-backend/seed.js` crea los documentos que falten (ver `push-backend/README.md`).
 
 ### Paleta (colores UCB)
