@@ -19,9 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.NeutroClaro
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 
 /** Título centrado de pantalla (ej. "BreakU"). */
 @Composable
@@ -29,9 +27,9 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = ColorMarca,
+        color = BreakUTheme.colors.primary,
         textAlign = TextAlign.Center,
-        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = BreakUTheme.spacing.medium),
     )
 }
 
@@ -46,7 +44,7 @@ fun SectionHeader(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (actionText != null) {
-            Text(actionText, style = MaterialTheme.typography.bodySmall, color = ColorMarca, modifier = Modifier.clickable(onClick = onAction))
+            Text(actionText, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.primary, modifier = Modifier.clickable(onClick = onAction))
         }
     }
 }
@@ -58,12 +56,16 @@ fun BreakUSearchBar(value: String, onValueChange: (String) -> Unit, placeholder:
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = NeutroMedio) },
-        leadingIcon = { Icon(Icons.Filled.Search, null, tint = NeutroMedio) },
-        shape = RoundedCornerShape(12.dp),
+        placeholder = {
+            Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = BreakUTheme.colors.onSurfaceVariant)
+        },
+        leadingIcon = { Icon(Icons.Filled.Search, null, tint = BreakUTheme.colors.onSurfaceVariant) },
+        shape = RoundedCornerShape(BreakUTheme.radius.medium),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = NeutroClaro,
-            unfocusedContainerColor = NeutroClaro,
+            focusedContainerColor = BreakUTheme.colors.surfaceVariant,
+            unfocusedContainerColor = BreakUTheme.colors.surfaceVariant,
+            focusedTextColor = BreakUTheme.colors.onSurface,
+            unfocusedTextColor = BreakUTheme.colors.onSurface,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
         ),

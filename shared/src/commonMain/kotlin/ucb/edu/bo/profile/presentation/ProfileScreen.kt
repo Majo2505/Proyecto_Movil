@@ -21,9 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.EstudioTinte
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
 @Composable
@@ -54,14 +52,14 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
         Icon(
             Icons.Filled.Person,
             contentDescription = null,
-            tint = ColorMarca,
-            modifier = Modifier.size(96.dp).clip(CircleShape).background(EstudioTinte),
+            tint = BreakUTheme.colors.primary,
+            modifier = Modifier.size(96.dp).clip(CircleShape).background(BreakUTheme.colors.primaryContainer),
         )
         Text("Perfil", style = MaterialTheme.typography.titleLarge)
         if (state.email != null) {
             Text(state.email, style = MaterialTheme.typography.bodyLarge)
         }
-        Text("Sesión iniciada", style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+        Text("Sesión iniciada", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
         PrimaryButton(
             text = if (state.isLoading) "Cerrando sesión..." else "Cerrar sesión",
             onClick = { onEvent(ProfileEvent.OnLogoutClick) },

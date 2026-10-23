@@ -24,13 +24,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BrandCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
@@ -84,7 +83,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                     Text(
                         "Elige tu mood",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ColorMarca,
+                        color = BreakUTheme.colors.primary,
                         textDecoration = TextDecoration.Underline,
                         modifier = Modifier.clickable { onEvent(HomeEvent.OnMoodClick) },
                     )
@@ -105,18 +104,18 @@ private fun GapCard(gap: Gap, onCalendarClick: () -> Unit) {
     BrandCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Brecha actual", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
+                Text("Brecha actual", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f))
                 Text(
                     "${gap.freeMinutes} minutos libres",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White,
+                    color = BreakUTheme.colors.onPrimary,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(12.dp))
+                    Icon(Icons.Filled.Schedule, null, tint = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f), modifier = Modifier.size(12.dp))
                     Text(
                         "Próximo: ${gap.nextClass} (${gap.nextClassTime})",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f),
                     )
                 }
             }
@@ -127,7 +126,7 @@ private fun GapCard(gap: Gap, onCalendarClick: () -> Unit) {
             onClick = onCalendarClick,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = ColorMarca),
+            colors = ButtonDefaults.buttonColors(containerColor = BreakUTheme.colors.onPrimary, contentColor = BreakUTheme.colors.primary),
         ) {
             Text("Ver calendario completo", fontWeight = FontWeight.SemiBold)
         }

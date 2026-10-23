@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -16,6 +15,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import org.koin.compose.koinInject
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.discover.presentation.DiscoverScreen
 import ucb.edu.bo.home.presentation.HomeScreen
@@ -47,7 +47,7 @@ fun AppNavHost() {
         !destination.hasRoute(NavRoute.Login::class)
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = BreakUTheme.colors.background,
         bottomBar = {
             if (showBottomBar) {
                 BreakUBottomBar(

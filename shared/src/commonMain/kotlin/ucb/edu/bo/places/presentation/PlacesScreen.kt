@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BreakUSearchBar
 import ucb.edu.bo.core.designsystem.components.CategoryChip
@@ -56,7 +56,7 @@ fun PlacesContent(state: PlacesState, onEvent: (PlacesEvent) -> Unit) {
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(PlacesEvent.OnRetry) })
             visible.isEmpty() -> Text(
                 "No se encontraron lugares",
-                color = NeutroMedio,
+                color = BreakUTheme.colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 32.dp),

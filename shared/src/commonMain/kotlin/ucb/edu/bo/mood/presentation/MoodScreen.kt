@@ -36,14 +36,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.iconContainer
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
-import ucb.edu.bo.core.designsystem.light
-import ucb.edu.bo.core.designsystem.main
-import ucb.edu.bo.core.designsystem.tint
+import ucb.edu.bo.core.designsystem.border
+import ucb.edu.bo.core.designsystem.container
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.mood.domain.model.Mood
 
@@ -74,7 +74,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
             IconButton(onClick = { onEvent(MoodEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
             }
-            Text("BreakU", style = MaterialTheme.typography.titleMedium, color = ColorMarca)
+            Text("BreakU", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
         }
 
         Spacer(Modifier.size(16.dp))
@@ -87,7 +87,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
         Text(
             "Te sugerimos la mejor manera de aprovechar tu descanso",
             style = MaterialTheme.typography.bodySmall,
-            color = NeutroMedio,
+            color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         )
@@ -132,16 +132,16 @@ private fun MoodCard(mood: Mood, selected: Boolean, onClick: () -> Unit, modifie
         onClick = onClick,
         modifier = modifier.aspectRatio(1f),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = category.light),
-        border = if (selected) BorderStroke(2.dp, ColorMarca) else null,
+        colors = CardDefaults.cardColors(containerColor = category.container),
+        border = if (selected) BorderStroke(2.dp, BreakUTheme.colors.primary) else BorderStroke(1.dp, category.border),
     ) {
         Column(
             Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(Modifier.size(40.dp).background(category.tint, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(mood.icon, contentDescription = null, tint = category.main, modifier = Modifier.size(20.dp))
+            Box(Modifier.size(40.dp).background(category.iconContainer, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(mood.icon, contentDescription = null, tint = category.accent, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.size(8.dp))
             Text(mood.label, style = MaterialTheme.typography.titleMedium)

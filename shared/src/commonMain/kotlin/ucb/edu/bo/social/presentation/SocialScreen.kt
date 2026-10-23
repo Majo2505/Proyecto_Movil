@@ -22,13 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
@@ -59,7 +57,7 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
             Text(
                 "Únete a actividades en curso o inicia una",
                 style = MaterialTheme.typography.bodySmall,
-                color = NeutroMedio,
+                color = BreakUTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             )
@@ -73,7 +71,7 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
                         Text(
                             message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
+                            color = BreakUTheme.colors.error,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                         )
@@ -89,8 +87,8 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
         FloatingActionButton(
             onClick = { onEvent(SocialEvent.OnCreateClick) },
             shape = CircleShape,
-            containerColor = ColorMarca,
-            contentColor = Color.White,
+            containerColor = BreakUTheme.colors.primary,
+            contentColor = BreakUTheme.colors.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Crear actividad")
@@ -106,7 +104,7 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
             PlaceLabel(activity.place)
         }
         Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text(activity.description, style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+        Text(activity.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -115,8 +113,8 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DurationLabel(activity.minutes, activity.category)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Groups, null, tint = NeutroMedio, modifier = Modifier.size(14.dp))
-                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+                    Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
                 }
             }
             SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin)

@@ -32,8 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
 @Composable
@@ -63,11 +62,11 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("BreakU", style = MaterialTheme.typography.headlineLarge, color = ColorMarca)
+        Text("BreakU", style = MaterialTheme.typography.headlineLarge, color = BreakUTheme.colors.primary)
         Text(
             "Inicia sesión para aprovechar tus brechas",
             style = MaterialTheme.typography.bodyMedium,
-            color = NeutroMedio,
+            color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 12.dp),
         )
@@ -105,7 +104,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             Text(
                 state.error,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                color = BreakUTheme.colors.error,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
