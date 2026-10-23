@@ -9,14 +9,14 @@ import ucb.edu.bo.social.data.mapper.toEntity
 
 @Serializable
 data class ActivityDocument(
-    val id: Int,
-    val title: String,
-    val description: String,
-    val place: String,
-    val minutes: Int,
-    val people: Int,
-    val category: String,
-    val updatedAt: Long,
+    val id: Int = 0,
+    val title: String = "",
+    val description: String = "",
+    val place: String = "",
+    val minutes: Int = 0,
+    val people: Int = 0,
+    val category: String = "ESTUDIO",
+    val updatedAt: Long = 0,
 )
 
 class SocialFirestoreDataSource : RemoteStore<ActivityEntity> {
@@ -26,7 +26,7 @@ class SocialFirestoreDataSource : RemoteStore<ActivityEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<ActivityEntity> = store.getAll().map { it.toEntity() }
+    override suspend fun getAll(): List<ActivityEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<ActivityEntity>) = store.save(items.map { it.toDocument() })
 }

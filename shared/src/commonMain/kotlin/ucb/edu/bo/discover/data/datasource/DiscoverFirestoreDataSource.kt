@@ -9,13 +9,13 @@ import ucb.edu.bo.discover.data.mapper.toEntity
 
 @Serializable
 data class EventDocument(
-    val id: Int,
-    val title: String,
-    val time: String,
-    val place: String,
-    val category: String,
-    val tab: String,
-    val updatedAt: Long,
+    val id: Int = 0,
+    val title: String = "",
+    val time: String = "",
+    val place: String = "",
+    val category: String = "ESTUDIO",
+    val tab: String = "HOY",
+    val updatedAt: Long = 0,
 )
 
 class DiscoverFirestoreDataSource : RemoteStore<EventEntity> {
@@ -25,7 +25,7 @@ class DiscoverFirestoreDataSource : RemoteStore<EventEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<EventEntity> = store.getAll().map { it.toEntity() }
+    override suspend fun getAll(): List<EventEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<EventEntity>) = store.save(items.map { it.toDocument() })
 }

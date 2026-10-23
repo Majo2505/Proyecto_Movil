@@ -9,12 +9,12 @@ import ucb.edu.bo.places.data.mapper.toEntity
 
 @Serializable
 data class PlaceDocument(
-    val id: Int,
-    val name: String,
-    val place: String,
-    val minutes: Int,
-    val category: String,
-    val updatedAt: Long,
+    val id: Int = 0,
+    val name: String = "",
+    val place: String = "",
+    val minutes: Int = 0,
+    val category: String = "ESTUDIO",
+    val updatedAt: Long = 0,
 )
 
 class PlacesFirestoreDataSource : RemoteStore<PlaceEntity> {
@@ -24,7 +24,7 @@ class PlacesFirestoreDataSource : RemoteStore<PlaceEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<PlaceEntity> = store.getAll().map { it.toEntity() }
+    override suspend fun getAll(): List<PlaceEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<PlaceEntity>) = store.save(items.map { it.toDocument() })
 }

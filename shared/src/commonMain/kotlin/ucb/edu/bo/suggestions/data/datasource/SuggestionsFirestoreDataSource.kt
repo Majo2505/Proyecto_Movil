@@ -9,13 +9,13 @@ import ucb.edu.bo.suggestions.data.mapper.toEntity
 
 @Serializable
 data class SuggestionDocument(
-    val id: Int,
-    val title: String,
-    val description: String,
-    val place: String,
-    val minutes: Int,
-    val category: String,
-    val updatedAt: Long,
+    val id: Int = 0,
+    val title: String = "",
+    val description: String = "",
+    val place: String = "",
+    val minutes: Int = 0,
+    val category: String = "ESTUDIO",
+    val updatedAt: Long = 0,
 )
 
 class SuggestionsFirestoreDataSource : RemoteStore<SuggestionEntity> {
@@ -25,7 +25,7 @@ class SuggestionsFirestoreDataSource : RemoteStore<SuggestionEntity> {
         idOf = { it.id },
     )
 
-    override suspend fun getAll(): List<SuggestionEntity> = store.getAll().map { it.toEntity() }
+    override suspend fun getAll(): List<SuggestionEntity> = store.getAll().filter { it.id != 0 }.map { it.toEntity() }
 
     override suspend fun upsert(items: List<SuggestionEntity>) = store.save(items.map { it.toDocument() })
 }
