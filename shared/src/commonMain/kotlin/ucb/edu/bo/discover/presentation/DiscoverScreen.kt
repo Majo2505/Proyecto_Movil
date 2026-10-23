@@ -24,13 +24,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.iconContainer
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
@@ -38,8 +38,6 @@ import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.core.designsystem.components.icon
-import ucb.edu.bo.core.designsystem.main
-import ucb.edu.bo.core.designsystem.tint
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
@@ -61,15 +59,15 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
         )
         PrimaryTabRow(
             selectedTabIndex = state.selectedTab.ordinal,
-            containerColor = Color.White,
-            contentColor = ColorMarca,
+            containerColor = BreakUTheme.colors.background,
+            contentColor = BreakUTheme.colors.primary,
         ) {
             EventTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == state.selectedTab,
                     onClick = { onEvent(DiscoverEvent.OnTabSelected(tab)) },
                     text = { Text(tab.label, style = MaterialTheme.typography.labelLarge) },
-                    unselectedContentColor = NeutroMedio,
+                    unselectedContentColor = BreakUTheme.colors.onSurfaceVariant,
                 )
             }
         }
@@ -95,18 +93,18 @@ private fun EventCard(event: UniversityEvent, onDetails: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(event.title, style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = NeutroMedio, modifier = Modifier.size(12.dp))
-                    Text(event.time, style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+                    Icon(Icons.Filled.Schedule, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(12.dp))
+                    Text(event.time, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
                 }
                 PlaceLabel(event.place)
                 SmallButton("Ver detalles", onClick = onDetails, modifier = Modifier.padding(top = 4.dp))
             }
             // Placeholder de la foto del evento
             Box(
-                Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).background(event.category.tint),
+                Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).background(event.category.iconContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(event.category.icon, contentDescription = null, tint = event.category.main, modifier = Modifier.size(40.dp))
+                Icon(event.category.icon, contentDescription = null, tint = event.category.accent, modifier = Modifier.size(40.dp))
             }
         }
     }

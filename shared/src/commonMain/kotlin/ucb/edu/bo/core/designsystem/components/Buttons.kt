@@ -10,9 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import ucb.edu.bo.core.designsystem.ColorMarca
+import ucb.edu.bo.core.designsystem.BreakUTheme
 
 /** Botón principal azul marino. */
 @Composable
@@ -27,8 +26,11 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier).height(48.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = ColorMarca, contentColor = Color.White),
+        shape = RoundedCornerShape(BreakUTheme.radius.medium),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BreakUTheme.colors.primary,
+            contentColor = BreakUTheme.colors.onPrimary,
+        ),
     ) {
         Text(text)
     }
@@ -40,9 +42,12 @@ fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     Button(
         onClick = onClick,
         modifier = modifier.height(28.dp),
-        shape = RoundedCornerShape(14.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = ColorMarca, contentColor = Color.White),
+        shape = RoundedCornerShape(BreakUTheme.radius.pill),
+        contentPadding = PaddingValues(horizontal = BreakUTheme.spacing.medium),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BreakUTheme.colors.primary,
+            contentColor = BreakUTheme.colors.onPrimary,
+        ),
     ) {
         Text(text, style = MaterialTheme.typography.labelSmall)
     }

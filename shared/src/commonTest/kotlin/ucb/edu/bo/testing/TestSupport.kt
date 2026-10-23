@@ -3,6 +3,7 @@ package ucb.edu.bo.testing
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import ucb.edu.bo.core.designsystem.ThemeStorage
 import ucb.edu.bo.core.session.SessionStorage
 import ucb.edu.bo.core.session.StoredSession
 
@@ -39,6 +40,20 @@ class FailingSessionStorage : SessionStorage {
     override fun savePushToken(token: String?) = error("fallo")
 
     override fun readPushToken(): String? = error("fallo")
+}
+
+class FakeThemeStorage(var value: String? = null) : ThemeStorage {
+    override fun read(): String? = value
+
+    override fun save(value: String) {
+        this.value = value
+    }
+}
+
+class FailingThemeStorage : ThemeStorage {
+    override fun read(): String? = error("fallo")
+
+    override fun save(value: String) = error("fallo")
 }
 
 fun <T> runSuspending(block: suspend () -> T): T {

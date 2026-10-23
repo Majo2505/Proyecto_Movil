@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ucb.edu.bo.core.designsystem.BreakUTheme
 
 /** Spinner centrado para estados de carga. */
 @Composable
@@ -37,7 +38,7 @@ fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifie
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
+            color = BreakUTheme.colors.error,
             textAlign = TextAlign.Center,
         )
         Button(onClick = onRetry) { Text("Reintentar") }

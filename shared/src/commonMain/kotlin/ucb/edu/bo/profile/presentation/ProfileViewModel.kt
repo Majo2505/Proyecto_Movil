@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.designsystem.ThemeController
 import ucb.edu.bo.push.domain.usecase.UnregisterPushTokenUseCase
 import ucb.edu.bo.signin.domain.usecase.LogoutUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
@@ -17,6 +18,7 @@ class ProfileViewModel(
     observeCurrentUser: ObserveCurrentUserUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val unregisterPushToken: UnregisterPushTokenUseCase,
+    private val themeController: ThemeController,
 ): ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -31,11 +33,17 @@ class ProfileViewModel(
                 _state.update { it.copy(email = user?.email) }
             }
         }
+        viewModelScope.launch {
+            themeController.mode.collect { mode ->
+                _state.update { it.copy(themeMode = mode) }
+            }
+        }
     }
 
     fun emitEvent(event: ProfileEvent) {
         when (event) {
             ProfileEvent.OnLogoutClick -> logout()
+            is ProfileEvent.OnThemeSelected -> themeController.setMode(event.mode)
         }
     }
 

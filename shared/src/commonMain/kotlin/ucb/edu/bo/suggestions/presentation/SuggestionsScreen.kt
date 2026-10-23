@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
-import ucb.edu.bo.core.designsystem.NeutroMedio
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryIcon
@@ -105,7 +105,7 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
             visible.isEmpty() -> Text(
                 "No hay sugerencias con estos filtros",
-                color = NeutroMedio,
+                color = BreakUTheme.colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
@@ -129,7 +129,7 @@ private fun SuggestionCard(suggestion: Suggestion, onStart: () -> Unit) {
                     PlaceLabel(suggestion.place)
                 }
                 Text(suggestion.title, style = MaterialTheme.typography.titleMedium)
-                Text(suggestion.description, style = MaterialTheme.typography.bodySmall, color = NeutroMedio)
+                Text(suggestion.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
             }
             CategoryIcon(suggestion.category)
         }

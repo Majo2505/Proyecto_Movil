@@ -1,18 +1,30 @@
 package ucb.edu.bo
 
 import android.Manifest
+import android.graphics.Color
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
+import org.koin.android.ext.android.inject
+import ucb.edu.bo.core.designsystem.DsThemeMode
+import ucb.edu.bo.core.designsystem.ThemeController
+import ucb.edu.bo.core.designsystem.resolveThemeMode
 import ucb.edu.bo.push.NotificationHelper
 
 class MainActivity : ComponentActivity() {
+
+    private val themeController: ThemeController by inject()
 
     private val permisoNotificaciones =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -25,9 +37,23 @@ class MainActivity : ComponentActivity() {
         pedirPermisoNotificaciones()
 
         setContent {
+            val mode by themeController.mode.collectAsState()
+            val dark = resolveThemeMode(mode, systemInDarkTheme()) != DsThemeMode.LIGHT
+            DisposableEffect(dark) {
+                val style = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
             App()
         }
     }
+
+    private fun systemInDarkTheme(): Boolean =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     private fun pedirPermisoNotificaciones() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

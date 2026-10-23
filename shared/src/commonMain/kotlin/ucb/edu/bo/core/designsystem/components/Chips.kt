@@ -1,7 +1,10 @@
 package ucb.edu.bo.core.designsystem.components
 
-import ucb.edu.bo.core.designsystem.main
-import ucb.edu.bo.core.designsystem.light
+import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.border
+import ucb.edu.bo.core.designsystem.container
+import ucb.edu.bo.core.designsystem.onContainer
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,15 +29,15 @@ fun CategoryChip(
     modifier: Modifier = Modifier,
     label: String = category.label,
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(BreakUTheme.radius.pill)
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = category.main,
+        color = category.onContainer,
         modifier = modifier
             .clip(shape)
-            .background(category.light)
-            .then(if (selected) Modifier.border(BorderStroke(1.5.dp, category.main), shape) else Modifier)
+            .background(category.container)
+            .border(if (selected) BorderStroke(1.5.dp, category.accent) else BorderStroke(1.dp, category.border), shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     )
@@ -46,10 +49,10 @@ fun CategoryTag(category: Category, modifier: Modifier = Modifier) {
     Text(
         text = category.label.uppercase(),
         style = MaterialTheme.typography.labelSmall,
-        color = category.main,
+        color = category.onContainer,
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(category.light)
+            .clip(RoundedCornerShape(BreakUTheme.radius.small))
+            .background(category.container)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }

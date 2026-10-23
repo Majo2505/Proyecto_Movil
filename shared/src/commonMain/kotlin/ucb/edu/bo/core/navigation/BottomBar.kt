@@ -1,5 +1,6 @@
 package ucb.edu.bo.core.navigation
 
+import ucb.edu.bo.core.designsystem.BreakUTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
@@ -12,11 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import ucb.edu.bo.core.designsystem.ColorMarca
-import ucb.edu.bo.core.designsystem.EstudioClaro
-import ucb.edu.bo.core.designsystem.NeutroMedio
 
 /** Tab de la barra inferior. */
 enum class BottomTab(val label: String, val icon: ImageVector, val route: NavRoute) {
@@ -29,7 +26,7 @@ enum class BottomTab(val label: String, val icon: ImageVector, val route: NavRou
 
 @Composable
 fun BreakUBottomBar(selectedTab: BottomTab?, onTabClick: (BottomTab) -> Unit) {
-    NavigationBar(containerColor = Color.White) {
+    NavigationBar(containerColor = BreakUTheme.colors.surface) {
         BottomTab.entries.forEach { tab ->
             NavigationBarItem(
                 selected = tab == selectedTab,
@@ -37,11 +34,11 @@ fun BreakUBottomBar(selectedTab: BottomTab?, onTabClick: (BottomTab) -> Unit) {
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
                 label = { Text(tab.label) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = ColorMarca,
-                    selectedTextColor = ColorMarca,
-                    indicatorColor = EstudioClaro,
-                    unselectedIconColor = NeutroMedio,
-                    unselectedTextColor = NeutroMedio,
+                    selectedIconColor = BreakUTheme.colors.primary,
+                    selectedTextColor = BreakUTheme.colors.primary,
+                    indicatorColor = BreakUTheme.colors.navIndicator,
+                    unselectedIconColor = BreakUTheme.colors.onSurfaceVariant,
+                    unselectedTextColor = BreakUTheme.colors.onSurfaceVariant,
                 ),
             )
         }

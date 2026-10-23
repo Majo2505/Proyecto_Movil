@@ -1,7 +1,7 @@
 package ucb.edu.bo.core.designsystem.components
 
-import ucb.edu.bo.core.designsystem.main
-import ucb.edu.bo.core.designsystem.tint
+import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.iconContainer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -34,9 +34,9 @@ val Category.icon: ImageVector
 @Composable
 fun CategoryIcon(category: Category, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     Box(
-        modifier = modifier.size(size).clip(CircleShape).background(category.tint),
+        modifier = modifier.size(size).clip(CircleShape).background(category.iconContainer),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(category.icon, contentDescription = category.label, tint = category.main, modifier = Modifier.size(size / 2))
+        Icon(category.icon, contentDescription = category.label, tint = category.accent, modifier = Modifier.size(size / 2))
     }
 }
