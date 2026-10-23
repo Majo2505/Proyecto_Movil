@@ -20,6 +20,6 @@ fun createAppDatabase(): AppDatabase {
     val path = requireNotNull(documents?.path) + "/breaku.db"
     return Room.databaseBuilder<AppDatabase>(name = path)
         .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.IO)
+        .setQueryCoroutineContext(Dispatchers.Default)
         .build()
 }
