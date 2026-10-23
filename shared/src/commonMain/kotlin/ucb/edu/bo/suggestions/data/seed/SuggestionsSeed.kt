@@ -1,15 +1,12 @@
-package ucb.edu.bo.suggestions.data.datasource
+package ucb.edu.bo.suggestions.data.seed
 
 import ucb.edu.bo.core.domain.Category
+import ucb.edu.bo.core.sync.SEED_UPDATED_AT
+import ucb.edu.bo.suggestions.data.mapper.toEntity
 import ucb.edu.bo.suggestions.domain.model.Suggestion
 
-interface SuggestionsDataSource {
-    suspend fun getSuggestions(): List<Suggestion>
-}
-
-/** Datos en memoria; se reemplaza por Ktor/backend sin tocar domain ni presentation. */
-class MockSuggestionsDataSource : SuggestionsDataSource {
-    override suspend fun getSuggestions() = listOf(
+object SuggestionsSeed {
+    val items = listOf(
         Suggestion(1, "Deep Work", "Sesión de concentración sin distracciones", "Biblioteca", 25, Category.ESTUDIO),
         Suggestion(2, "Repaso rápido", "Repasa tus apuntes de la próxima clase", "Sala de estudio", 15, Category.ESTUDIO),
         Suggestion(3, "Caminata breve", "Despeja la mente con un paseo corto", "Jardín Bloque B", 25, Category.RELAX),
@@ -19,4 +16,6 @@ class MockSuggestionsDataSource : SuggestionsDataSource {
         Suggestion(7, "Estiramientos", "Activa el cuerpo después de estar sentado", "Patio central", 10, Category.ENERGIA),
         Suggestion(8, "Trote suave", "Una vuelta rápida al campus", "Pista", 25, Category.ENERGIA),
     )
+
+    val entities = items.map { it.toEntity(SEED_UPDATED_AT) }
 }

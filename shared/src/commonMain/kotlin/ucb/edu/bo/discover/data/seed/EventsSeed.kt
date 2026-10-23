@@ -1,16 +1,13 @@
-package ucb.edu.bo.discover.data.datasource
+package ucb.edu.bo.discover.data.seed
 
 import ucb.edu.bo.core.domain.Category
+import ucb.edu.bo.core.sync.SEED_UPDATED_AT
+import ucb.edu.bo.discover.data.mapper.toEntity
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
-interface DiscoverDataSource {
-    suspend fun getEvents(tab: EventTab): List<UniversityEvent>
-}
-
-/** Datos en memoria; se reemplaza por Ktor/backend sin tocar domain ni presentation. */
-class MockDiscoverDataSource : DiscoverDataSource {
-    private val events = listOf(
+object EventsSeed {
+    val items = listOf(
         UniversityEvent(1, "Exposición de fotografía", "14:00 - 16:00", "Hall de la Universidad", Category.RELAX, EventTab.HOY),
         UniversityEvent(2, "Partido de voleibol UCB vs UPB", "17:00", "Canchas Tapuraya 1", Category.SOCIAL, EventTab.HOY),
         UniversityEvent(3, "Feria de emprendimientos", "08:00 - 14:00", "Hall de la Universidad", Category.ENERGIA, EventTab.HOY),
@@ -20,5 +17,5 @@ class MockDiscoverDataSource : DiscoverDataSource {
         UniversityEvent(7, "Club de robótica", "Viernes 16:00", "Laboratorio 2", Category.ESTUDIO, EventTab.CLUBS),
     )
 
-    override suspend fun getEvents(tab: EventTab) = events.filter { it.tab == tab }
+    val entities = items.map { it.toEntity(SEED_UPDATED_AT) }
 }

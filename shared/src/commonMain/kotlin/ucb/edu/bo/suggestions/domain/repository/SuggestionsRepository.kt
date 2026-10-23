@@ -4,4 +4,6 @@ import ucb.edu.bo.suggestions.domain.model.Suggestion
 
 interface SuggestionsRepository {
     suspend fun getSuggestions(): Result<List<Suggestion>>
+
+    suspend fun sync(): Result<Unit>
 }

@@ -2,6 +2,8 @@ package ucb.edu.bo.di
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import ucb.edu.bo.core.database.AppDatabase
+import ucb.edu.bo.core.database.createAppDatabase
 import ucb.edu.bo.core.designsystem.ThemeStorage
 import ucb.edu.bo.core.designsystem.UserDefaultsThemeStorage
 import ucb.edu.bo.core.session.SessionStorage
@@ -10,4 +12,5 @@ import ucb.edu.bo.core.session.UserDefaultsSessionStorage
 actual fun platformModule(): Module = module {
     single<SessionStorage> { UserDefaultsSessionStorage() }
     single<ThemeStorage> { UserDefaultsThemeStorage() }
+    single<AppDatabase> { createAppDatabase() }
 }

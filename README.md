@@ -34,9 +34,11 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
   core/
     designsystem/   Color, Theme, Type, Category + componentes reutilizables
     navigation/     NavRoute (sealed, @Serializable), AppNavHost, barra inferior
+    database/       AppDatabase (Room3, expect/actual por plataforma)
+    sync/           SyncEngine y almacenes local/remoto (Room, Firestore)
   di/               DataModule, DomainModule, PresentationModule, SharedModules, KoinInit
   <feature>/        home, mood, suggestions, places, social, discover, profile
-    data/           datasource (interfaz + mock) y repository impl
+    data/           entity, dao, datasource (Room y Firestore), mapper, seed y repository impl
     domain/         model, repository (interfaz), usecase (operator fun invoke)
     presentation/   State, Event, Effect, ViewModel, Screen
 ```
@@ -47,10 +49,35 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
   `AppNavHost`.
 - **Koin**: `single<Interfaz> { Impl }` en data, `singleOf` en domain, `viewModelOf` en presentation. Cada ViewModel se
   obtiene con `koinViewModel()`.
-- **Cambiar a backend**: basta con reemplazar el datasource mock por una implementación con Ktor en `DataModule`;
-  domain y presentation no cambian.
+- **Datos**: Sugerencias, Lugares, Descubre y Social leen de Room y se sincronizan con Firestore; Inicio y Mood siguen
+  con datasource mock.
 - **Inicialización de Koin**: `initKoinAndroid()` en `MainApplication.onCreate()` e `initKoinIos()` dentro de
   `MainViewController()` antes de crear la UI.
+
+### Sincronización Room ↔ Firestore
+
+Estrategia offline-first. Cada registro tiene un `id` único y un `updatedAt` (epoch en milisegundos).
+
+```
+   UI / ViewModel
+        |  lee siempre de Room
+        v
+   Repository ──── SyncEngine
+        |              |
+        v              v
+     Room  <──────>  Firestore
+   (fuente local)   (nube, una colección por feature)
+```
+
+- **Lectura**: siempre desde Room. Si Room está vacío se siembra con los datos iniciales de cada feature.
+- **Escritura**: primero Room y después Firestore con un timeout de 5 s, sin bloquear. Si falla la red, el dato queda en Room.
+- **`sync()`**: baja de Firestore lo que falta en Room o es más nuevo, y sube a Firestore lo que falta o es más nuevo en
+  Room. En conflicto gana el `updatedAt` más reciente; con el mismo `updatedAt` no se escribe nada. Nunca lanza
+  excepciones hacia la UI y sin internet termina sin tocar los datos locales.
+- **Cuándo corre**: al iniciar la app y al abrir cada pantalla (`SyncAllUseCase`).
+- **Social**: el contador de "Unirse" se guarda en Room y se sube con el mismo mecanismo; "ya te uniste" es solo local y
+  no se sube.
+- **Datos iniciales en Firestore**: `push-backend/seed.js` crea los documentos que falten (ver `push-backend/README.md`).
 
 ### Paleta (colores UCB)
 

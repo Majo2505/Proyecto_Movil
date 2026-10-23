@@ -2,6 +2,7 @@ package ucb.edu.bo.di
 
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
@@ -37,6 +38,7 @@ val domainModule = module {
     singleOf(::LoginUseCase)
     singleOf(::LogoutUseCase)
     singleOf(::ObserveCurrentUserUseCase)
+    singleOf(::SyncAllUseCase)
     singleOf(::RegisterPushTokenUseCase)
     singleOf(::UnregisterPushTokenUseCase)
     singleOf(::RefreshPushTokenUseCase)
