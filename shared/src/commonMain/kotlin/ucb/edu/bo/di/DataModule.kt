@@ -57,7 +57,7 @@ val dataModule = module {
     single<SuggestionsRepository> { SuggestionsRepositoryImpl(get()) }
     // Sign in / sesion
     single<AuthRepository> { AuthRepositoryImpl() }
-    single<SessionRepository> { SessionRepositoryImpl() }
+    single<SessionRepository> { SessionRepositoryImpl(get()) }
     single { PushTokenProvider() }
     single<PushTokenDataSource> { PushTokenDataBase() }
     single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get()) }
