@@ -14,6 +14,11 @@ import ucb.edu.bo.places.domain.repository.PlacesRepository
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
 import ucb.edu.bo.mood.data.repository.MoodRepositoryImpl
 import ucb.edu.bo.mood.domain.repository.MoodRepository
+import ucb.edu.bo.push.data.datasource.PushTokenDataBase
+import ucb.edu.bo.push.data.datasource.PushTokenDataSource
+import ucb.edu.bo.push.data.provider.PushTokenProvider
+import ucb.edu.bo.push.data.repository.PushTokenRepositoryImpl
+import ucb.edu.bo.push.domain.repository.PushTokenRepository
 import ucb.edu.bo.signin.data.repository.AuthRepositoryImpl
 import ucb.edu.bo.signin.data.repository.SessionRepositoryImpl
 import ucb.edu.bo.signin.domain.repository.AuthRepository
@@ -53,4 +58,7 @@ val dataModule = module {
     // Sign in / sesion
     single<AuthRepository> { AuthRepositoryImpl() }
     single<SessionRepository> { SessionRepositoryImpl() }
+    single { PushTokenProvider() }
+    single<PushTokenDataSource> { PushTokenDataBase() }
+    single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get()) }
 }
