@@ -96,6 +96,18 @@ Alguien se unió a una actividad social:
 }
 ```
 
+## Datos iniciales de Firestore (seed)
+
+Crea en Firestore los documentos de Sugerencias, Lugares, Descubre y Social que todavía no existan, con los mismos ids que usa la app (`suggestions`, `places`, `events`, `activities`). No sobrescribe documentos existentes, así que se puede correr varias veces.
+
+```powershell
+cd push-backend
+npm install
+npm run seed
+```
+
+Usa las mismas credenciales que el servidor (`serviceAccountKey.json` o `GOOGLE_APPLICATION_CREDENTIALS`). Firestore debe estar habilitado en el proyecto `breaku-ucb`. La app también sube estos datos sola en la primera sincronización con internet si faltan.
+
 ## Demo automática
 
 Dispara uno de los dos casos contra el servidor ya levantado:
