@@ -24,9 +24,13 @@ import ucb.edu.bo.signin.data.repository.AuthRepositoryImpl
 import ucb.edu.bo.signin.data.repository.SessionRepositoryImpl
 import ucb.edu.bo.signin.domain.repository.AuthRepository
 import ucb.edu.bo.signin.domain.repository.SessionRepository
+import ucb.edu.bo.social.data.datasource.ActivityLiveDataSource
+import ucb.edu.bo.social.data.datasource.ActivityLiveDatabase
 import ucb.edu.bo.social.data.datasource.SocialFirestoreDataSource
 import ucb.edu.bo.social.data.datasource.SocialLocalDataSource
+import ucb.edu.bo.social.data.repository.ParticipationRepositoryImpl
 import ucb.edu.bo.social.data.repository.SocialRepositoryImpl
+import ucb.edu.bo.social.domain.repository.ParticipationRepository
 import ucb.edu.bo.social.domain.repository.SocialRepository
 import ucb.edu.bo.suggestions.data.datasource.SuggestionsFirestoreDataSource
 import ucb.edu.bo.suggestions.data.datasource.SuggestionsLocalDataSource
@@ -48,6 +52,8 @@ val dataModule = module {
     single<PlacesRepository> { PlacesRepositoryImpl(PlacesLocalDataSource(get<AppDatabase>().placeDao()), PlacesFirestoreDataSource()) }
     // Social
     single<SocialRepository> { SocialRepositoryImpl(SocialLocalDataSource(get<AppDatabase>().activityDao()), SocialFirestoreDataSource()) }
+    single<ActivityLiveDataSource> { ActivityLiveDatabase() }
+    single<ParticipationRepository> { ParticipationRepositoryImpl(get()) }
     // Discover
     single<DiscoverRepository> { DiscoverRepositoryImpl(DiscoverLocalDataSource(get<AppDatabase>().eventDao()), DiscoverFirestoreDataSource()) }
     // Suggestions

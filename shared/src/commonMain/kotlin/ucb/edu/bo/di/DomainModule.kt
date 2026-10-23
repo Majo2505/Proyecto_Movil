@@ -16,6 +16,8 @@ import ucb.edu.bo.signin.domain.usecase.LogoutUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
 import ucb.edu.bo.social.domain.usecase.GetSocialActivitiesUseCase
 import ucb.edu.bo.social.domain.usecase.JoinActivityUseCase
+import ucb.edu.bo.social.domain.usecase.LeaveActivityUseCase
+import ucb.edu.bo.social.domain.usecase.ObserveActivityParticipantsUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
 
 /** Casos de uso (singleOf). */
@@ -29,7 +31,9 @@ val domainModule = module {
     singleOf(::GetPlacesUseCase)
     // Social
     singleOf(::GetSocialActivitiesUseCase)
+    singleOf(::ObserveActivityParticipantsUseCase)
     singleOf(::JoinActivityUseCase)
+    singleOf(::LeaveActivityUseCase)
     // Discover
     singleOf(::GetEventsUseCase)
     // Suggestions
