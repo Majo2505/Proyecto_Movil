@@ -211,3 +211,26 @@ Las declaraciones `expect` de `getPlatform()` y `platformModule()` cuentan con s
 - La resolución de este problema fue pospuesta por indicación del docente.
 
 La versión Android fue compilada y ejecutada correctamente en un emulador Pixel 8.
+
+## Revisión de seguridad de Firebase
+
+Se revisaron las reglas configuradas en el proyecto Firebase `breaku-ucb`.
+
+| Servicio | Configuración observada | Evaluación |
+|---|---|---|
+| Cloud Firestore | `allow read, write: if true;` | Acceso público de lectura y escritura |
+| Realtime Database | `".read": true`, `".write": true` | Acceso público de lectura y escritura |
+
+Ninguna de las configuraciones revisadas contiene una fecha de vencimiento explícita.
+
+**Riesgo identificado:** las reglas actuales permiten operaciones sin autenticación y no son adecuadas para producción.
+
+**Acción pendiente:** definir e implementar reglas de seguridad restrictivas compatibles con la autenticación de la aplicación, previa coordinación con el equipo.
+
+Durante esta revisión no se modificaron ni publicaron reglas.
+
+### Seguridad de Firebase
+
+Durante la revisión de T10 se verificó que Firestore y Realtime Database permiten actualmente lectura y escritura públicas para facilitar las pruebas del proyecto.
+
+Esta configuración no es adecuada para producción. Queda pendiente implementar reglas de acceso más restrictivas, en coordinación con el equipo, antes de publicar la aplicación.
