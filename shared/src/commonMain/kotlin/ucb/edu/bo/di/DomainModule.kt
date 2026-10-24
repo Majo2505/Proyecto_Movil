@@ -2,6 +2,8 @@ package ucb.edu.bo.di
 
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
+import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
@@ -25,6 +27,8 @@ val domainModule = module {
     // Home
     singleOf(::GetCurrentGapUseCase)
     singleOf(::GetHomeSuggestionsUseCase)
+    singleOf(::GetAppConfigUseCase)
+    singleOf(::ObserveAppConfigUseCase)
     // Mood
     singleOf(::GetMoodsUseCase)
     // Places

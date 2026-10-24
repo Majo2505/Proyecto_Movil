@@ -9,12 +9,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.config.domain.model.AppConfig
+import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
+import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 
 class HomeViewModel(
     private val getCurrentGap: GetCurrentGapUseCase,
     private val getSuggestions: GetHomeSuggestionsUseCase,
+    private val getAppConfig: GetAppConfigUseCase,
+    private val observeAppConfig: ObserveAppConfigUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -25,6 +30,16 @@ class HomeViewModel(
 
     init {
         load()
+        observeConfigUpdates()
+    }
+
+    private fun observeConfigUpdates() {
+        viewModelScope.launch {
+            observeAppConfig().collect { newConfig ->
+                println("HomeViewModel: [Dev Log] Estado actualizado con nueva configuracion -> $newConfig (enum: ${newConfig.categoryDestacadaEnum})")
+                _state.update { it.copy(appConfig = newConfig) }
+            }
+        }
     }
 
     fun emitEvent(event: HomeEvent) {
@@ -42,11 +57,14 @@ class HomeViewModel(
             _state.update { it.copy(isLoading = true, error = null) }
             val gapResult = getCurrentGap()
             val suggestionsResult = getSuggestions()
+            val configResult = getAppConfig()
+            val config = configResult.getOrDefault(AppConfig.DEFAULT)
             val failure = gapResult.exceptionOrNull() ?: suggestionsResult.exceptionOrNull()
             _state.update {
                 it.copy(
                     gap = gapResult.getOrNull(),
                     suggestions = suggestionsResult.getOrDefault(emptyList()),
+                    appConfig = config,
                     isLoading = false,
                     error = failure?.let { e -> e.message ?: "No se pudo cargar la información" },
                 )

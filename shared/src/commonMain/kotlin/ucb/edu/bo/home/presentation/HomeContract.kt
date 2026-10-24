@@ -1,5 +1,6 @@
 package ucb.edu.bo.home.presentation
 
+import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.home.domain.model.Gap
 import ucb.edu.bo.home.domain.model.HomeSuggestion
@@ -7,6 +8,7 @@ import ucb.edu.bo.home.domain.model.HomeSuggestion
 data class HomeState(
     val gap: Gap? = null,
     val suggestions: List<HomeSuggestion> = emptyList(),
+    val appConfig: AppConfig = AppConfig.DEFAULT,
     val isLoading: Boolean = true,
     val error: String? = null,
 )
