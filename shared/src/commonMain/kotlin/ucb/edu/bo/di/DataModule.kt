@@ -61,7 +61,15 @@ val dataModule = module {
     // Sign in / sesion
     single<AuthRepository> { AuthRepositoryImpl() }
     single<SessionRepository> { SessionRepositoryImpl(get()) }
+    // Push
     single { PushTokenProvider() }
     single<PushTokenDataSource> { PushTokenDataBase() }
     single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get(), get()) }
+    // Remote Config
+    single<ucb.edu.bo.core.config.data.datasource.RemoteConfigDataSource> {
+        ucb.edu.bo.core.config.data.datasource.FirebaseRemoteConfigDataSource()
+    }
+    single<ucb.edu.bo.core.config.domain.repository.AppConfigRepository> {
+        ucb.edu.bo.core.config.data.repository.AppConfigRepositoryImpl(get())
+    }
 }
