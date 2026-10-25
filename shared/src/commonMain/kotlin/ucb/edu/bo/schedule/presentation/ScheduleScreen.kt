@@ -1,0 +1,256 @@
+package ucb.edu.bo.schedule.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FreeBreakfast
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.CategoryChip
+import ucb.edu.bo.core.designsystem.components.EmptyView
+import ucb.edu.bo.core.designsystem.components.ErrorView
+import ucb.edu.bo.core.designsystem.components.LoadingView
+import ucb.edu.bo.core.designsystem.components.PlaceLabel
+import ucb.edu.bo.core.designsystem.container
+import ucb.edu.bo.core.designsystem.onContainer
+import ucb.edu.bo.core.domain.Category
+import ucb.edu.bo.schedule.domain.model.ClassSession
+import ucb.edu.bo.schedule.domain.model.TimelineItem
+import ucb.edu.bo.schedule.domain.model.formatTime
+
+@Composable
+fun ScheduleScreen(
+    onNavigateBack: () -> Unit,
+    viewModel: ScheduleViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                ScheduleEffect.NavigateBack -> onNavigateBack()
+            }
+        }
+    }
+
+    ScheduleContent(state = state, onEvent = viewModel::emitEvent)
+}
+
+@Composable
+fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                IconButton(onClick = { onEvent(ScheduleEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                }
+                Text("Mi horario", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
+            }
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+                itemsIndexed(WeekDays) { index, label ->
+                    CategoryChip(
+                        category = Category.ESTUDIO,
+                        selected = state.selectedDay == index + 1,
+                        onClick = { onEvent(ScheduleEvent.OnDaySelected(index + 1)) },
+                        label = label,
+                    )
+                }
+            }
+            Text(state.selectedDayName, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
+
+            val timeline = state.timeline
+            when {
+                state.isLoading -> LoadingView()
+                state.error != null && state.classes.isEmpty() ->
+                    ErrorView(state.error, onRetry = { onEvent(ScheduleEvent.OnRetry) })
+                state.classes.isEmpty() -> EmptyView(
+                    "Aún no registraste tus clases. Agrégalas con el botón + o carga un horario de ejemplo.",
+                    actionText = "Cargar horario de ejemplo",
+                    onAction = { onEvent(ScheduleEvent.OnLoadSampleClick) },
+                )
+                timeline.isEmpty() -> EmptyView(
+                    "No tienes clases este día",
+                    actionText = "Agregar clase",
+                    onAction = { onEvent(ScheduleEvent.OnAddClick) },
+                )
+                else -> {
+                    state.error?.let { message ->
+                        Text(
+                            message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = BreakUTheme.colors.error,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        )
+                    }
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 80.dp)) {
+                        items(timeline) { item ->
+                            when (item) {
+                                is TimelineItem.Lesson -> LessonCard(
+                                    item.session,
+                                    onDelete = { onEvent(ScheduleEvent.OnDeleteClick(item.session.id)) },
+                                )
+                                is TimelineItem.Free -> FreeGapRow(item)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = { onEvent(ScheduleEvent.OnAddClick) },
+            shape = CircleShape,
+            containerColor = BreakUTheme.colors.primary,
+            contentColor = BreakUTheme.colors.onPrimary,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Agregar clase")
+        }
+    }
+
+    state.form?.let { form ->
+        AddClassDialog(form = form, dayName = state.selectedDayName, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun LessonCard(session: ClassSession, onDelete: () -> Unit) {
+    BreakUCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(formatTime(session.startMinute), style = MaterialTheme.typography.labelLarge, color = Category.ESTUDIO.accent)
+                Text(formatTime(session.endMinute), style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(session.name, style = MaterialTheme.typography.titleMedium)
+                if (session.room.isNotBlank()) PlaceLabel(session.room)
+            }
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Filled.Delete, contentDescription = "Eliminar clase", tint = BreakUTheme.colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FreeGapRow(gap: TimelineItem.Free) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(BreakUTheme.radius.medium))
+            .background(Category.RELAX.container)
+            .padding(horizontal = BreakUTheme.spacing.medium, vertical = BreakUTheme.spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+    ) {
+        Icon(Icons.Filled.FreeBreakfast, contentDescription = null, tint = Category.RELAX.accent, modifier = Modifier.size(16.dp))
+        Text(
+            "Brecha libre de ${gap.minutes} min (${formatTime(gap.startMinute)} - ${formatTime(gap.endMinute)})",
+            style = MaterialTheme.typography.bodySmall,
+            color = Category.RELAX.onContainer,
+        )
+    }
+}
+
+@Composable
+private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (!form.isSaving) onEvent(ScheduleEvent.OnFormDismiss) },
+        containerColor = BreakUTheme.colors.surface,
+        title = { Text("Nueva clase · $dayName", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+            ) {
+                OutlinedTextField(
+                    value = form.name,
+                    onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(name = it))) },
+                    label = { Text("Materia") },
+                    singleLine = true,
+                    enabled = !form.isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = form.room,
+                    onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(room = it))) },
+                    label = { Text("Aula (opcional)") },
+                    singleLine = true,
+                    enabled = !form.isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                    OutlinedTextField(
+                        value = form.start,
+                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(start = it))) },
+                        label = { Text("Inicio") },
+                        placeholder = { Text("08:00") },
+                        singleLine = true,
+                        enabled = !form.isSaving,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = form.end,
+                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(end = it))) },
+                        label = { Text("Fin") },
+                        placeholder = { Text("09:30") },
+                        singleLine = true,
+                        enabled = !form.isSaving,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                form.error?.let { message ->
+                    Text(message, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onEvent(ScheduleEvent.OnFormSave) }, enabled = !form.isSaving) {
+                Text(if (form.isSaving) "Guardando..." else "Guardar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(ScheduleEvent.OnFormDismiss) }, enabled = !form.isSaving) {
+                Text("Cancelar")
+            }
+        },
+    )
+}

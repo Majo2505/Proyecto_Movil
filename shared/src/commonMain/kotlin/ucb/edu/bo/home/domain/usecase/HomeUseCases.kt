@@ -1,13 +1,15 @@
 package ucb.edu.bo.home.domain.usecase
 
-import ucb.edu.bo.home.domain.model.Gap
-import ucb.edu.bo.home.domain.model.HomeSuggestion
-import ucb.edu.bo.home.domain.repository.HomeRepository
+import ucb.edu.bo.suggestions.domain.model.Suggestion
+import ucb.edu.bo.suggestions.domain.repository.SuggestionsRepository
 
-class GetCurrentGapUseCase(private val repository: HomeRepository) {
-    suspend operator fun invoke(): Result<Gap> = repository.getCurrentGap()
-}
+class GetHomeSuggestionsUseCase(private val repository: SuggestionsRepository) {
+    suspend operator fun invoke(maxMinutes: Int?): Result<List<Suggestion>> =
+        repository.getSuggestions().map { list ->
+            list.filter { maxMinutes == null || it.minutes <= maxMinutes }.take(MAX_SUGGESTIONS)
+        }
 
-class GetHomeSuggestionsUseCase(private val repository: HomeRepository) {
-    suspend operator fun invoke(): Result<List<HomeSuggestion>> = repository.getSuggestions()
+    private companion object {
+        const val MAX_SUGGESTIONS = 3
+    }
 }

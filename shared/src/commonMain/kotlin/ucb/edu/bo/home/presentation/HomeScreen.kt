@@ -34,17 +34,20 @@ import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BrandCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CircularPercent
+import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
+import ucb.edu.bo.core.designsystem.components.OfflineBanner
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SectionHeader
 import ucb.edu.bo.core.domain.Category
-import ucb.edu.bo.home.domain.model.Gap
+import ucb.edu.bo.schedule.domain.model.ScheduleStatus
 
 @Composable
 fun HomeScreen(
     onNavigateToMood: () -> Unit,
     onNavigateToSuggestions: (Category?) -> Unit,
+    onNavigateToSchedule: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +57,7 @@ fun HomeScreen(
             when (effect) {
                 HomeEffect.NavigateToMood -> onNavigateToMood()
                 is HomeEffect.NavigateToSuggestions -> onNavigateToSuggestions(effect.category)
+                HomeEffect.NavigateToSchedule -> onNavigateToSchedule()
             }
         }
     }
@@ -68,12 +72,13 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenTitle("BreakU")
+        if (state.isOffline) OfflineBanner()
 
         when {
             state.isLoading -> LoadingView()
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(HomeEvent.OnRetry) })
             else -> {
-                state.gap?.let { GapCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
+                state.status?.let { StatusCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
 
                 Spacer(Modifier.height(4.dp))
                 Text("¿Cómo te sientes?", style = MaterialTheme.typography.titleMedium)
@@ -90,8 +95,12 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                 }
 
                 SectionHeader("Sugerencias para ti", actionText = "See All", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
-                state.suggestions.forEach { s ->
-                    ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                if (state.suggestions.isEmpty()) {
+                    EmptyView("No hay sugerencias que entren en tu tiempo libre")
+                } else {
+                    state.suggestions.forEach { s ->
+                        ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -100,26 +109,44 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 }
 
 @Composable
-private fun GapCard(gap: Gap, onCalendarClick: () -> Unit) {
+private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
+    val (label, title, detail) = when (status) {
+        is ScheduleStatus.Gap -> Triple(
+            "Brecha actual",
+            "${status.freeMinutes} minutos libres",
+            "Próximo: ${status.nextClass} (${status.nextClassTime})",
+        )
+        is ScheduleStatus.InClass -> Triple(
+            "En clase",
+            status.className,
+            "Termina a las ${status.endsAt} · faltan ${status.minutesLeft} min",
+        )
+        ScheduleStatus.DayFinished -> Triple(
+            "Hoy",
+            "Terminaste tus clases",
+            "Disfruta tu tiempo libre",
+        )
+        ScheduleStatus.NoClasses -> Triple(
+            "Tu horario",
+            "Aún no registraste tus clases",
+            "Agrégalas para calcular tus brechas",
+        )
+    }
+    val muted = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f)
+
     BrandCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Brecha actual", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f))
-                Text(
-                    "${gap.freeMinutes} minutos libres",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = BreakUTheme.colors.onPrimary,
-                )
+                Text(label, style = MaterialTheme.typography.bodySmall, color = muted)
+                Text(title, style = MaterialTheme.typography.titleLarge, color = BreakUTheme.colors.onPrimary)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f), modifier = Modifier.size(12.dp))
-                    Text(
-                        "Próximo: ${gap.nextClass} (${gap.nextClassTime})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f),
-                    )
+                    Icon(Icons.Filled.Schedule, null, tint = muted, modifier = Modifier.size(12.dp))
+                    Text(detail, style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             }
-            CircularPercent(progress = gap.progress)
+            if (status is ScheduleStatus.Gap) {
+                CircularPercent(progress = status.progress)
+            }
         }
         Spacer(Modifier.height(12.dp))
         Button(
@@ -128,7 +155,10 @@ private fun GapCard(gap: Gap, onCalendarClick: () -> Unit) {
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(containerColor = BreakUTheme.colors.onPrimary, contentColor = BreakUTheme.colors.primary),
         ) {
-            Text("Ver calendario completo", fontWeight = FontWeight.SemiBold)
+            Text(
+                if (status == ScheduleStatus.NoClasses) "Agregar mi horario" else "Ver calendario completo",
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
