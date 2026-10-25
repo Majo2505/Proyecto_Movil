@@ -32,13 +32,15 @@ class PushTokenRepositoryImpl(
 
     override suspend fun refresh(newToken: String): Result<Unit> = safeCall {
         val session = runCatching { storage.read() }.getOrNull() ?: return@safeCall
-        val oldToken = runCatching { storage.readPushToken() }.getOrNull()
+        val oldToken = runCatching { storage.readPushToken() }.getOrNull() ?: return@safeCall
         runCatching { storage.savePushToken(newToken) }
         withTimeoutOrNull(NETWORK_TIMEOUT_MS) {
-            if (oldToken != null && oldToken != newToken) dataSource.remove(oldToken)
+            if (oldToken != newToken) dataSource.remove(oldToken)
             dataSource.save(newToken, session.userId, session.email)
         }
     }
+
+    override fun isRegistered(): Boolean = runCatching { storage.readPushToken() }.getOrNull() != null
 
     private companion object {
         const val NETWORK_TIMEOUT_MS = 8_000L

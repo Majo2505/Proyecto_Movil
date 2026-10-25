@@ -10,16 +10,20 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ucb.edu.bo.core.designsystem.ThemeController
+import ucb.edu.bo.push.domain.usecase.IsPushEnabledUseCase
+import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
 import ucb.edu.bo.push.domain.usecase.UnregisterPushTokenUseCase
 import ucb.edu.bo.signin.domain.usecase.LogoutUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
 
 class ProfileViewModel(
-    observeCurrentUser: ObserveCurrentUserUseCase,
+    private val observeCurrentUser: ObserveCurrentUserUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val registerPushToken: RegisterPushTokenUseCase,
     private val unregisterPushToken: UnregisterPushTokenUseCase,
+    private val isPushEnabled: IsPushEnabledUseCase,
     private val themeController: ThemeController,
-): ViewModel() {
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
     val state: StateFlow<ProfileState> = _state.asStateFlow()
@@ -30,7 +34,9 @@ class ProfileViewModel(
     init {
         viewModelScope.launch {
             observeCurrentUser().collect { user ->
-                _state.update { it.copy(email = user?.email) }
+                _state.update {
+                    it.copy(email = user?.email, userId = user?.id, notificationsEnabled = isPushEnabled())
+                }
             }
         }
         viewModelScope.launch {
@@ -44,6 +50,26 @@ class ProfileViewModel(
         when (event) {
             ProfileEvent.OnLogoutClick -> logout()
             is ProfileEvent.OnThemeSelected -> themeController.setMode(event.mode)
+            is ProfileEvent.OnNotificationsToggle -> toggleNotifications(event.enabled)
+            ProfileEvent.OnScheduleClick -> viewModelScope.launch { _effect.send(ProfileEffect.NavigateToSchedule) }
+        }
+    }
+
+    private fun toggleNotifications(enabled: Boolean) {
+        if (_state.value.isUpdatingNotifications) return
+        val user = observeCurrentUser().value ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(isUpdatingNotifications = true, notificationsMessage = null) }
+            val result = if (enabled) registerPushToken(user.id, user.email) else unregisterPushToken()
+            _state.update {
+                it.copy(
+                    notificationsEnabled = isPushEnabled(),
+                    isUpdatingNotifications = false,
+                    notificationsMessage = result.exceptionOrNull()?.let { e ->
+                        e.message ?: "No se pudo actualizar las notificaciones"
+                    },
+                )
+            }
         }
     }
 
@@ -52,7 +78,6 @@ class ProfileViewModel(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             unregisterPushToken()
-            // La sesion local se borra siempre, aunque falle el cierre remoto
             logoutUseCase()
             _state.update { it.copy(isLoading = false) }
             _effect.send(ProfileEffect.NavigateToLogin)
