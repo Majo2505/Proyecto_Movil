@@ -34,9 +34,9 @@ class HomeSuggestionsTest {
     }
 
     @Test
-    fun sinBrechaDevuelveComoMaximoTres() {
+    fun sinBrechaDevuelveTodas() {
         val result = runSuspending { useCase(null) }.getOrThrow()
 
-        assertEquals(listOf(1, 2, 3), result.map { it.id })
+        assertEquals(listOf(1, 2, 3, 4, 5), result.map { it.id })
     }
 }

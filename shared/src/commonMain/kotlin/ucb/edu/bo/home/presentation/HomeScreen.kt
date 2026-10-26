@@ -3,6 +3,8 @@ package ucb.edu.bo.home.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,6 +67,7 @@ fun HomeScreen(
     HomeContent(state = state, onEvent = viewModel::emitEvent)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     Column(
@@ -72,6 +75,11 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenTitle("BreakU")
+        Text(
+            text = state.appConfig.mensajeBienvenida,
+            style = MaterialTheme.typography.bodyMedium,
+            color = BreakUTheme.colors.onSurfaceVariant,
+        )
         if (state.isOffline) OfflineBanner()
 
         when {
@@ -80,11 +88,24 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
             else -> {
                 state.status?.let { StatusCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
 
+                if (state.appConfig.mostrarPromo) {
+                    PromoCard()
+                }
+
                 Spacer(Modifier.height(4.dp))
                 Text("¿Cómo te sientes?", style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CategoryChip(Category.ESTUDIO, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.ESTUDIO)) })
-                    CategoryChip(Category.RELAX, selected = false, onClick = { onEvent(HomeEvent.OnCategoryClick(Category.RELAX)) })
+                val destacada = state.appConfig.categoryDestacadaEnum
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Category.entries.forEach { category ->
+                        CategoryChip(
+                            category = category,
+                            selected = destacada == category,
+                            onClick = { onEvent(HomeEvent.OnCategoryClick(category)) },
+                        )
+                    }
                     Text(
                         "Elige tu mood",
                         style = MaterialTheme.typography.bodyMedium,
@@ -95,15 +116,35 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                 }
 
                 SectionHeader("Sugerencias para ti", actionText = "See All", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
-                if (state.suggestions.isEmpty()) {
+                val visibleSuggestions = state.suggestions.take(state.appConfig.maxSugerenciasHome)
+                if (visibleSuggestions.isEmpty()) {
                     EmptyView("No hay sugerencias que entren en tu tiempo libre")
                 } else {
-                    state.suggestions.forEach { s ->
+                    visibleSuggestions.forEach { s ->
                         ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun PromoCard() {
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "¡Promoción Especial!",
+                style = MaterialTheme.typography.titleMedium,
+                color = BreakUTheme.colors.onPrimary,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "Aprovecha tus brechas de hoy y participa en actividades con tus compañeros.",
+                style = MaterialTheme.typography.bodySmall,
+                color = BreakUTheme.colors.onPrimary.copy(alpha = 0.9f),
+            )
         }
     }
 }

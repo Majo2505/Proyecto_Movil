@@ -6,10 +6,6 @@ import ucb.edu.bo.suggestions.domain.repository.SuggestionsRepository
 class GetHomeSuggestionsUseCase(private val repository: SuggestionsRepository) {
     suspend operator fun invoke(maxMinutes: Int?): Result<List<Suggestion>> =
         repository.getSuggestions().map { list ->
-            list.filter { maxMinutes == null || it.minutes <= maxMinutes }.take(MAX_SUGGESTIONS)
+            list.filter { maxMinutes == null || it.minutes <= maxMinutes }
         }
-
-    private companion object {
-        const val MAX_SUGGESTIONS = 3
-    }
 }

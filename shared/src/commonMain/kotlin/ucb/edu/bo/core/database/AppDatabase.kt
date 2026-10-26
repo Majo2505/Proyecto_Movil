@@ -1,3 +1,5 @@
+@file:Suppress("NO_ACTUAL_FOR_EXPECT", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
+
 package ucb.edu.bo.core.database
 
 import androidx.room3.AutoMigration
@@ -40,7 +42,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun classSessionDao(): ClassSessionDao
 }
 
-@Suppress("KotlinNoActualForExpect")
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }

@@ -1,6 +1,10 @@
 package ucb.edu.bo.di
 
 import org.koin.dsl.module
+import ucb.edu.bo.core.config.data.datasource.FirebaseRemoteConfigDataSource
+import ucb.edu.bo.core.config.data.datasource.RemoteConfigDataSource
+import ucb.edu.bo.core.config.data.repository.AppConfigRepositoryImpl
+import ucb.edu.bo.core.config.domain.repository.AppConfigRepository
 import ucb.edu.bo.core.database.AppDatabase
 import ucb.edu.bo.discover.data.datasource.DiscoverFirestoreDataSource
 import ucb.edu.bo.discover.data.datasource.DiscoverLocalDataSource
@@ -53,4 +57,6 @@ val dataModule = module {
     single { PushTokenProvider() }
     single<PushTokenDataSource> { PushTokenDataBase() }
     single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get(), get()) }
+    single<RemoteConfigDataSource> { FirebaseRemoteConfigDataSource() }
+    single<AppConfigRepository> { AppConfigRepositoryImpl(get()) }
 }

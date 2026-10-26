@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.config.domain.model.AppConfig
+import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
+import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 import ucb.edu.bo.schedule.domain.model.ClassSession
@@ -24,6 +27,8 @@ class HomeViewModel(
     private val getScheduleStatus: GetScheduleStatusUseCase,
     private val getSuggestions: GetHomeSuggestionsUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
+    private val getAppConfig: GetAppConfigUseCase,
+    private val observeAppConfig: ObserveAppConfigUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -39,6 +44,7 @@ class HomeViewModel(
         observeClasses()
         tickEveryMinute()
         observeNetwork()
+        loadConfig()
     }
 
     fun emitEvent(event: HomeEvent) {
@@ -79,6 +85,14 @@ class HomeViewModel(
     private fun observeNetwork() {
         viewModelScope.launch {
             observeConnectivity().collect { online -> _state.update { it.copy(isOffline = !online) } }
+        }
+    }
+
+    private fun loadConfig() {
+        viewModelScope.launch {
+            val config = getAppConfig().getOrDefault(AppConfig.DEFAULT)
+            _state.update { it.copy(appConfig = config) }
+            observeAppConfig().collect { newConfig -> _state.update { it.copy(appConfig = newConfig) } }
         }
     }
 
