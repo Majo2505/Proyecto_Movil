@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
 import ucb.edu.bo.social.domain.model.LiveParticipants
 import ucb.edu.bo.social.domain.model.SocialActivity
 import ucb.edu.bo.social.domain.model.applyParticipants
+import ucb.edu.bo.social.domain.usecase.CreateActivityUseCase
 import ucb.edu.bo.social.domain.usecase.GetSocialActivitiesUseCase
 import ucb.edu.bo.social.domain.usecase.JoinActivityUseCase
 import ucb.edu.bo.social.domain.usecase.LeaveActivityUseCase
@@ -22,8 +24,10 @@ class SocialViewModel(
     private val observeParticipants: ObserveActivityParticipantsUseCase,
     private val joinActivity: JoinActivityUseCase,
     private val leaveActivity: LeaveActivityUseCase,
+    private val createActivity: CreateActivityUseCase,
     private val observeCurrentUser: ObserveCurrentUserUseCase,
     private val syncAll: SyncAllUseCase,
+    private val observeConnectivity: ObserveConnectivityUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SocialState())
@@ -35,12 +39,16 @@ class SocialViewModel(
     init {
         load()
         observeLive()
+        observeNetwork()
     }
 
     fun emitEvent(event: SocialEvent) {
         when (event) {
             is SocialEvent.OnJoinClick -> toggleParticipation(event.activityId)
-            SocialEvent.OnCreateClick -> Unit // Placeholder: aún no se pueden crear actividades
+            SocialEvent.OnCreateClick -> _state.update { it.copy(form = ActivityForm()) }
+            is SocialEvent.OnFormChange -> _state.update { it.copy(form = event.form.copy(error = null)) }
+            SocialEvent.OnFormDismiss -> _state.update { it.copy(form = null) }
+            SocialEvent.OnFormSave -> save()
             SocialEvent.OnRetry -> load()
         }
     }
@@ -65,10 +73,14 @@ class SocialViewModel(
                     }
                 }
             syncAll()
-            getActivities().onSuccess { list ->
-                baseActivities = list
-                publish()
-            }
+            reloadActivities()
+        }
+    }
+
+    private suspend fun reloadActivities() {
+        getActivities().onSuccess { list ->
+            baseActivities = list
+            publish()
         }
     }
 
@@ -78,6 +90,39 @@ class SocialViewModel(
                 participants = live
                 publish()
             }
+        }
+    }
+
+    private fun observeNetwork() {
+        viewModelScope.launch {
+            observeConnectivity().collect { online ->
+                val wasOffline = _state.value.isOffline
+                _state.update { it.copy(isOffline = !online) }
+                if (online && wasOffline) load()
+            }
+        }
+    }
+
+    private fun save() {
+        val form = _state.value.form ?: return
+        if (form.isSaving) return
+        val userId = observeCurrentUser().value?.id
+        if (userId == null) {
+            _state.update { it.copy(form = form.copy(error = "Inicia sesión para crear una actividad")) }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(form = form.copy(isSaving = true, error = null)) }
+            createActivity(form.title, form.description, form.place, form.minutes, form.category, userId)
+                .onSuccess {
+                    _state.update { it.copy(form = null) }
+                    reloadActivities()
+                }
+                .onFailure { e ->
+                    _state.update {
+                        it.copy(form = form.copy(isSaving = false, error = e.message ?: "No se pudo crear la actividad"))
+                    }
+                }
         }
     }
 

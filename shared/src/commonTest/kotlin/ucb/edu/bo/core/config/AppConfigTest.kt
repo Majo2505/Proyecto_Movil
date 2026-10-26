@@ -12,9 +12,10 @@ import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
 import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.core.domain.Category
-import ucb.edu.bo.home.domain.model.Gap
-import ucb.edu.bo.home.domain.model.HomeSuggestion
 import ucb.edu.bo.home.presentation.HomeState
+import ucb.edu.bo.schedule.domain.model.ScheduleStatus
+import ucb.edu.bo.suggestions.data.seed.SuggestionsSeed
+import ucb.edu.bo.suggestions.domain.model.Suggestion
 import ucb.edu.bo.testing.runSuspending
 
 class FakeRemoteConfigDataSource(
@@ -130,14 +131,14 @@ class AppConfigTest {
     @Test
     fun testHomeStateIntegrationWithMaxSugerencias() {
         val allSuggestions = listOf(
-            HomeSuggestion(1, "S1", "P1", 10, Category.ESTUDIO),
-            HomeSuggestion(2, "S2", "P2", 15, Category.SOCIAL),
-            HomeSuggestion(3, "S3", "P3", 20, Category.RELAX),
-            HomeSuggestion(4, "S4", "P4", 25, Category.ENERGIA),
+            Suggestion(1, "S1", "", "P1", 10, Category.ESTUDIO),
+            Suggestion(2, "S2", "", "P2", 15, Category.SOCIAL),
+            Suggestion(3, "S3", "", "P3", 20, Category.RELAX),
+            Suggestion(4, "S4", "", "P4", 25, Category.ENERGIA),
         )
         val customConfig = AppConfig(maxSugerenciasHome = 2)
         val state = HomeState(
-            gap = Gap(30, "Math", "10:00", 0.5f),
+            status = ScheduleStatus.Gap(30, "Math", "10:00", 0.5f),
             suggestions = allSuggestions,
             appConfig = customConfig,
             isLoading = false,
@@ -159,7 +160,7 @@ class AppConfigTest {
         )
 
         val state = HomeState(
-            gap = Gap(45, "Física", "18:00", 0.5f),
+            status = ScheduleStatus.Gap(45, "Física", "18:00", 0.5f),
             suggestions = emptyList(),
             appConfig = customConfig,
             isLoading = false,
@@ -174,9 +175,8 @@ class AppConfigTest {
     }
 
     @Test
-    fun testMockHomeDataSourceHasAtLeastFiveItemsAndNoDuplicateIds() = runSuspending {
-        val dataSource = ucb.edu.bo.home.data.datasource.MockHomeDataSource()
-        val suggestions = dataSource.getSuggestions()
+    fun testHomeSuggestionsSourceHasAtLeastFiveItemsAndNoDuplicateIds() {
+        val suggestions = SuggestionsSeed.items
 
         assertTrue(suggestions.size >= 5, "Debe haber al menos 5 sugerencias disponibles en Home")
         val uniqueIds = suggestions.map { it.id }.toSet()
@@ -184,9 +184,8 @@ class AppConfigTest {
     }
 
     @Test
-    fun testMaxSugerenciasLimitsVisibleItemsInHome() = runSuspending {
-        val dataSource = ucb.edu.bo.home.data.datasource.MockHomeDataSource()
-        val allSuggestions = dataSource.getSuggestions()
+    fun testMaxSugerenciasLimitsVisibleItemsInHome() {
+        val allSuggestions = SuggestionsSeed.items
 
         // max_sugerencias = 2
         val stateMax2 = HomeState(suggestions = allSuggestions, appConfig = AppConfig(maxSugerenciasHome = 2))
@@ -223,10 +222,10 @@ class AppConfigTest {
     @Test
     fun testConfigUpdatePreservesLoadedSuggestions() {
         val loadedSuggestions = listOf(
-            HomeSuggestion(1, "S1", "P1", 10, Category.ESTUDIO),
-            HomeSuggestion(2, "S2", "P2", 15, Category.SOCIAL),
-            HomeSuggestion(3, "S3", "P3", 20, Category.RELAX),
-            HomeSuggestion(4, "S4", "P4", 25, Category.ENERGIA),
+            Suggestion(1, "S1", "", "P1", 10, Category.ESTUDIO),
+            Suggestion(2, "S2", "", "P2", 15, Category.SOCIAL),
+            Suggestion(3, "S3", "", "P3", 20, Category.RELAX),
+            Suggestion(4, "S4", "", "P4", 25, Category.ENERGIA),
         )
         val initialConfig = AppConfig(maxSugerenciasHome = 3)
         var state = HomeState(suggestions = loadedSuggestions, appConfig = initialConfig, isLoading = false)

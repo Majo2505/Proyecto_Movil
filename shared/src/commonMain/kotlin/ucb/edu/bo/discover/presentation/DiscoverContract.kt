@@ -7,6 +7,7 @@ data class DiscoverState(
     val selectedTab: EventTab = EventTab.HOY,
     val events: List<UniversityEvent> = emptyList(),
     val isLoading: Boolean = true,
+    val isOffline: Boolean = false,
     val error: String? = null,
 )
 
@@ -16,4 +17,8 @@ sealed interface DiscoverEvent {
     data class OnDetailsClick(val eventId: Int) : DiscoverEvent
 
     data object OnRetry : DiscoverEvent
+}
+
+sealed interface DiscoverEffect {
+    data class NavigateToDetail(val eventId: Int) : DiscoverEffect
 }

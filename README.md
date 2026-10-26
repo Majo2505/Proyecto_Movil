@@ -4,26 +4,33 @@ App de Kotlin Multiplatform (Android + iOS, Compose Multiplatform) que ayuda a l
 "brechas" (tiempo libre entre clases) con sugerencias de descanso según su estado de ánimo, actividades sociales y
 eventos de la universidad.
 
-> Estado actual: proyecto de clase. Los datos son **mock en memoria** (sin backend) y **no incluye mapa**.
+> Estado actual: proyecto de clase. Los datos viven en Room y se sincronizan con Firebase; **no incluye mapa**.
 
 ## Pantallas
 
 Barra inferior con 5 tabs: **Inicio, Sugerencias, Descubre, Social, Perfil**.
 
-| Pantalla | Descripción | Estado |
-|---|---|---|
-| Inicio | Brecha actual, chips de mood y sugerencias para ti | Hecha (botón "Ver calendario completo" sin acción) |
-| Mood | Cuadrícula 2x2 para elegir cómo te sientes | Hecha |
-| Sugerencias | Lista filtrable por duración y categoría | Hecha (botón "Start" sin acción) |
-| Lugares | Buscador del campus con chips de categoría (se abre desde la lupa de Sugerencias) | Hecha |
-| Social | Actividades en curso, botón "Unirse" suma una persona | Hecha (botón "+" sin acción) |
-| Descubre | Eventos con tabs Hoy / Esta semana / Clubs | Hecha (botón "Ver detalles" sin acción, imagen = placeholder) |
-| Perfil | Placeholder | Pendiente de diseño |
+| Pantalla | Descripción |
+|---|---|
+| Login | Inicio de sesión simulado (correo válido y clave de 6+ caracteres) |
+| Inicio | Brecha real calculada con el horario del usuario y la hora actual, sugerencias que entran en la brecha |
+| Mi horario | Calendario semanal: clases por día, brechas libres entre clases, agregar/eliminar clases y horario de ejemplo |
+| Mood | Cuadrícula 2x2 para elegir cómo te sientes |
+| Sugerencias | Lista filtrable por duración y categoría; "Start" abre el temporizador |
+| Temporizador | Cuenta regresiva de la actividad con pausa, reanudar, terminar y repetir |
+| Lugares | Buscador del campus con chips de categoría (se abre desde la lupa de Sugerencias) |
+| Social | Actividades con "Unirse" en vivo (Realtime Database); "+" crea una actividad nueva |
+| Descubre | Eventos con tabs Hoy / Esta semana / Clubs e imágenes con Coil |
+| Detalle de evento | Imagen, fecha, lugar y descripción del evento |
+| Perfil | Datos del usuario, acceso a Mi horario, notificaciones on/off, tema y cerrar sesión |
+
+Todas las listas muestran estado de carga, vacío, error con "Reintentar" y un aviso cuando no hay conexión (los
+datos guardados en Room se siguen mostrando y al volver la red se sincroniza solo).
 
 ## Stack
 
 Kotlin 2.4, AGP 9.1, Compose Multiplatform 1.12, Material3, Koin 4.2 (core, compose, compose-viewmodel),
-Navigation Compose 2.9 (rutas tipadas con kotlinx-serialization). Ktor y Coil quedan configurados pero aún no se usan.
+Navigation Compose 2.9 (rutas tipadas con kotlinx-serialization), Room3, GitLive Firebase y Coil 3 para las imágenes.
 
 Targets iOS: `iosArm64` e `iosSimulatorArm64` (framework estático `Shared`).
 
@@ -37,7 +44,9 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
     database/       AppDatabase (Room3, expect/actual por plataforma)
     sync/           SyncEngine y almacenes local/remoto (Room, Firestore)
   di/               DataModule, DomainModule, PresentationModule, SharedModules, KoinInit
-  <feature>/        home, mood, suggestions, places, social, discover, profile
+    network/        ConnectivityObserver (Android: ConnectivityManager, iOS: stub)
+    time/           LocalTimeProvider (día y minuto local por plataforma)
+  <feature>/        home, schedule, mood, suggestions, places, social, discover, profile
     data/           entity, dao, datasource (Room y Firestore), mapper, seed y repository impl
     domain/         model, repository (interfaz), usecase (operator fun invoke)
     presentation/   State, Event, Effect, ViewModel, Screen
@@ -49,8 +58,10 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
   `AppNavHost`.
 - **Koin**: `single<Interfaz> { Impl }` en data, `singleOf` en domain, `viewModelOf` en presentation. Cada ViewModel se
   obtiene con `koinViewModel()`.
-- **Datos**: Sugerencias, Lugares, Descubre y Social leen de Room y se sincronizan con Firestore; Inicio y Mood siguen
-  con datasource mock.
+- **Datos**: Sugerencias, Lugares, Descubre y Social leen de Room y se sincronizan con Firestore. El horario del
+  usuario vive solo en Room (tabla `class_sessions`, filtrada por `userId`). Mood sigue con datasource mock.
+- **Base de datos**: `AppDatabase` versión 2 con `AutoMigration(1 → 2)`: agrega la tabla `class_sessions` y las
+  columnas `description` e `imageUrl` en `events`. El esquema exportado está en `shared/schemas/`.
 - **Inicialización de Koin**: `initKoinAndroid()` en `MainApplication.onCreate()` e `initKoinIos()` dentro de
   `MainViewController()` antes de crear la UI.
 
@@ -100,7 +111,7 @@ Requisitos: JDK 17+ (el que trae Android Studio sirve), Android SDK y, para iOS,
 - **Android**: abre el proyecto en Android Studio y ejecuta `androidApp`, o compila con:
 
   ```bash
-  ./gradlew :androidApp:assembleDebug
+  ./gradlew :androidApp:assembleDevDebug
   ```
 
 - **iOS**: abre la carpeta [iosApp](./iosApp) en Xcode y ejecútala desde ahí.

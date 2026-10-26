@@ -20,5 +20,9 @@ class SuggestionsRepositoryImpl(
     override suspend fun getSuggestions(): Result<List<Suggestion>> =
         safeCall { engine.readAll().map { it.toModel() } }
 
+    override suspend fun getSuggestion(id: Int): Result<Suggestion> = safeCall {
+        engine.readAll().firstOrNull { it.id == id }?.toModel() ?: error("No se encontró la sugerencia")
+    }
+
     override suspend fun sync(): Result<Unit> = engine.sync()
 }

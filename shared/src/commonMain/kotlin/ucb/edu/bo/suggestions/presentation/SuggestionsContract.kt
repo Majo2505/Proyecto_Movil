@@ -3,7 +3,6 @@ package ucb.edu.bo.suggestions.presentation
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.suggestions.domain.model.Suggestion
 
-/** Duraciones máximas disponibles como filtro. */
 val DurationFilters = listOf(15, 25, 30)
 
 data class SuggestionsState(
@@ -11,6 +10,7 @@ data class SuggestionsState(
     val category: Category? = null,
     val maxMinutes: Int? = null,
     val isLoading: Boolean = true,
+    val isOffline: Boolean = false,
     val error: String? = null,
 ) {
     val visible: List<Suggestion>
@@ -20,7 +20,6 @@ data class SuggestionsState(
 }
 
 sealed interface SuggestionsEvent {
-    /** Categoría con la que se llegó (desde Mood o Inicio). */
     data class OnInitialCategory(val category: Category?) : SuggestionsEvent
 
     data class OnCategoryClick(val category: Category) : SuggestionsEvent
@@ -36,4 +35,6 @@ sealed interface SuggestionsEvent {
 
 sealed interface SuggestionsEffect {
     data object NavigateToPlaces : SuggestionsEffect
+
+    data class NavigateToTimer(val suggestionId: Int) : SuggestionsEffect
 }

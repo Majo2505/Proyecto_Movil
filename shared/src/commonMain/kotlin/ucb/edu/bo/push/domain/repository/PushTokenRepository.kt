@@ -6,4 +6,6 @@ interface PushTokenRepository {
     suspend fun unregister(): Result<Unit>
 
     suspend fun refresh(newToken: String): Result<Unit>
+
+    fun isRegistered(): Boolean
 }

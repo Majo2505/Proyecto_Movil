@@ -8,6 +8,7 @@ data class PlacesState(
     val query: String = "",
     val category: Category? = null,
     val isLoading: Boolean = true,
+    val isOffline: Boolean = false,
     val error: String? = null,
 ) {
     val visible: List<CampusPlace>

@@ -2,22 +2,31 @@ package ucb.edu.bo.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
 import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
-import ucb.edu.bo.home.domain.usecase.GetCurrentGapUseCase
+import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
+import ucb.edu.bo.schedule.domain.model.ClassSession
+import ucb.edu.bo.schedule.domain.model.ScheduleStatus
+import ucb.edu.bo.schedule.domain.usecase.GetScheduleStatusUseCase
+import ucb.edu.bo.schedule.domain.usecase.ObserveScheduleUseCase
 
 class HomeViewModel(
-    private val getCurrentGap: GetCurrentGapUseCase,
+    private val observeSchedule: ObserveScheduleUseCase,
+    private val getScheduleStatus: GetScheduleStatusUseCase,
     private val getSuggestions: GetHomeSuggestionsUseCase,
+    private val observeConnectivity: ObserveConnectivityUseCase,
     private val getAppConfig: GetAppConfigUseCase,
     private val observeAppConfig: ObserveAppConfigUseCase,
 ) : ViewModel() {
@@ -28,18 +37,14 @@ class HomeViewModel(
     private val _effect = Channel<HomeEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
-    init {
-        load()
-        observeConfigUpdates()
-    }
+    private var classes: List<ClassSession> = emptyList()
+    private var scheduleJob: Job? = null
 
-    private fun observeConfigUpdates() {
-        viewModelScope.launch {
-            observeAppConfig().collect { newConfig ->
-                println("HomeViewModel: [Dev Log] Estado actualizado con nueva configuracion -> $newConfig (enum: ${newConfig.categoryDestacadaEnum})")
-                _state.update { it.copy(appConfig = newConfig) }
-            }
-        }
+    init {
+        observeClasses()
+        tickEveryMinute()
+        observeNetwork()
+        loadConfig()
     }
 
     fun emitEvent(event: HomeEvent) {
@@ -47,32 +52,69 @@ class HomeViewModel(
             is HomeEvent.OnCategoryClick -> send(HomeEffect.NavigateToSuggestions(event.category))
             HomeEvent.OnMoodClick -> send(HomeEffect.NavigateToMood)
             HomeEvent.OnSeeAllClick -> send(HomeEffect.NavigateToSuggestions(null))
-            HomeEvent.OnCalendarClick -> Unit // Placeholder: aun no hay calendario
-            HomeEvent.OnRetry -> load()
+            HomeEvent.OnCalendarClick -> send(HomeEffect.NavigateToSchedule)
+            HomeEvent.OnRetry -> observeClasses()
         }
     }
 
-    private fun load() {
-        viewModelScope.launch {
+    private fun observeClasses() {
+        scheduleJob?.cancel()
+        scheduleJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            val gapResult = getCurrentGap()
-            val suggestionsResult = getSuggestions()
-            val configResult = getAppConfig()
-            val config = configResult.getOrDefault(AppConfig.DEFAULT)
-            val failure = gapResult.exceptionOrNull() ?: suggestionsResult.exceptionOrNull()
-            _state.update {
-                it.copy(
-                    gap = gapResult.getOrNull(),
-                    suggestions = suggestionsResult.getOrDefault(emptyList()),
-                    appConfig = config,
-                    isLoading = false,
-                    error = failure?.let { e -> e.message ?: "No se pudo cargar la información" },
-                )
+            observeSchedule()
+                .catch { e ->
+                    _state.update { it.copy(isLoading = false, error = e.message ?: "No se pudo cargar tu horario") }
+                }
+                .collect { list ->
+                    classes = list
+                    refresh()
+                }
+        }
+    }
+
+    private fun tickEveryMinute() {
+        viewModelScope.launch {
+            while (true) {
+                delay(TICK_MS)
+                val current = _state.value
+                if (!current.isLoading && current.error == null) refresh()
             }
         }
     }
 
+    private fun observeNetwork() {
+        viewModelScope.launch {
+            observeConnectivity().collect { online -> _state.update { it.copy(isOffline = !online) } }
+        }
+    }
+
+    private fun loadConfig() {
+        viewModelScope.launch {
+            val config = getAppConfig().getOrDefault(AppConfig.DEFAULT)
+            _state.update { it.copy(appConfig = config) }
+            observeAppConfig().collect { newConfig -> _state.update { it.copy(appConfig = newConfig) } }
+        }
+    }
+
+    private suspend fun refresh() {
+        val status = getScheduleStatus(classes)
+        val maxMinutes = (status as? ScheduleStatus.Gap)?.freeMinutes
+        getSuggestions(maxMinutes)
+            .onSuccess { list ->
+                _state.update { it.copy(status = status, suggestions = list, isLoading = false, error = null) }
+            }
+            .onFailure { e ->
+                _state.update {
+                    it.copy(status = status, isLoading = false, error = e.message ?: "No se pudo cargar la información")
+                }
+            }
+    }
+
     private fun send(effect: HomeEffect) {
         viewModelScope.launch { _effect.send(effect) }
+    }
+
+    private companion object {
+        const val TICK_MS = 30_000L
     }
 }
