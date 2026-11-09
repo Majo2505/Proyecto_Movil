@@ -8,11 +8,18 @@ import config
 
 
 def adb_shell(*args):
-    subprocess.run(
-        [config.adb_path(), "-s", config.UDID, "shell", *args],
-        capture_output=True,
-        check=False,
-    )
+    try:
+        subprocess.run(
+            [config.adb_path(), "-s", config.UDID, "shell", *args],
+            capture_output=True,
+            check=False,
+            timeout=config.ADB_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail(
+            f"adb shell {' '.join(args)} no respondio en {config.ADB_TIMEOUT}s: reinicia el emulador {config.UDID}",
+            pytrace=False,
+        )
 
 
 def clear_app_data(package):

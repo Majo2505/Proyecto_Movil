@@ -9,6 +9,7 @@ APPIUM_URL = os.getenv("APPIUM_URL", "http://127.0.0.1:4723")
 
 EXPLICIT_WAIT = float(os.getenv("EXPLICIT_WAIT", "15"))
 COMMAND_TIMEOUT = int(os.getenv("COMMAND_TIMEOUT", "120"))
+ADB_TIMEOUT = int(os.getenv("ADB_TIMEOUT", "30"))
 
 TEST_EMAIL = os.getenv("TEST_EMAIL", "estudiante@ucb.edu.bo")
 TEST_PASSWORD = os.getenv("TEST_PASSWORD", "prueba123")
