@@ -21,9 +21,12 @@ def adb_path():
     found = shutil.which("adb")
     if found:
         return found
-    sdk = os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT")
-    if sdk:
-        candidate = Path(sdk) / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
-        if candidate.exists():
-            return str(candidate)
+    roots = [os.getenv("ANDROID_HOME"), os.getenv("ANDROID_SDK_ROOT")]
+    local = os.getenv("LOCALAPPDATA")
+    if local:
+        roots.append(str(Path(local) / "Android" / "Sdk"))
+    exe = "adb.exe" if os.name == "nt" else "adb"
+    for root in roots:
+        if root and (Path(root) / "platform-tools" / exe).exists():
+            return str(Path(root) / "platform-tools" / exe)
     return "adb"

@@ -7,12 +7,17 @@ from appium.options.android import UiAutomator2Options
 import config
 
 
-def clear_app_data(package):
+def adb_shell(*args):
     subprocess.run(
-        [config.adb_path(), "-s", config.UDID, "shell", "pm", "clear", package],
+        [config.adb_path(), "-s", config.UDID, "shell", *args],
         capture_output=True,
         check=False,
     )
+
+
+def clear_app_data(package):
+    adb_shell("pm", "clear", package)
+    adb_shell("pm", "grant", package, "android.permission.POST_NOTIFICATIONS")
 
 
 def build_options(package, activity):
@@ -23,6 +28,8 @@ def build_options(package, activity):
     options.app_activity = activity
     options.auto_grant_permissions = True
     options.no_reset = True
+    options.force_app_launch = True
+    options.app_wait_activity = "*"
     options.new_command_timeout = config.COMMAND_TIMEOUT
     return options
 
