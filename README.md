@@ -4,7 +4,8 @@ App de Kotlin Multiplatform (Android + iOS, Compose Multiplatform) que ayuda a l
 "brechas" (tiempo libre entre clases) con sugerencias de descanso según su estado de ánimo, actividades sociales y
 eventos de la universidad.
 
-> Estado actual: proyecto de clase. Los datos viven en Room y se sincronizan con Firebase; **no incluye mapa**.
+
+> **Estado actual:** aplicación móvil en desarrollo (proyecto de clase). Incluye inicio de sesión con persistencia, Design System con modos claro, oscuro y alto contraste, notificaciones push mediante Firebase Cloud Messaging y sincronización offline-first entre Room y Firestore. La sección Social incorpora Realtime Database para actualizar participantes en tiempo real. La aplicación no incluye un mapa integrado.
 
 ## Pantallas
 
@@ -121,3 +122,127 @@ Requisitos: JDK 17+ (el que trae Android Studio sirve), Android SDK y, para iOS,
   ```bash
   ./gradlew :shared:testAndroidHostTest
   ```
+## Notificaciones push (Firebase Cloud Messaging)
+
+BreakU utiliza Firebase Cloud Messaging (FCM) para gestionar notificaciones dirigidas a los dispositivos de los usuarios.
+
+El flujo implementado contempla el registro del token del dispositivo al iniciar sesión, su asociación con el usuario en Realtime Database y su eliminación al cerrar sesión.
+
+Los tokens se almacenan en:
+
+`device_tokens/{token}`
+
+Cada registro contiene `userId`, `email` y `platform`.
+
+### Backend de notificaciones
+
+El backend está desarrollado con Node.js, Express y Firebase Admin SDK. Se encuentra en la carpeta `push-backend/`.
+
+**Requisitos:**
+- Node.js 18 o superior.
+- Acceso al proyecto Firebase `breaku-ucb`.
+- Credenciales de cuenta de servicio configuradas de forma local.
+
+**Ejecución desde PowerShell:**
+
+```powershell
+cd push-backend
+npm install
+npm start
+```
+
+El servidor utiliza el puerto `3000` de forma predeterminada.
+
+**Endpoints disponibles:**
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/health` | Comprueba el estado del servidor |
+| POST | `/send` | Envía notificaciones a todos los dispositivos registrados |
+| POST | `/send-to-user` | Envía notificaciones a un usuario específico |
+
+Para consultar las instrucciones completas de configuración, credenciales, ejemplos de envío y demostraciones, revisar [push-backend/README.md](./push-backend/README.md).
+
+**Seguridad:** las claves privadas de Firebase nunca deben incorporarse al repositorio. El backend admite `serviceAccountKey.json` excluido mediante `.gitignore` o la variable de entorno `GOOGLE_APPLICATION_CREDENTIALS`.
+
+## Pruebas automatizadas
+
+Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
+
+```powershell
+.\gradlew :shared:testAndroidHostTest
+```
+
+**Resultados verificados:**
+
+| Conjunto de pruebas | Ejecutadas | Fallidas |
+|---|---:|---:|
+| DesignSystemTest | 13 | 0 |
+| FirestoreDocumentsTest | 7 | 0 |
+| SyncEngineTest | 10 | 0 |
+| PushTokenRepositoryTest | 9 | 0 |
+| SessionRepositoryTest | 4 | 0 |
+| ParticipationTest | 9 | 0 |
+| SocialRepositoryTest | 3 | 0 |
+| SharedCommonTest | 1 | 0 |
+| SharedLogicAndroidHostTest | 1 | 0 |
+| **Total** | **57** | **0** |
+
+La ejecución finalizó con `BUILD SUCCESSFUL`, sin fallos reportados en los archivos XML de resultados.
+
+**Limitación:** la prueba específica de iOS no se ejecutó porque el entorno utilizado es Windows. Las pruebas del simulador iOS requieren macOS.
+
+## Estado de verificación
+
+Se verificó que el proyecto Android compila y que la variante `devDebug` puede instalarse y abrirse en un emulador Pixel 8.
+
+Las pruebas automatizadas Android finalizaron correctamente. Las pruebas funcionales completas de Firebase, notificaciones en ambos estados de la aplicación y sincronización entre dos dispositivos requieren verificación adicional.
+
+La configuración específica y los procedimientos detallados del backend se encuentran en su documentación independiente.
+
+## Compatibilidad con iOS
+
+BreakU está desarrollado con Kotlin Multiplatform y contempla compatibilidad con Android e iOS.
+
+El proyecto incluye implementaciones específicas de iOS para:
+
+- Inicialización de dependencias mediante Koin.
+- Persistencia de sesión mediante UserDefaults.
+- Almacenamiento de preferencias del tema visual.
+- Configuración de la base de datos Room.
+- Proveedor de tokens de notificaciones.
+- Funciones específicas de plataforma.
+
+Las declaraciones `expect` de `getPlatform()` y `platformModule()` cuentan con sus implementaciones `actual` correspondientes para Android e iOS. El constructor de Room utiliza generación de código.
+
+**Limitaciones conocidas:**
+
+- No se ejecutaron pruebas del simulador iOS porque el entorno de desarrollo utilizado es Windows.
+- La compilación de iOS no ha sido verificada.
+- La guía del equipo documenta un problema pendiente relacionado con `GlobalContext` en la inicialización de Koin.
+- La resolución de este problema fue pospuesta por indicación del docente.
+
+La versión Android fue compilada y ejecutada correctamente en un emulador Pixel 8.
+
+## Revisión de seguridad de Firebase
+
+Se revisaron las reglas configuradas en el proyecto Firebase `breaku-ucb`.
+
+| Servicio | Configuración observada | Evaluación |
+|---|---|---|
+| Cloud Firestore | `allow read, write: if true;` | Acceso público de lectura y escritura |
+| Realtime Database | `".read": true`, `".write": true` | Acceso público de lectura y escritura |
+
+Ninguna de las configuraciones revisadas contiene una fecha de vencimiento explícita.
+
+**Riesgo identificado:** las reglas actuales permiten operaciones sin autenticación y no son adecuadas para producción.
+
+**Acción pendiente:** definir e implementar reglas de seguridad restrictivas compatibles con la autenticación de la aplicación, previa coordinación con el equipo.
+
+Durante esta revisión no se modificaron ni publicaron reglas.
+
+### Seguridad de Firebase
+
+Durante la revisión de T10 se verificó que Firestore y Realtime Database permiten actualmente lectura y escritura públicas para facilitar las pruebas del proyecto.
+
+Esta configuración no es adecuada para producción. Queda pendiente implementar reglas de acceso más restrictivas, en coordinación con el equipo, antes de publicar la aplicación.
