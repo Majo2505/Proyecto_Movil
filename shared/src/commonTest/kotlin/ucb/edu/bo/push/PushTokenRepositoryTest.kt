@@ -2,6 +2,7 @@ package ucb.edu.bo.push
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import ucb.edu.bo.core.session.StoredSession
@@ -150,5 +151,26 @@ class PushTokenRepositoryTest {
 
         assertTrue(result.isSuccess)
         assertTrue(dataSource.tokens.isEmpty())
+    }
+
+    @Test
+    fun refreshConNotificacionesDesactivadasNoVuelveARegistrar() {
+        login()
+        runSuspending { unregister() }
+
+        val result = runSuspending { refresh("token-2") }
+
+        assertTrue(result.isSuccess)
+        assertTrue(dataSource.tokens.isEmpty())
+        assertNull(storage.pushToken)
+    }
+
+    @Test
+    fun isRegisteredSigueAlTokenGuardado() {
+        assertFalse(repository.isRegistered())
+        login()
+        assertTrue(repository.isRegistered())
+        runSuspending { unregister() }
+        assertFalse(repository.isRegistered())
     }
 }

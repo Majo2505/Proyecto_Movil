@@ -98,7 +98,7 @@ Alguien se unió a una actividad social:
 
 ## Datos iniciales de Firestore (seed)
 
-Crea en Firestore los documentos de Sugerencias, Lugares, Descubre y Social que todavía no existan, con los mismos ids que usa la app (`suggestions`, `places`, `events`, `activities`). No sobrescribe documentos existentes, así que se puede correr varias veces.
+Crea en Firestore los documentos de Sugerencias, Lugares, Descubre y Social con los mismos ids que usa la app (`suggestions`, `places`, `events`, `activities`). Cada colección tiene una versión (`updatedAt`): solo se escriben los documentos que faltan o que tienen una versión más vieja, así que se puede correr varias veces. Los eventos van en la versión 2 (con `description` e `imageUrl`).
 
 ```powershell
 cd push-backend

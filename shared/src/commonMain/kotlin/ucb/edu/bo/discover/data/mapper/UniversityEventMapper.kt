@@ -13,6 +13,8 @@ fun EventEntity.toModel() = UniversityEvent(
     place = place,
     category = category.toCategory(),
     tab = EventTab.entries.firstOrNull { it.name == tab } ?: EventTab.HOY,
+    description = description,
+    imageUrl = imageUrl,
 )
 
 fun UniversityEvent.toEntity(updatedAt: Long) = EventEntity(
@@ -23,6 +25,8 @@ fun UniversityEvent.toEntity(updatedAt: Long) = EventEntity(
     category = category.name,
     tab = tab.name,
     updatedAt = updatedAt,
+    description = description,
+    imageUrl = imageUrl,
 )
 
 fun EventEntity.toDocument() = EventDocument(
@@ -33,6 +37,8 @@ fun EventEntity.toDocument() = EventDocument(
     category = category,
     tab = tab,
     updatedAt = updatedAt,
+    description = description,
+    imageUrl = imageUrl,
 )
 
 fun EventDocument.toEntity() = EventEntity(
@@ -43,4 +49,6 @@ fun EventDocument.toEntity() = EventEntity(
     category = category,
     tab = tab,
     updatedAt = updatedAt,
+    description = description,
+    imageUrl = imageUrl,
 )

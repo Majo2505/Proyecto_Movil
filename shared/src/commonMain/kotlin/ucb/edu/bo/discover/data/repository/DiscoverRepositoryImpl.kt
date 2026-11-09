@@ -21,5 +21,9 @@ class DiscoverRepositoryImpl(
     override suspend fun getEvents(tab: EventTab): Result<List<UniversityEvent>> =
         safeCall { engine.readAll().map { it.toModel() }.filter { it.tab == tab } }
 
+    override suspend fun getEvent(id: Int): Result<UniversityEvent> = safeCall {
+        engine.readAll().firstOrNull { it.id == id }?.toModel() ?: error("No se encontró el evento")
+    }
+
     override suspend fun sync(): Result<Unit> = engine.sync()
 }

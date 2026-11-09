@@ -9,32 +9,44 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
+import ucb.edu.bo.core.designsystem.components.OfflineBanner
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
+import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.social.domain.model.SocialActivity
 
 @Composable
@@ -61,12 +73,17 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             )
+            if (state.isOffline) OfflineBanner()
             when {
                 state.isLoading -> LoadingView()
                 state.error != null && state.activities.isEmpty() ->
                     ErrorView(state.error, onRetry = { onEvent(SocialEvent.OnRetry) })
+                state.activities.isEmpty() -> EmptyView(
+                    "Aún no hay actividades. ¡Crea la primera!",
+                    actionText = "Crear actividad",
+                    onAction = { onEvent(SocialEvent.OnCreateClick) },
+                )
                 else -> {
-                    // Si falla "Unirse", la lista se conserva y se muestra el error arriba
                     state.error?.let { message ->
                         Text(
                             message,
@@ -94,6 +111,10 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
             Icon(Icons.Filled.Add, contentDescription = "Crear actividad")
         }
     }
+
+    state.form?.let { form ->
+        CreateActivityDialog(form = form, onEvent = onEvent)
+    }
 }
 
 @Composable
@@ -104,7 +125,9 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
             PlaceLabel(activity.place)
         }
         Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text(activity.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+        if (activity.description.isNotBlank()) {
+            Text(activity.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+        }
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -120,4 +143,75 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
             SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin)
         }
     }
+}
+
+@Composable
+private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { if (!form.isSaving) onEvent(SocialEvent.OnFormDismiss) },
+        containerColor = BreakUTheme.colors.surface,
+        title = { Text("Nueva actividad", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+            ) {
+                OutlinedTextField(
+                    value = form.title,
+                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(title = it))) },
+                    label = { Text("Título") },
+                    singleLine = true,
+                    enabled = !form.isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = form.description,
+                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(description = it))) },
+                    label = { Text("Descripción (opcional)") },
+                    enabled = !form.isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = form.place,
+                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(place = it))) },
+                    label = { Text("Lugar") },
+                    singleLine = true,
+                    enabled = !form.isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = form.minutes,
+                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(minutes = it))) },
+                    label = { Text("Duración (minutos)") },
+                    singleLine = true,
+                    enabled = !form.isSaving,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text("Categoría", style = MaterialTheme.typography.labelLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(Category.entries) { category ->
+                        CategoryChip(
+                            category = category,
+                            selected = form.category == category,
+                            onClick = { onEvent(SocialEvent.OnFormChange(form.copy(category = category))) },
+                        )
+                    }
+                }
+                form.error?.let { message ->
+                    Text(message, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onEvent(SocialEvent.OnFormSave) }, enabled = !form.isSaving) {
+                Text(if (form.isSaving) "Guardando..." else "Crear")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(SocialEvent.OnFormDismiss) }, enabled = !form.isSaving) {
+                Text("Cancelar")
+            }
+        },
+    )
 }

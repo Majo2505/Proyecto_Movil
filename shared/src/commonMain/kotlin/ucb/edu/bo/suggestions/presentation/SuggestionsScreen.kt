@@ -31,8 +31,10 @@ import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryIcon
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
+import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
+import ucb.edu.bo.core.designsystem.components.OfflineBanner
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
@@ -43,6 +45,7 @@ import ucb.edu.bo.suggestions.domain.model.Suggestion
 fun SuggestionsScreen(
     initialCategory: Category?,
     onNavigateToPlaces: () -> Unit,
+    onNavigateToTimer: (Int) -> Unit,
     viewModel: SuggestionsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +57,7 @@ fun SuggestionsScreen(
         viewModel.effect.collect { effect ->
             when (effect) {
                 SuggestionsEffect.NavigateToPlaces -> onNavigateToPlaces()
+                is SuggestionsEffect.NavigateToTimer -> onNavigateToTimer(effect.suggestionId)
             }
         }
     }
@@ -76,8 +80,8 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         )
+        if (state.isOffline) OfflineBanner()
 
-        // Filtro por duración
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(DurationFilters) { minutes ->
                 CategoryChip(
@@ -88,7 +92,6 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
                 )
             }
         }
-        // Filtro por categoría
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
             items(Category.entries) { category ->
                 CategoryChip(
@@ -103,13 +106,10 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
         when {
             state.isLoading -> LoadingView()
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
-            visible.isEmpty() -> Text(
-                "No hay sugerencias con estos filtros",
-                color = BreakUTheme.colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
-            )
+            state.all.isEmpty() -> EmptyView("Todavía no hay sugerencias guardadas", actionText = "Actualizar") {
+                onEvent(SuggestionsEvent.OnRetry)
+            }
+            visible.isEmpty() -> EmptyView("No hay sugerencias con estos filtros")
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                 items(visible, key = { it.id }) { s ->
                     SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })

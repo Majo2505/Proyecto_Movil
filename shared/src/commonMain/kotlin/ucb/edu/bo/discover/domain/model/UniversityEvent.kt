@@ -15,4 +15,6 @@ data class UniversityEvent(
     val place: String,
     val category: Category,
     val tab: EventTab,
+    val description: String = "",
+    val imageUrl: String = "",
 )

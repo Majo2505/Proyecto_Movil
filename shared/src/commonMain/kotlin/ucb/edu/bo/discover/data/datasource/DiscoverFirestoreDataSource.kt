@@ -16,6 +16,8 @@ data class EventDocument(
     val category: String = "ESTUDIO",
     val tab: String = "HOY",
     val updatedAt: Long = 0,
+    val description: String = "",
+    val imageUrl: String = "",
 ) {
     val isValid: Boolean
         get() = id != 0 && title.isNotBlank()
