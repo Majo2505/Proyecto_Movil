@@ -15,10 +15,7 @@ class LoginPage(BasePage):
         self.type_into("login_password", password)
 
     def submit(self):
-        try:
-            self.driver.hide_keyboard()
-        except Exception:
-            pass
+        self.hide_keyboard()
         self.tap("login_submit")
 
     def login(self, email, password):
@@ -28,3 +25,19 @@ class LoginPage(BasePage):
 
     def error_text(self):
         return self.visible("login_error").text
+
+    def toggle_password(self):
+        self.hide_keyboard()
+        self.tap("login_toggle_password")
+
+    def toggle_description(self):
+        return self.inner_description(self.visible("login_toggle_password"))
+
+    def password_text(self):
+        return self.visible("login_password").text
+
+    def wait_password_masked(self, password):
+        self.wait.until(lambda d: self.password_text() != password, message="la clave sigue visible")
+
+    def wait_password_shown(self, password):
+        self.wait.until(lambda d: self.password_text() == password, message="la clave sigue oculta")
