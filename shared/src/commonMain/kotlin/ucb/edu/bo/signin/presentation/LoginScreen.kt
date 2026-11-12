@@ -87,7 +87,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
             label = { Text("Contraseña") },
             trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
