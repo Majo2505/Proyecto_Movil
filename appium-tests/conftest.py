@@ -1,10 +1,15 @@
+import base64
 import subprocess
 
 import pytest
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
+from pytest_html import extras
 
 import config
+from pages.bottom_bar import BottomBar
+from pages.login_page import LoginPage
+from pages.social_page import SocialPage
 
 
 def adb_shell(*args):
@@ -23,6 +28,7 @@ def adb_shell(*args):
 
 
 def clear_app_data(package):
+    adb_shell("cmd", "statusbar", "collapse")
     adb_shell("pm", "clear", package)
     adb_shell("pm", "grant", package, "android.permission.POST_NOTIFICATIONS")
 
@@ -41,23 +47,50 @@ def build_options(package, activity):
     return options
 
 
-@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_html_report_title(report):
+    report.title = "Pruebas Appium - BreakU"
+
+
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    setattr(item, f"rep_{report.when}", report)
+    if report.when != "call" or not report.failed:
+        return
+    session = item.funcargs.get("driver")
+    if session is None:
+        return
+    png = session.get_screenshot_as_png()
+    config.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
+    (config.SCREENSHOTS_DIR / f"{item.name}.png").write_bytes(png)
+    report.extras = getattr(report, "extras", []) + [extras.png(base64.b64encode(png).decode())]
 
 
 @pytest.fixture
-def driver(request):
+def driver():
     clear_app_data(config.APP_PACKAGE)
     session = webdriver.Remote(
         config.APPIUM_URL,
         options=build_options(config.APP_PACKAGE, config.APP_ACTIVITY),
     )
     yield session
-    failed = getattr(request.node, "rep_call", None) is not None and request.node.rep_call.failed
-    if failed:
-        config.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
-        session.get_screenshot_as_file(str(config.SCREENSHOTS_DIR / f"{request.node.name}.png"))
     session.quit()
+
+
+@pytest.fixture
+def sesion_iniciada(driver):
+    LoginPage(driver).wait_loaded().login(config.TEST_EMAIL, config.TEST_PASSWORD)
+    BottomBar(driver).wait_loaded()
+    return driver
+
+
+@pytest.fixture
+def social(sesion_iniciada):
+    BottomBar(sesion_iniciada).open("social")
+    page = SocialPage(sesion_iniciada).wait_loaded()
+    page.leave_all()
+    yield page
+    try:
+        page.leave_all()
+    except Exception:
+        pass
