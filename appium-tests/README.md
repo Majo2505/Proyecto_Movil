@@ -150,6 +150,7 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 | `test_09_offline.py` | Sin internet aparece y desaparece el banner offline | Control de red del emulador con `adb` |
 | `test_10_demo_completa.py` | Demo: login, pestañas, detalle de evento y cierre de sesión | Capturas por paso y grabación de pantalla |
 | `test_11_notificaciones.py` | Panel de notificaciones muestra un aviso (`push`) | `open_notifications` |
+| `test_12_permisos.py` | Revocar y conceder el permiso de notificaciones se refleja en el sistema y en la app | `mobile: changePermissions`, `mobile: getPermissions` y `queryAppState` |
 
 La prueba de notificaciones publica una notificación local con `adb shell cmd notification post`. No es un push real de FCM: para eso haría falta el backend corriendo y el token del dispositivo, y la prueba dependería de servicios externos.
 
@@ -205,6 +206,12 @@ adb -s emulator-5554 shell cmd statusbar collapse
 ```powershell
 adb -s emulator-5554 shell svc wifi enable
 adb -s emulator-5554 shell svc data enable
+```
+
+**El permiso de notificaciones quedó revocado.** La prueba de permisos lo vuelve a conceder siempre al terminar, pero si el emulador se corta a mitad de la prueba, restáuralo a mano (el `conftest.py` asume que está concedido). Revocarlo hace que Android cierre la app:
+
+```powershell
+adb -s emulator-5554 shell pm grant ucb.edu.bo.dev android.permission.POST_NOTIFICATIONS
 ```
 
 **La pantalla quedó en horizontal.**
