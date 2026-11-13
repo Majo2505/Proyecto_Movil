@@ -10,6 +10,7 @@ from pytest_html import extras
 import config
 from pages.bottom_bar import BottomBar
 from pages.login_page import LoginPage
+from pages.profile_page import ProfilePage
 from pages.social_page import SocialPage
 from utils import adb
 
@@ -73,6 +74,17 @@ def pytest_runtest_makereport(item, call):
     report.extras = getattr(report, "extras", []) + [extras.png(base64.b64encode(png).decode())]
 
 
+def cerrar_sesion_si_hace_falta(session):
+    try:
+        barra = BottomBar(session)
+        if barra.present("tab_perfil"):
+            barra.open("perfil")
+            ProfilePage(session).wait_loaded().logout()
+            LoginPage(session).wait_loaded()
+    except Exception:
+        pass
+
+
 @pytest.fixture
 def driver():
     clear_app_data(config.APP_PACKAGE)
@@ -81,6 +93,7 @@ def driver():
         options=build_options(config.APP_PACKAGE, config.APP_ACTIVITY),
     )
     yield session
+    cerrar_sesion_si_hace_falta(session)
     session.quit()
 
 
