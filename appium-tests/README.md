@@ -71,6 +71,7 @@ Siempre hay que fijar el `UDID` si hay más de un dispositivo conectado (por def
 | `datos_remotos` | Escribe en Firestore y no se puede deshacer desde la app |
 | `demo` | Recorrido con capturas por paso y video |
 | `push` | Prueba opcional del panel de notificaciones (no corre por defecto) |
+| `images` | Prueba opcional que compara capturas con el plugin `images` (no corre por defecto) |
 
 Ejemplos:
 
@@ -84,7 +85,7 @@ python -m pytest tests/ -v -m push
 python -m pytest tests/ -v          # incluye crear actividad (escribe en Firestore)
 ```
 
-La prueba `push` también se activa con `$env:RUN_PUSH = "1"`.
+Las pruebas opcionales también se activan con una variable de entorno: `$env:RUN_PUSH = "1"` para `push` y `$env:RUN_IMAGES = "1"` para `images`.
 
 ### Variables de entorno
 
@@ -159,6 +160,34 @@ En el arranque debe aparecer `AppiumInspectorPlugin has been successfully loaded
 
 Lo que se comprobó en este proyecto: el plugin instala, el servidor lo carga, `/inspector` responde con la interfaz y sus archivos estáticos, y desde esa interfaz se abre una sesión real con BreakU y se ve el árbol con los `resource-id`.
 
+## Plugin images (opcional)
+
+El plugin `images` compara capturas entre sí. La prueba `test_14_imagenes.py` saca capturas del tema claro y oscuro de Perfil y usa `getSimilarity`: dos capturas del mismo tema dan un puntaje de `1.0`, y claro contra oscuro da alrededor de `-0.92` (la correlación es negativa porque los colores son casi opuestos). Es opcional y no corre por defecto, porque necesita un servidor arrancado con el plugin.
+
+**1. Instalar el plugin (una sola vez):**
+
+```powershell
+appium plugin install images
+```
+
+Igual que el Inspector, puede quedar sin la dependencia `@appium/logger` (el servidor dice `Could not load plugin 'images'`). Se repara instalando solo esa versión dentro del plugin:
+
+```powershell
+cd $env:USERPROFILE\.appium\node_modules\@appium\images-plugin
+npm install --no-save --ignore-scripts "@appium/logger@2.0.12"
+```
+
+**2. Arrancar el servidor con el plugin** (en lugar del normal) y correr la prueba:
+
+```powershell
+appium --port 4723 --use-plugins=images
+python -m pytest tests/ -v -m images
+```
+
+En el arranque debe aparecer `images@... (ACTIVE)`. Si el servidor no tiene el plugin, la prueba se salta con un mensaje claro en lugar de fallar. Se puede cargar junto con el Inspector (`--use-plugins=inspector,images`), aunque en este proyecto se comprobaron por separado.
+
+El plugin trae sus propios binarios de OpenCV y `sharp`, así que no hace falta instalar nada más.
+
 ## Reporte, capturas y video
 
 Todo queda en `appium-tests\reports\` (no se versiona).
@@ -202,6 +231,7 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 | `test_12_permisos.py` | Revocar y conceder el permiso de notificaciones se refleja en el sistema y en la app | `mobile: changePermissions`, `mobile: getPermissions` y `queryAppState` |
 | `test_13_gestos_avanzados.py` | Fling lleva la lista de Sugerencias al final y de vuelta | `mobile: flingGesture` |
 | | Arrastre con pausas mueve la lista de Sugerencias | W3C Actions (`PointerInput` táctil: apoyar, mover, pausar, soltar) |
+| `test_14_imagenes.py` | Las capturas del tema claro y oscuro se distinguen con `getSimilarity` (`images`) | Plugin `images`: comparación de imágenes |
 
 Los gestos `mobile:` y los W3C Actions hacen lo mismo con ideas distintas. Un `mobile: scrollGesture`, `swipeGesture` o `flingGesture` es una sola orden de alto nivel propia de UiAutomator2 (solo Android): el dispositivo calcula el movimiento. Un gesto W3C Actions es el estándar de WebDriver: se describe el dedo paso a paso (apoyar, mover por tramos, pausar, soltar), sirve también en iOS y da control total de la trayectoria y el tiempo, pero hay que armarlo a mano (ver `drag` en `pages/base_page.py`).
 
@@ -272,6 +302,8 @@ adb -s emulator-5554 shell pm grant ucb.edu.bo.dev android.permission.POST_NOTIF
 ```powershell
 adb -s emulator-5554 shell settings put system user_rotation 0
 ```
+
+**La prueba `images` se salta.** El servidor no tiene el plugin `images`. Arráncalo con `--use-plugins=images` (ver la sección del plugin).
 
 **`/inspector` da 404.** El servidor se arrancó sin `--use-plugins=inspector` o el plugin no pudo cargar. Revisa el log del servidor (ver la sección del Inspector).
 

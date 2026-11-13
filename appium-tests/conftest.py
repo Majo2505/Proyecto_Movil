@@ -45,14 +45,18 @@ def build_options(package, activity):
     return options
 
 
+OPCIONALES = {"push": "RUN_PUSH", "images": "RUN_IMAGES"}
+
+
 def pytest_collection_modifyitems(config, items):
     selected = config.getoption("markexpr") or ""
-    if "push" in selected or os.getenv("RUN_PUSH") == "1":
-        return
-    skip = pytest.mark.skip(reason="prueba opcional: se corre con -m push o RUN_PUSH=1")
-    for item in items:
-        if "push" in item.keywords:
-            item.add_marker(skip)
+    for marcador, variable in OPCIONALES.items():
+        if marcador in selected or os.getenv(variable) == "1":
+            continue
+        skip = pytest.mark.skip(reason=f"prueba opcional: se corre con -m {marcador} o {variable}=1")
+        for item in items:
+            if marcador in item.keywords:
+                item.add_marker(skip)
 
 
 def pytest_html_report_title(report):
