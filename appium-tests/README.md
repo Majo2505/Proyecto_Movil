@@ -198,6 +198,8 @@ adb -s emulator-5554 reboot
 adb -s emulator-5554 shell cmd statusbar collapse
 ```
 
+**La prueba "sin internet" necesita más de un corte.** Al apagar wifi y datos, Android reporta que no hay ninguna red y el ping falla, pero en alrededor de 1 de cada 4 cortes la app no muestra el banner. La causa está en `AndroidConnectivityObserver`: en `onLost` decide con `activeNetwork`, que durante ese callback puede seguir apuntando a la red que se está perdiendo, y no llega otro evento que lo corrija. El modo avión, otro orden de corte o una espera más larga no lo cambian. La prueba repite el corte (hasta 4 veces) y muestra con `-s` cuántos hicieron falta; si la app no reacciona en ninguno, falla. Una solución en la app sería llevar la cuenta de las redes disponibles en lugar de consultar `activeNetwork`.
+
 **El emulador se quedó sin internet.** Si una ejecución se corta a mitad de la prueba sin internet, restaura la red (las pruebas ya la restauran al terminar, también si fallan):
 
 ```powershell
