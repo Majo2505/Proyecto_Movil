@@ -1,4 +1,5 @@
 import base64
+import os
 import subprocess
 
 import pytest
@@ -10,16 +11,12 @@ import config
 from pages.bottom_bar import BottomBar
 from pages.login_page import LoginPage
 from pages.social_page import SocialPage
+from utils import adb
 
 
 def adb_shell(*args):
     try:
-        subprocess.run(
-            [config.adb_path(), "-s", config.UDID, "shell", *args],
-            capture_output=True,
-            check=False,
-            timeout=config.ADB_TIMEOUT,
-        )
+        adb.shell(*args)
     except subprocess.TimeoutExpired:
         pytest.fail(
             f"adb shell {' '.join(args)} no respondio en {config.ADB_TIMEOUT}s: reinicia el emulador {config.UDID}",
@@ -45,6 +42,16 @@ def build_options(package, activity):
     options.app_wait_activity = "*"
     options.new_command_timeout = config.COMMAND_TIMEOUT
     return options
+
+
+def pytest_collection_modifyitems(config, items):
+    selected = config.getoption("markexpr") or ""
+    if "push" in selected or os.getenv("RUN_PUSH") == "1":
+        return
+    skip = pytest.mark.skip(reason="prueba opcional: se corre con -m push o RUN_PUSH=1")
+    for item in items:
+        if "push" in item.keywords:
+            item.add_marker(skip)
 
 
 def pytest_html_report_title(report):

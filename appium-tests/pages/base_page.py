@@ -24,6 +24,10 @@ def by_text(text):
     return selector(f'.text("{text}")')
 
 
+def by_description(description):
+    return selector(f'.description("{description}")')
+
+
 class BasePage:
     def __init__(self, driver):
         self.driver = driver
@@ -46,6 +50,15 @@ class BasePage:
 
     def gone_text(self, text):
         return self.wait.until(EC.invisibility_of_element_located(by_text(text)))
+
+    def present_description(self, description):
+        return len(self.driver.find_elements(*by_description(description))) > 0
+
+    def tap_description(self, description):
+        self.wait.until(EC.visibility_of_element_located(by_description(description))).click()
+
+    def until(self, condition, message, timeout=None):
+        WebDriverWait(self.driver, timeout or config.EXPLICIT_WAIT).until(lambda d: condition(), message=message)
 
     def tap(self, tag):
         self.visible(tag).click()
@@ -77,6 +90,23 @@ class BasePage:
                 "percent": percent,
             },
         )
+
+    def scroll(self, direction, percent=0.8):
+        size = self.driver.get_window_size()
+        self.driver.execute_script(
+            "mobile: scrollGesture",
+            {
+                "left": 0,
+                "top": int(size["height"] * 0.45),
+                "width": size["width"],
+                "height": int(size["height"] * 0.4),
+                "direction": direction,
+                "percent": percent,
+            },
+        )
+
+    def long_click(self, element, duration=1500):
+        self.driver.execute_script("mobile: longClickGesture", {"elementId": element.id, "duration": duration})
 
     def scroll_into_view(self, expression, down_swipes=15, up_swipes=30):
         locator = selector(expression)
