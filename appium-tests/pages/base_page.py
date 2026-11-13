@@ -2,6 +2,10 @@ import time
 
 from appium.webdriver.common.appiumby import AppiumBy
 from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
+from selenium.webdriver import ActionChains
+from selenium.webdriver.common.actions import interaction
+from selenium.webdriver.common.actions.action_builder import ActionBuilder
+from selenium.webdriver.common.actions.pointer_input import PointerInput
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -104,6 +108,39 @@ class BasePage:
                 "percent": percent,
             },
         )
+
+    def fling(self, direction, speed=5000):
+        size = self.driver.get_window_size()
+        self.driver.execute_script(
+            "mobile: flingGesture",
+            {
+                "left": 0,
+                "top": int(size["height"] * 0.45),
+                "width": size["width"],
+                "height": int(size["height"] * 0.4),
+                "direction": direction,
+                "speed": speed,
+            },
+        )
+
+    def drag(self, direction, steps=10):
+        size = self.driver.get_window_size()
+        x = int(size["width"] * 0.5)
+        top = int(size["height"] * 0.45)
+        bottom = int(size["height"] * 0.80)
+        start, end = (bottom, top) if direction == "up" else (top, bottom)
+        finger = PointerInput(interaction.POINTER_TOUCH, "finger")
+        actions = ActionChains(self.driver)
+        actions.w3c_actions = ActionBuilder(self.driver, mouse=finger)
+        pointer = actions.w3c_actions.pointer_action
+        pointer.move_to_location(x, start)
+        pointer.pointer_down()
+        pointer.pause(0.1)
+        for paso in range(1, steps + 1):
+            pointer.move_to_location(x, start + (end - start) * paso // steps)
+            pointer.pause(0.02)
+        pointer.release()
+        actions.perform()
 
     def long_click(self, element, duration=1500):
         self.driver.execute_script("mobile: longClickGesture", {"elementId": element.id, "duration": duration})

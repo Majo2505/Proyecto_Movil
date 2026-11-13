@@ -151,6 +151,10 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 | `test_10_demo_completa.py` | Demo: login, pestañas, detalle de evento y cierre de sesión | Capturas por paso y grabación de pantalla |
 | `test_11_notificaciones.py` | Panel de notificaciones muestra un aviso (`push`) | `open_notifications` |
 | `test_12_permisos.py` | Revocar y conceder el permiso de notificaciones se refleja en el sistema y en la app | `mobile: changePermissions`, `mobile: getPermissions` y `queryAppState` |
+| `test_13_gestos_avanzados.py` | Fling lleva la lista de Sugerencias al final y de vuelta | `mobile: flingGesture` |
+| | Arrastre con pausas mueve la lista de Sugerencias | W3C Actions (`PointerInput` táctil: apoyar, mover, pausar, soltar) |
+
+Los gestos `mobile:` y los W3C Actions hacen lo mismo con ideas distintas. Un `mobile: scrollGesture`, `swipeGesture` o `flingGesture` es una sola orden de alto nivel propia de UiAutomator2 (solo Android): el dispositivo calcula el movimiento. Un gesto W3C Actions es el estándar de WebDriver: se describe el dedo paso a paso (apoyar, mover por tramos, pausar, soltar), sirve también en iOS y da control total de la trayectoria y el tiempo, pero hay que armarlo a mano (ver `drag` en `pages/base_page.py`).
 
 La prueba de notificaciones publica una notificación local con `adb shell cmd notification post`. No es un push real de FCM: para eso haría falta el backend corriendo y el token del dispositivo, y la prueba dependería de servicios externos.
 
