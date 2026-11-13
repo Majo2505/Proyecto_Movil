@@ -110,6 +110,55 @@ Comprueba que Appium controla el emulador (abre Ajustes y guarda una captura):
 python smoke_test.py
 ```
 
+## Appium Inspector (opcional)
+
+El Inspector es una interfaz web para explorar la app con Appium: muestra la pantalla, el árbol de elementos y los atributos de cada uno. Sirve para descubrir qué `testTag` tiene cada elemento antes de escribir una prueba. Es opcional: las pruebas se corren con el servidor normal (`appium --port 4723`).
+
+**1. Instalar el plugin (una sola vez):**
+
+```powershell
+appium plugin install inspector
+appium plugin list --installed
+```
+
+Si al arrancar el servidor aparece `Could not load plugin 'inspector' ... Cannot find module '@appium/logger'`, falta esa dependencia dentro del plugin. Se repara así, instalando solo esa versión:
+
+```powershell
+cd $env:USERPROFILE\.appium\node_modules\appium-inspector-plugin
+npm install --no-save --ignore-scripts "@appium/logger@2.0.12"
+```
+
+**2. Arrancar el servidor con el plugin** (en lugar del servidor normal, no a la vez en el mismo puerto):
+
+```powershell
+appium --port 4723 --use-plugins=inspector --allow-cors
+```
+
+En el arranque debe aparecer `AppiumInspectorPlugin has been successfully loaded` y `inspector@... (ACTIVE)`.
+
+**3. Abrir el Inspector** en el navegador: `http://localhost:4723/inspector`. Si da 404, el plugin no cargó: revisa el log del servidor.
+
+**4. Poner las capabilities.** Con el emulador abierto, en "Capability Builder" usa el botón "Edit Raw JSON", pega esto (son las de `config.py`, con el prefijo `appium:`), guarda y pulsa "Start Session":
+
+```json
+{
+  "platformName": "Android",
+  "appium:automationName": "UiAutomator2",
+  "appium:udid": "emulator-5554",
+  "appium:appPackage": "ucb.edu.bo.dev",
+  "appium:appActivity": "ucb.edu.bo.MainActivity",
+  "appium:noReset": true,
+  "appium:forceAppLaunch": true,
+  "appium:appWaitActivity": "*"
+}
+```
+
+**5. Ver los `testTag` de BreakU.** Se abre la pantalla de la app. En "App Source" busca o selecciona un elemento (también puedes hacer clic sobre la captura): los `testTag` aparecen como `resource-id` (por ejemplo `login_email`, `login_password`, `login_submit` o `tab_social`) y, al seleccionar un elemento, el panel "Selected Element" muestra sus atributos, límites y selectores sugeridos. Los diálogos y los gestos se pueden probar desde las pestañas "Gestures" y "Commands".
+
+**6. Cerrar la sesión.** Pulsa "Quit Session" antes de correr las pruebas: un dispositivo solo admite una sesión a la vez. Si justo después el emulador se comporta raro (por ejemplo, el smoke test no encuentra Ajustes), espera unos segundos y repite.
+
+Lo que se comprobó en este proyecto: el plugin instala, el servidor lo carga, `/inspector` responde con la interfaz y sus archivos estáticos, y desde esa interfaz se abre una sesión real con BreakU y se ve el árbol con los `resource-id`.
+
 ## Reporte, capturas y video
 
 Todo queda en `appium-tests\reports\` (no se versiona).
@@ -223,6 +272,8 @@ adb -s emulator-5554 shell pm grant ucb.edu.bo.dev android.permission.POST_NOTIF
 ```powershell
 adb -s emulator-5554 shell settings put system user_rotation 0
 ```
+
+**`/inspector` da 404.** El servidor se arrancó sin `--use-plugins=inspector` o el plugin no pudo cargar. Revisa el log del servidor (ver la sección del Inspector).
 
 **Connection refused en el puerto 4723.** El servidor Appium no está corriendo. Levántalo con `appium --port 4723` y espera unos 20 segundos.
 
