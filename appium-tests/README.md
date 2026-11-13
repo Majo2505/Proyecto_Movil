@@ -132,8 +132,8 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 | Archivo | Prueba | Capacidad |
 |---|---|---|
 | `test_01_login_usuario.py` | Login válido llega a Inicio | Encontrar elementos, escribir, tocar, esperas explícitas |
-| | Correo mal escrito muestra error | Verificar texto |
-| | Clave corta muestra error | Verificar texto |
+| | Login inválido, 7 casos con `parametrize` (correo mal escrito, vacío, sin dominio, solo espacios; clave corta, vacía, de cinco espacios) | Pruebas parametrizadas con `ids` legibles |
+| | Espacios que la app acepta (correo con espacios alrededor, clave de seis espacios) llegan a Inicio | Verificar el comportamiento real de la app |
 | `test_02_login_interfaz.py` | El botón de ojo muestra y oculta la clave | Estado de un elemento |
 | `test_03_navegacion.py` | Navegación por las cinco pestañas | Navegación y estado seleccionado |
 | `test_04_social.py` | Unirse pasa a Unido y suma un participante | Cambio de texto y contador |
@@ -225,5 +225,7 @@ Lo que sí escriben las pruebas en Realtime Database, y cómo lo dejan:
 - **Iniciar sesión:** la app registra el token del dispositivo en `device_tokens/<token>` con el correo de prueba. Como cada prueba empieza con `pm clear`, el token cambia en cada una. Al terminar, cada prueba cierra sesión si quedó dentro, y la app borra ese nodo. Si una ejecución se corta antes del cierre, pueden quedar nodos sueltos: bórralos en la consola de Firebase (Realtime Database, `device_tokens`) buscando el correo `estudiante@ucb.edu.bo`.
 
 Las demás pruebas, incluidas gestos, rotación, red y notificaciones, no escriben en servicios compartidos.
+
+**El login tolera algunos espacios.** La app recorta el correo antes de validarlo, pero no recorta la clave. Por eso un correo con espacios alrededor sí inicia sesión, y una clave de seis espacios también (cuenta como válida porque tiene 6 caracteres). Una clave de cinco espacios sí da error. Las pruebas reflejan ese comportamiento real.
 
 **Las pruebas dependen de los datos de la base.** Los gestos buscan las tarjetas "Deep Work" y "Trote suave", que vienen de la semilla de Sugerencias. Si alguien cambia esos datos en Firestore, hay que actualizar `pages/suggestions_page.py`.

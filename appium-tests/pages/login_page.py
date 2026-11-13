@@ -9,10 +9,12 @@ class LoginPage(BasePage):
         return self
 
     def enter_email(self, email):
-        self.type_into("login_email", email)
+        if email:
+            self.type_into("login_email", email)
 
     def enter_password(self, password):
-        self.type_into("login_password", password)
+        if password:
+            self.type_into("login_password", password)
 
     def submit(self):
         self.hide_keyboard()
