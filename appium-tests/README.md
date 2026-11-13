@@ -1,0 +1,227 @@
+# Pruebas Appium de BreakU
+
+Pruebas automáticas de la app Android de BreakU hechas con Appium, Python y pytest. Se ejecutan sobre un emulador y simulan lo que haría una persona: escribir, tocar, desplazarse, girar la pantalla o quedarse sin internet. Prueban la app como caja negra, sin mirar su código.
+
+Hay dos niveles de prueba:
+
+- **Nivel usuario:** un flujo completo, por ejemplo iniciar sesión o cerrar sesión.
+- **Nivel interfaz:** un elemento cambia de estado, por ejemplo "Unirse" pasa a "Unido" o aparece una fila nueva.
+
+## Cómo funciona
+
+```
+Script Python (pytest) -> Servidor Appium (puerto 4723) -> Driver UiAutomator2 -> Emulador con BreakU
+```
+
+La app expone sus elementos con `testTag` de Compose y `testTagsAsResourceId` (solo Android, en `MainActivity.kt`). Los diálogos son ventanas aparte, así que sus campos se ubican por tipo y sus botones por texto.
+
+## Requisitos
+
+- Windows con PowerShell.
+- Node 24, JDK 21 y Python 3.14 (probado con estas versiones).
+- Android SDK con `ANDROID_HOME` y `adb` en el PATH.
+- Appium 3.9 con el driver `uiautomator2` 8.7 (`appium driver list --installed`).
+- Un emulador Android (el proyecto usa el AVD `Pixel_9`) con la app de desarrollo instalada (`ucb.edu.bo.dev`).
+- Internet en el emulador: la app lee Firestore y Realtime Database.
+
+`ffmpeg`, `bundletool` y `gstreamer` no hacen falta.
+
+## Instalación
+
+Desde la raíz del repositorio:
+
+```powershell
+cd appium-tests
+pip install -r requirements.txt
+```
+
+Compilar e instalar la app de desarrollo en el emulador:
+
+```powershell
+cd ..
+.\gradlew :androidApp:assembleDevDebug
+adb -s emulator-5554 install -r androidApp\build\outputs\apk\dev\debug\androidApp-dev-debug.apk
+cd appium-tests
+```
+
+## Cómo correr las pruebas
+
+Terminal 1, servidor Appium:
+
+```powershell
+appium --port 4723
+```
+
+Terminal 2, desde `appium-tests`:
+
+```powershell
+$env:UDID = "emulator-5554"
+python -m pytest tests/ -v -m "not datos_remotos"
+```
+
+Siempre hay que fijar el `UDID` si hay más de un dispositivo conectado (por defecto es `emulator-5554`).
+
+### Marcadores
+
+| Marcador | Qué agrupa |
+|---|---|
+| `usuario` | Flujos completos a nivel usuario |
+| `interfaz` | Cambios de estado y elementos de la interfaz |
+| `dispositivo` | Acciones del dispositivo: girar, segundo plano, red, notificaciones |
+| `datos_remotos` | Escribe en Firestore y no se puede deshacer desde la app |
+| `demo` | Recorrido con capturas por paso y video |
+| `push` | Prueba opcional del panel de notificaciones (no corre por defecto) |
+
+Ejemplos:
+
+```powershell
+python -m pytest tests/ -v -m usuario
+python -m pytest tests/ -v -m "interfaz and not datos_remotos"
+python -m pytest tests/ -v -m dispositivo
+python -m pytest tests/ -v -m demo
+python -m pytest tests/test_04_social.py -v
+python -m pytest tests/ -v -m push
+python -m pytest tests/ -v          # incluye crear actividad (escribe en Firestore)
+```
+
+La prueba `push` también se activa con `$env:RUN_PUSH = "1"`.
+
+### Variables de entorno
+
+Todas tienen valor por defecto.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `UDID` | `emulator-5554` | Dispositivo que se usa |
+| `APP_PACKAGE` | `ucb.edu.bo.dev` | Paquete de la app |
+| `APP_ACTIVITY` | `ucb.edu.bo.MainActivity` | Actividad principal |
+| `APPIUM_URL` | `http://127.0.0.1:4723` | Servidor Appium |
+| `EXPLICIT_WAIT` | `15` | Segundos de espera explícita |
+| `ADB_TIMEOUT` | `30` | Límite de los comandos `adb` de preparación |
+| `NETWORK_WAIT` | `45` | Espera al apagar o encender la red |
+| `TEST_EMAIL`, `TEST_PASSWORD` | usuario de prueba | El login de la app es simulado |
+| `REPORTS_DIR` | `reports` | Carpeta de salida |
+
+### Prueba de humo
+
+Comprueba que Appium controla el emulador (abre Ajustes y guarda una captura):
+
+```powershell
+python smoke_test.py
+```
+
+## Reporte, capturas y video
+
+Todo queda en `appium-tests\reports\` (no se versiona).
+
+- **Reporte HTML:** `reports\report.html`, con las capturas de los fallos incluidas.
+
+  ```powershell
+  start reports\report.html
+  ```
+
+- **Capturas:** `reports\screenshots\`. Los fallos se guardan con el nombre de la prueba, y la demo con un nombre por paso (`demo_01_login.png`, `demo_02_pestana_inicio.png`, ...).
+- **Video:** `reports\videos\demo_completa.mp4`, grabado con `start_recording_screen`. No necesita `ffmpeg`.
+
+  ```powershell
+  start reports\videos\demo_completa.mp4
+  ```
+
+## Pruebas y capacidad de Appium que demuestran
+
+| Archivo | Prueba | Capacidad |
+|---|---|---|
+| `test_01_login_usuario.py` | Login válido llega a Inicio | Encontrar elementos, escribir, tocar, esperas explícitas |
+| | Correo mal escrito muestra error | Verificar texto |
+| | Clave corta muestra error | Verificar texto |
+| `test_02_login_interfaz.py` | El botón de ojo muestra y oculta la clave | Estado de un elemento |
+| `test_03_navegacion.py` | Navegación por las cinco pestañas | Navegación y estado seleccionado |
+| `test_04_social.py` | Unirse pasa a Unido y suma un participante | Cambio de texto y contador |
+| | Desunirse vuelve a Unirse y restaura el contador | Cambio de texto y contador |
+| | Crear actividad hace aparecer la tarjeta (`datos_remotos`) | Formularios en diálogos y scroll hasta un elemento |
+| `test_05_horario.py` | Agregar una clase hace aparecer la fila | Aparece una fila nueva y luego se elimina |
+| `test_06_perfil.py` | Tema oscuro: radio seleccionado y fondo más oscuro | Captura y color de un píxel (Pillow) |
+| | Cerrar sesión vuelve al Login | Flujo completo |
+| `test_07_gestos.py` | Scroll en Sugerencias oculta y vuelve a mostrar la primera tarjeta | `mobile: scrollGesture` |
+| | Swipe en Sugerencias muestra la última tarjeta | `mobile: swipeGesture` |
+| | Mantener presionada una sugerencia no abre el temporizador | `mobile: longClickGesture` |
+| `test_08_dispositivo.py` | Girar la pantalla conserva la pestaña activa | Orientación del dispositivo |
+| | Segundo plano y volver conserva la pantalla | Tecla Inicio y `activate_app` |
+| `test_09_offline.py` | Sin internet aparece y desaparece el banner offline | Control de red del emulador con `adb` |
+| `test_10_demo_completa.py` | Demo: login, pestañas, detalle de evento y cierre de sesión | Capturas por paso y grabación de pantalla |
+| `test_11_notificaciones.py` | Panel de notificaciones muestra un aviso (`push`) | `open_notifications` |
+
+La prueba de notificaciones publica una notificación local con `adb shell cmd notification post`. No es un push real de FCM: para eso haría falta el backend corriendo y el token del dispositivo, y la prueba dependería de servicios externos.
+
+## Estructura
+
+```
+appium-tests/
+  config.py            configuración por variables de entorno
+  conftest.py          sesión, limpieza de datos, fixtures y reporte con capturas
+  pytest.ini           opciones, reporte HTML y marcadores
+  smoke_test.py        prueba de humo con Ajustes
+  pages/               page objects (login, barra inferior, social, perfil, horario, sugerencias)
+  utils/               adb, capturas y video, lectura de color por píxel
+  tests/               las pruebas
+  reports/             salida (no se versiona)
+```
+
+Cada prueba empieza con la app limpia (`pm clear`), el permiso de notificaciones concedido y el panel de notificaciones cerrado, y termina cerrando sesión si quedó dentro.
+
+## Problemas comunes
+
+**Hay dos dispositivos conectados.** Appium puede elegir el equivocado. Fija siempre el dispositivo:
+
+```powershell
+adb devices
+$env:UDID = "emulator-5554"
+```
+
+**"System UI isn't responding".** El emulador está sobrecargado, sobre todo justo después de arrancar o reiniciar. Toca "Wait" y espera unos minutos hasta que la carga baje:
+
+```powershell
+adb -s emulator-5554 shell uptime
+```
+
+Cuando el primer número de `load average` sea menor a 3, corre las pruebas. Si se repite, usa "Cold Boot Now" desde el Device Manager.
+
+**Las pruebas se quedan pegadas o fallan con "reinicia el emulador".** Un comando `adb` de preparación no respondió en 30 segundos. Reinicia el emulador:
+
+```powershell
+adb -s emulator-5554 reboot
+```
+
+**El panel de notificaciones quedó abierto.** Tapa la app y no se encuentra el login. Cada prueba lo cierra al empezar; para cerrarlo a mano:
+
+```powershell
+adb -s emulator-5554 shell cmd statusbar collapse
+```
+
+**El emulador se quedó sin internet.** Si una ejecución se corta a mitad de la prueba sin internet, restaura la red (las pruebas ya la restauran al terminar, también si fallan):
+
+```powershell
+adb -s emulator-5554 shell svc wifi enable
+adb -s emulator-5554 shell svc data enable
+```
+
+**La pantalla quedó en horizontal.**
+
+```powershell
+adb -s emulator-5554 shell settings put system user_rotation 0
+```
+
+**Connection refused en el puerto 4723.** El servidor Appium no está corriendo. Levántalo con `appium --port 4723` y espera unos 20 segundos.
+
+**No se encuentra `login_email` o un `testTag`.** El APK instalado es viejo. Vuelve a compilar e instalar la app (ver Instalación).
+
+**Firestore es compartido.** La prueba "crear actividad" escribe una actividad en el Firestore del equipo y la app no permite borrarla. Por eso lleva el marcador `datos_remotos` y se excluye con `-m "not datos_remotos"`. Si la corres, borra después en la consola de Firebase (proyecto `breaku-ucb`, colección de actividades de Social) las que tengan título `[Appium] ...`.
+
+Lo que sí escriben las pruebas en Realtime Database, y cómo lo dejan:
+
+- **Unir y desunir (Social):** escribe en `activities_live`, y siempre deja al usuario desunido.
+- **Iniciar sesión:** la app registra el token del dispositivo en `device_tokens/<token>` con el correo de prueba. Como cada prueba empieza con `pm clear`, el token cambia en cada una. Al terminar, cada prueba cierra sesión si quedó dentro, y la app borra ese nodo. Si una ejecución se corta antes del cierre, pueden quedar nodos sueltos: bórralos en la consola de Firebase (Realtime Database, `device_tokens`) buscando el correo `estudiante@ucb.edu.bo`.
+
+Las demás pruebas, incluidas gestos, rotación, red y notificaciones, no escriben en servicios compartidos.
+
+**Las pruebas dependen de los datos de la base.** Los gestos buscan las tarjetas "Deep Work" y "Trote suave", que vienen de la semilla de Sugerencias. Si alguien cambia esos datos en Firestore, hay que actualizar `pages/suggestions_page.py`.
