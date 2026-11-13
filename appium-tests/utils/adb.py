@@ -41,7 +41,7 @@ def reset_rotation():
 
 
 def post_notification(tag, title, text):
-    shell("cmd", "notification", "post", "-S", "bigtext", "-t", title, tag, text)
+    shell(f"cmd notification post -S bigtext -t '{title}' {tag} '{text}'")
 
 
 def collapse_panel():
