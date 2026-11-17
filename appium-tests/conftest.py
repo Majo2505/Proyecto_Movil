@@ -45,7 +45,7 @@ def build_options(package, activity):
     return options
 
 
-OPCIONALES = {"push": "RUN_PUSH", "images": "RUN_IMAGES"}
+OPCIONALES = {"push": "RUN_PUSH", "images": "RUN_IMAGES", "demo_fallo": "RUN_DEMO_FALLO"}
 
 
 def pytest_collection_modifyitems(config, items):
