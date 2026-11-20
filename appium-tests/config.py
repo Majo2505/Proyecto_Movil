@@ -3,6 +3,9 @@ import shutil
 from pathlib import Path
 
 UDID = os.getenv("UDID", "emulator-5554")
+UDID_B = os.getenv("UDID_B")
+SYSTEM_PORT_A = int(os.getenv("SYSTEM_PORT_A", "8200"))
+SYSTEM_PORT_B = int(os.getenv("SYSTEM_PORT_B", "8201"))
 APP_PACKAGE = os.getenv("APP_PACKAGE", "ucb.edu.bo.dev")
 APP_ACTIVITY = os.getenv("APP_ACTIVITY", "ucb.edu.bo.MainActivity")
 APPIUM_URL = os.getenv("APPIUM_URL", "http://127.0.0.1:4723")
@@ -13,6 +16,7 @@ ADB_TIMEOUT = int(os.getenv("ADB_TIMEOUT", "30"))
 
 TEST_EMAIL = os.getenv("TEST_EMAIL", "estudiante@ucb.edu.bo")
 TEST_PASSWORD = os.getenv("TEST_PASSWORD", "prueba123")
+TEST_EMAIL_B = os.getenv("TEST_EMAIL_B", "estudiante.b@ucb.edu.bo")
 
 REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(Path(__file__).parent / "reports")))
 SCREENSHOTS_DIR = REPORTS_DIR / "screenshots"

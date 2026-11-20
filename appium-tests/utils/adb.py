@@ -4,9 +4,9 @@ import time
 import config
 
 
-def shell(*args, timeout=None):
+def shell(*args, timeout=None, udid=None):
     return subprocess.run(
-        [config.adb_path(), "-s", config.UDID, "shell", *args],
+        [config.adb_path(), "-s", udid or config.UDID, "shell", *args],
         capture_output=True,
         text=True,
         check=False,

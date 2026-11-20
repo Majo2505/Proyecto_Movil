@@ -31,10 +31,10 @@ def clear_app_data(package):
     adb_shell("pm", "grant", package, "android.permission.POST_NOTIFICATIONS")
 
 
-def build_options(package, activity):
+def build_options(package, activity, udid=None, system_port=None):
     options = UiAutomator2Options()
     options.platform_name = "Android"
-    options.udid = config.UDID
+    options.udid = udid or config.UDID
     options.app_package = package
     options.app_activity = activity
     options.auto_grant_permissions = True
@@ -42,10 +42,20 @@ def build_options(package, activity):
     options.force_app_launch = True
     options.app_wait_activity = "*"
     options.new_command_timeout = config.COMMAND_TIMEOUT
+    if system_port:
+        options.system_port = system_port
+        options.uiautomator2_server_launch_timeout = 90000
+        options.uiautomator2_server_install_timeout = 90000
+        options.adb_exec_timeout = 90000
     return options
 
 
-OPCIONALES = {"push": "RUN_PUSH", "images": "RUN_IMAGES", "demo_fallo": "RUN_DEMO_FALLO"}
+OPCIONALES = {
+    "push": "RUN_PUSH",
+    "images": "RUN_IMAGES",
+    "demo_fallo": "RUN_DEMO_FALLO",
+    "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
+}
 
 
 def pytest_collection_modifyitems(config, items):
