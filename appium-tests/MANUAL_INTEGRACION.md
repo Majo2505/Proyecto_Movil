@@ -1579,18 +1579,14 @@ def build_options(package, activity, udid=None, system_port=None):
     return options
 ```
 
-La prueba también cierra la sesión de la app al terminar, para no dejar registros sueltos en el servidor (en BreakU, cada inicio de sesión registra un token de notificaciones). Agrega a `conftest.py` estos imports junto a los demás:
-
-```python
-from pages.bottom_bar import BottomBar
-from pages.profile_page import ProfilePage
-```
-
-Y esta función, antes de las fixtures:
+La prueba también cierra la sesión de la app al terminar, para no dejar registros sueltos en el servidor (en BreakU, cada inicio de sesión registra un token de notificaciones). Agrega a `conftest.py` esta función, antes de las fixtures. Las páginas se importan dentro de la función, en el `try`, así no hace falta agregar nada arriba del archivo:
 
 ```python
 def cerrar_sesion_si_hace_falta(session):
     try:
+        from pages.bottom_bar import BottomBar
+        from pages.profile_page import ProfilePage
+
         barra = BottomBar(session)
         if barra.present("tab_perfil"):
             barra.open("perfil")
@@ -1600,7 +1596,7 @@ def cerrar_sesion_si_hace_falta(session):
         pass
 ```
 
-Es la que menciona la nota del paso 5.8. Usa las pantallas de BreakU (barra inferior y Perfil); si tu app no necesita cerrar sesión, déjala vacía (`pass`) o quita su uso en la prueba.
+Es la que menciona la nota del paso 5.8. Usa las pantallas de BreakU (barra inferior y Perfil). Si tu proyecto no tiene esas páginas, el `import` falla dentro del `try` y la función simplemente no hace nada, sin romper la prueba. Si tu app sí necesita cerrar sesión, crea tus propias páginas con esos nombres (o cambia las llamadas por las tuyas).
 
 #### 8.14.4 Páginas de ejemplo de BreakU
 
