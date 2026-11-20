@@ -1031,7 +1031,7 @@ if __name__ == "__main__":
 
 ### 5.10 `appium-tests/tests/test_01_login_usuario.py`
 
-Prueba de login a nivel usuario: un caso válido, siete inválidos (con `parametrize`, que repite la misma prueba con distintos datos) y dos con espacios. Los tres últimos casos dependen de las reglas de tu app: ajusta los datos y los mensajes a las tuyas.
+Prueba de login a nivel usuario: un caso válido y siete inválidos (con `parametrize`, que repite la misma prueba con distintos datos). Ajusta los datos y los mensajes a los de tu app.
 
 ```python
 import pytest
@@ -1089,7 +1089,7 @@ def test_login_invalido_muestra_error_y_no_llega_a_inicio(driver, correo, clave,
 
 Cada prueba recibe `driver` como parámetro: pytest lo toma de `conftest.py`, abre la sesión y la cierra solo.
 
-Los últimos dos casos de BreakU (correo con espacios alrededor y clave de seis espacios, que su app acepta) son reglas propias; no los copies si tu app no las tiene.
+Los casos con solo espacios (`correo_solo_espacios` y `clave_de_cinco_espacios`) dependen de las reglas de tu app: si tu app los acepta, quítalos o cambia el resultado esperado.
 
 **Cómo saber que funcionó:** la carpeta queda como la del esquema del inicio.
 
