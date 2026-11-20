@@ -46,3 +46,37 @@ def post_notification(tag, title, text):
 
 def collapse_panel():
     shell("cmd", "statusbar", "collapse")
+
+
+def night_mode():
+    """Modo noche del sistema: 'yes', 'no' o 'auto' (lee `cmd uimode night`)."""
+    salida = shell("cmd", "uimode", "night").stdout.strip().lower()
+    return salida.split(":")[-1].strip() if salida else "no"
+
+
+def set_night_mode(valor):
+    shell("cmd", "uimode", "night", valor)
+
+
+def font_scale():
+    valor = shell("settings", "get", "system", "font_scale").stdout.strip()
+    return valor if valor and valor != "null" else None
+
+
+def set_font_scale(valor):
+    if valor is None:
+        shell("settings", "delete", "system", "font_scale")
+    else:
+        shell("settings", "put", "system", "font_scale", str(valor))
+
+
+def high_text_contrast():
+    valor = shell("settings", "get", "secure", "high_text_contrast_enabled").stdout.strip()
+    return valor if valor and valor != "null" else None
+
+
+def set_high_text_contrast(valor):
+    if valor is None:
+        shell("settings", "delete", "secure", "high_text_contrast_enabled")
+    else:
+        shell("settings", "put", "secure", "high_text_contrast_enabled", str(valor))
