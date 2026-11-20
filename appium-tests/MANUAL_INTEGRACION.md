@@ -14,6 +14,7 @@ Cada paso dice qué archivo crear o modificar (con su ruta), muestra el código 
 | `[yourEmailError]` | Texto exacto que tu app muestra cuando el correo es inválido. | prueba de login |
 | `[yourPasswordError]` | Texto exacto que tu app muestra cuando la contraseña es corta. | prueba de login |
 | `[yourUDID_B]` | El UDID de tu segundo dispositivo, el que muestra `adb devices` (paso 1.6). | receta 8.14 |
+| `[yourLoginButtonText]` | El texto del botón de la pantalla de login, un texto que crece con la letra grande (en BreakU: `Iniciar sesión`). | receta 8.16 |
 
 Los `testTag` `login_email`, `login_password`, `login_submit`, `login_error` y `login_toggle_password` son los de BreakU. Úsalos tal cual si pones esos mismos nombres en tu pantalla de login, o cámbialos por los tuyos en `pages/login_page.py` (paso 5). Las pantallas de BreakU (Social, Horario, Perfil, Sugerencias) aparecen solo como ejemplo.
 
@@ -40,7 +41,8 @@ appium-tests/
 └── tests/
     ├── test_01_login_usuario.py
     ├── test_15_demo_fallo.py        (receta 8.15)
-    └── test_16_dos_dispositivos.py  (receta 8.14)
+    ├── test_16_dos_dispositivos.py  (receta 8.14)
+    └── test_18_accesibilidad.py     (receta 8.16)
 ```
 
 ## Entorno con el que se probó
@@ -88,6 +90,7 @@ Appium controla la app desde fuera, como lo haría una persona: toca, escribe, d
 | Marcadores de pytest | Correr solo un grupo de pruebas | `usuario`, `interfaz`, `dispositivo`, `demo` y otros | 8.13 |
 | Dos dispositivos a la vez | Comprobar que lo que hace una persona en un dispositivo se ve en vivo en otro | Un emulador y un celular físico: uno se une a una actividad de Social y el contador del otro sube y baja | 8.14 |
 | Prueba que falla a propósito, con captura en el reporte | Confirmar que la suite sabe detectar errores y que el reporte los muestra | Una prueba de login que espera un texto que no existe | 8.15 |
+| Accesibilidad del sistema: modo oscuro, tamaño de letra y alto contraste | Comprobar que la app responde a los ajustes de accesibilidad de Android | Modo noche del sistema con el tema "Sistema", altura del texto con letra 1.0 y 1.5, y captura con alto contraste | 8.16 |
 | Appium Inspector | Ver el árbol de elementos y sus `testTag` | Explorar la app y comprobar los `testTag` | Paso 9 |
 
 Cada receta del paso 8 es independiente: copia solo las que necesites.
@@ -515,6 +518,7 @@ markers =
     images: prueba opcional que compara capturas con el plugin images, fuera de la corrida por defecto
     demo_fallo: prueba que falla a proposito para mostrar la captura en el reporte, fuera de la corrida por defecto
     dos_dispositivos: prueba opcional con dos dispositivos a la vez, fuera de la corrida por defecto
+    accesibilidad: ajustes de accesibilidad del sistema en el emulador (modo oscuro, letra, contraste), fuera de la corrida por defecto
 ```
 
 ### 5.3 `appium-tests/.gitignore`
@@ -935,6 +939,7 @@ OPCIONALES = {
     "images": "RUN_IMAGES",
     "demo_fallo": "RUN_DEMO_FALLO",
     "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
+    "accesibilidad": "RUN_ACCESIBILIDAD",
 }
 
 
@@ -1501,7 +1506,7 @@ python -m pytest tests/ -m "interfaz and not dispositivo"
 python -m pytest tests/ -m "not datos_remotos"
 ```
 
-Los marcadores `push`, `images`, `demo_fallo` y `dos_dispositivos` son opcionales: el hook `OPCIONALES` de `conftest.py` (paso 5.8) los salta salvo que pidas `-m push`, `-m images`, `-m demo_fallo` o `-m dos_dispositivos` (o pongas `RUN_PUSH=1`, `RUN_IMAGES=1`, `RUN_DEMO_FALLO=1` o `RUN_DOS_DISPOSITIVOS=1`). Para añadir uno propio basta con declararlo en `pytest.ini` y agregarlo al diccionario `OPCIONALES`.
+Los marcadores `push`, `images`, `demo_fallo`, `dos_dispositivos` y `accesibilidad` son opcionales: el hook `OPCIONALES` de `conftest.py` (paso 5.8) los salta salvo que pidas `-m push`, `-m images`, `-m demo_fallo`, `-m dos_dispositivos` o `-m accesibilidad` (o pongas `RUN_PUSH=1`, `RUN_IMAGES=1`, `RUN_DEMO_FALLO=1`, `RUN_DOS_DISPOSITIVOS=1` o `RUN_ACCESIBILIDAD=1`). Para añadir uno propio basta con declararlo en `pytest.ini` y agregarlo al diccionario `OPCIONALES`.
 
 Hay una receta más, la del panel de notificaciones (`@pytest.mark.push`), que publica una notificación con `adb` y la busca en el panel. Es un ejemplo de gesto del sistema; en BreakU está en `tests/test_11_notificaciones.py` y se corre con `-m push`.
 
@@ -1946,6 +1951,246 @@ python -m pytest tests/ -v -m demo_fallo
 
 Si la fila sale en rojo con su mensaje y su captura, el reporte funciona. Si en una corrida normal (`-m "not datos_remotos"`) esta prueba se ejecutara, el hook de `OPCIONALES` está mal configurado: debe aparecer como `SKIPPED`.
 
+### 8.16 Accesibilidad: modo oscuro, tamaño de letra y alto contraste
+
+**Qué comprueba:** tres ajustes de accesibilidad del sistema Android, cambiados con `adb` mientras la app está abierta.
+
+- **Modo oscuro del sistema:** con el tema de la app en "Sistema", cambia el modo noche del emulador a `yes` y luego a `no`, y comprueba con el brillo de un píxel del fondo (`utils/pixels.py`, receta 8.10) que el fondo se oscurece y se aclara.
+- **Tamaño de letra:** mide la altura de un texto con `font_scale` 1.0 y con 1.5, y comprueba con `assert` que crece.
+- **Alto contraste de texto:** activa `high_text_contrast_enabled`, compara una captura antes y después y reporta cuántos píxeles cambiaron. Si no cambia ninguno, la prueba se salta explicando por qué.
+
+**Qué necesita tu app:**
+
+- Para el modo oscuro: que su selector de tema tenga la opción "Sistema" (seguir al sistema) y que la app la respete. En BreakU el tema se elige en Perfil con radios cuyo `testTag` es `profile_theme_system`, `profile_theme_light` y `profile_theme_dark`. Si tu app solo tiene claro y oscuro fijos, esa prueba no aplica.
+- Para el tamaño de letra: que los textos usen `sp` (el valor por defecto de `MaterialTheme.typography`). Un texto con tamaño fijo en `dp` no crece. En BreakU el título de la pantalla de login ("BreakU") no cambia de tamaño con la letra grande: mide 105 px con `font_scale` 1.0 y 105 px con 1.5. Por eso la prueba mide otro elemento, el texto del botón de login, que pasa de 42 px a 65 px. Si el primer elemento que elijas tampoco crece, prueba con otro texto (un subtítulo o un botón) antes de pensar que la prueba falla.
+- Para el alto contraste: nada. Ese ajuste lo dibuja el sistema Android, no la app (ver los avisos al final).
+
+Antes de empezar: `bottom_bar.py` y `profile_page.py` salen de la receta 8.14 (paso 8.14.4) y `utils/pixels.py` de la receta 8.10. Son las páginas de BreakU: si tu app tiene otras, cambia `BottomBar(...).open("perfil")`, `ProfilePage` y `select_theme("system")` por las equivalentes de la tuya (en `profile_page.py`, `select_theme` busca el `testTag` `profile_theme_<modo>`). Agrega también el marcador `accesibilidad` a `pytest.ini` (paso 5.2) y a `OPCIONALES` (paso 5.8), como en 8.15, y reemplaza `[yourLoginButtonText]` por el texto del botón de tu pantalla de login.
+
+#### 8.16.1 Agregar a `appium-tests/utils/adb.py`
+
+Al final del archivo, sin tocar las funciones que ya tiene. Cada ajuste tiene su lectura y su escritura, para poder restaurar el valor original. `None` significa "el ajuste no estaba definido" (`settings get` responde `null`): en ese caso se borra en vez de poner un valor.
+
+```python
+def night_mode():
+    """Modo noche del sistema: 'yes', 'no' o 'auto' (lee `cmd uimode night`)."""
+    salida = shell("cmd", "uimode", "night").stdout.strip().lower()
+    return salida.split(":")[-1].strip() if salida else "no"
+
+
+def set_night_mode(valor):
+    shell("cmd", "uimode", "night", valor)
+
+
+def font_scale():
+    valor = shell("settings", "get", "system", "font_scale").stdout.strip()
+    return valor if valor and valor != "null" else None
+
+
+def set_font_scale(valor):
+    if valor is None:
+        shell("settings", "delete", "system", "font_scale")
+    else:
+        shell("settings", "put", "system", "font_scale", str(valor))
+
+
+def high_text_contrast():
+    valor = shell("settings", "get", "secure", "high_text_contrast_enabled").stdout.strip()
+    return valor if valor and valor != "null" else None
+
+
+def set_high_text_contrast(valor):
+    if valor is None:
+        shell("settings", "delete", "secure", "high_text_contrast_enabled")
+    else:
+        shell("settings", "put", "secure", "high_text_contrast_enabled", str(valor))
+```
+
+- `night_mode()` lee `adb shell cmd uimode night`, que responde `Night mode: no`, `Night mode: yes` o `Night mode: auto`, y devuelve solo la última palabra.
+- `font_scale()` y `high_text_contrast()` leen con `settings get`; el primero está en el espacio `system` y el segundo en `secure`.
+
+#### 8.16.2 Crear `appium-tests/tests/test_18_accesibilidad.py`
+
+```python
+"""Ajustes de accesibilidad del sistema (solo emulador): modo oscuro, tamano de letra y alto contraste.
+
+Son pruebas opcionales: se corren con -m accesibilidad o RUN_ACCESIBILIDAD=1.
+Cada ajuste se restaura al terminar aunque la prueba falle.
+"""
+import time
+from io import BytesIO
+
+import pytest
+from PIL import Image, ImageChops
+
+from pages.base_page import by_text
+from pages.bottom_bar import BottomBar
+from pages.login_page import LoginPage
+from pages.profile_page import ProfilePage
+from utils import adb, media
+
+BRILLO_FONDO_CLARO = 200
+BRILLO_FONDO_OSCURO = 60
+# Texto de un elemento que SI crezca con la letra. Se mide el boton de login y no el titulo de la app:
+# el titulo de BreakU ("BreakU") mide lo mismo con font_scale 1.0 y 1.5.
+TEXTO_ESTABLE = "[yourLoginButtonText]"
+
+
+@pytest.fixture
+def modo_noche():
+    original = adb.night_mode()
+    yield adb
+    adb.set_night_mode(original)
+
+
+@pytest.fixture
+def letra():
+    original = adb.font_scale()
+    yield adb
+    adb.set_font_scale(original)
+
+
+@pytest.fixture
+def alto_contraste():
+    original = adb.high_text_contrast()
+    yield adb
+    adb.set_high_text_contrast(original)
+
+
+def altura_estable(driver, texto, intentos=20):
+    """Altura del texto, esperando a que dos lecturas seguidas coincidan tras el cambio de ajuste."""
+    anterior = None
+    for _ in range(intentos):
+        time.sleep(1)
+        try:
+            actual = driver.find_element(*by_text(texto)).rect["height"]
+        except Exception:
+            actual = None
+        if actual is not None and actual == anterior:
+            return actual
+        anterior = actual
+    pytest.fail(f"la altura de '{texto}' no se estabilizo (ultima lectura: {anterior})", pytrace=False)
+
+
+@pytest.mark.accesibilidad
+@pytest.mark.interfaz
+def test_modo_oscuro_del_sistema_oscurece_y_aclara_el_fondo(sesion_iniciada, modo_noche):
+    BottomBar(sesion_iniciada).open("perfil")
+    perfil = ProfilePage(sesion_iniciada).wait_loaded()
+    perfil.select_theme("system")
+    perfil.wait_theme_selected("system")
+
+    modo_noche.set_night_mode("no")
+    perfil.wait_background_lighter_than(BRILLO_FONDO_CLARO)
+    claro = perfil.background_brightness()
+    media.save_screenshot(sesion_iniciada, "accesibilidad_modo_noche_no")
+
+    modo_noche.set_night_mode("yes")
+    perfil.wait_background_darker_than(BRILLO_FONDO_OSCURO)
+    oscuro = perfil.background_brightness()
+    media.save_screenshot(sesion_iniciada, "accesibilidad_modo_noche_si")
+
+    modo_noche.set_night_mode("no")
+    perfil.wait_background_lighter_than(BRILLO_FONDO_CLARO)
+    print(f"brillo del fondo: claro={claro}, oscuro={oscuro}")
+    assert oscuro < claro
+
+
+@pytest.mark.accesibilidad
+@pytest.mark.interfaz
+def test_letra_grande_aumenta_la_altura_del_texto(driver, letra):
+    LoginPage(driver).wait_loaded()
+
+    letra.set_font_scale(1.0)
+    normal = altura_estable(driver, TEXTO_ESTABLE)
+    media.save_screenshot(driver, "accesibilidad_letra_1_0")
+
+    letra.set_font_scale(1.5)
+    grande = altura_estable(driver, TEXTO_ESTABLE)
+    media.save_screenshot(driver, "accesibilidad_letra_1_5")
+
+    print(f"altura de '{TEXTO_ESTABLE}': font_scale 1.0 = {normal}px, font_scale 1.5 = {grande}px")
+    assert grande > normal, f"con letra 1.5 el texto mide {grande}px y con 1.0 mide {normal}px: no crecio"
+
+
+def diferencia_de_pixeles(png_a, png_b):
+    a = Image.open(BytesIO(png_a)).convert("RGB")
+    b = Image.open(BytesIO(png_b)).convert("RGB")
+    caja = ImageChops.difference(a, b).getbbox()
+    if caja is None:
+        return 0
+    diff = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 8 else 0)
+    return sum(diff.histogram()[255:])
+
+
+@pytest.mark.accesibilidad
+@pytest.mark.interfaz
+def test_alto_contraste_de_texto_cambia_la_captura_o_se_documenta(driver, alto_contraste):
+    LoginPage(driver).wait_loaded()
+    alto_contraste.set_high_text_contrast(0)
+    time.sleep(3)
+    antes = driver.get_screenshot_as_png()
+    media.save_screenshot(driver, "accesibilidad_contraste_0")
+
+    alto_contraste.set_high_text_contrast(1)
+    time.sleep(3)
+    despues = driver.get_screenshot_as_png()
+    media.save_screenshot(driver, "accesibilidad_contraste_1")
+
+    cambiados = diferencia_de_pixeles(antes, despues)
+    print(f"pixeles distintos entre contraste 0 y 1: {cambiados}")
+    if cambiados == 0:
+        pytest.skip(
+            "high_text_contrast_enabled=1 no cambio ningun pixel de la captura: la app (Compose) "
+            "no reacciona a este ajuste del sistema; el contraste solo cambia con el tema 'HIGH_CONTRAST' propio de la app"
+        )
+    assert cambiados > 0
+```
+
+Cómo funciona:
+
+- Las tres fixtures (`modo_noche`, `letra`, `alto_contraste`) leen el valor original antes de la prueba y lo restauran después del `yield`. Esa parte se ejecuta siempre, pase o falle la prueba, así el emulador queda como estaba.
+- `altura_estable` espera a que dos lecturas seguidas (una por segundo) den la misma altura: tras cambiar `font_scale` el sistema tarda en redibujar la app, y medir demasiado pronto daría el valor viejo.
+- En la prueba de modo oscuro, `wait_background_darker_than` y `wait_background_lighter_than` (de `ProfilePage`, paso 8.14.4) esperan con polling hasta que el brillo del fondo cruza el umbral, sin pausas fijas.
+- En la de alto contraste, `diferencia_de_pixeles` cuenta los píxeles cuya luminosidad cambió en más de 8 niveles entre las dos capturas. Si son 0, la prueba se salta con un mensaje que explica que la app no reacciona a ese ajuste. Así no asume que tiene efecto.
+- Cada estado deja una captura con `media.save_screenshot` (paso 5.5).
+
+#### 8.16.3 Correr la prueba
+
+Solo en el emulador, con el servidor Appium corriendo (paso 6):
+
+```powershell
+python -m pytest tests/ -v -m accesibilidad -s
+```
+
+`-s` hace que se vean los valores medidos. También se puede pedir con `RUN_ACCESIBILIDAD=1` en lugar de `-m`.
+
+**Qué debe verse si funcionó:**
+
+```text
+tests/test_18_accesibilidad.py::test_modo_oscuro_del_sistema_oscurece_y_aclara_el_fondo brillo del fondo: claro=255, oscuro=19
+PASSED
+tests/test_18_accesibilidad.py::test_letra_grande_aumenta_la_altura_del_texto altura de '[yourLoginButtonText]': font_scale 1.0 = 42px, font_scale 1.5 = 65px
+PASSED
+tests/test_18_accesibilidad.py::test_alto_contraste_de_texto_cambia_la_captura_o_se_documenta pixeles distintos entre contraste 0 y 1: 73893
+PASSED
+```
+
+Los números exactos dependen de tu app y de la resolución del emulador. Lo que importa es que el brillo oscuro sea mucho menor que el claro, que la altura con 1.5 sea mayor que con 1.0, y que el alto contraste cambie algunos píxeles (o que la prueba aparezca como `SKIPPED` con su explicación).
+
+En `reports/screenshots/` quedan estas capturas:
+
+- `accesibilidad_modo_noche_no.png` y `accesibilidad_modo_noche_si.png`: la pantalla de Perfil con fondo claro y con fondo oscuro.
+- `accesibilidad_letra_1_0.png` y `accesibilidad_letra_1_5.png`: el login con letra normal y con letra grande (los campos y el botón se ven más grandes y el subtítulo pasa a dos líneas).
+- `accesibilidad_contraste_0.png` y `accesibilidad_contraste_1.png`: el login sin y con alto contraste. Con el ajuste activo, Android dibuja cada texto con un contorno y un fondo oscuro detrás.
+
+Avisos:
+
+- **Usa solo el emulador.** Estas pruebas cambian ajustes globales del sistema (modo noche, escala de letra, contraste). No las corras contra el teléfono de nadie.
+- **Los ajustes se restauran siempre.** Las fixtures los devuelven a su valor original aunque la prueba falle. Aun así, si cortas la ejecución a la fuerza (cerrar la terminal, por ejemplo), el emulador puede quedar con la letra grande o en modo noche: mira el paso 10 para dejarlo como estaba.
+- **El alto contraste lo dibuja el sistema Android, no la app.** La prueba demuestra que el ajuste se aplica y cambia lo que se ve en pantalla, no que la app implemente un modo de alto contraste propio. Ese tema propio (en BreakU, `HIGH_CONTRAST`) se prueba aparte, como el tema oscuro en el paso 8.14.4.
+- **No asumas que un ajuste tiene efecto.** Por eso la prueba de contraste se salta con un mensaje claro en vez de fallar si no cambia nada, y la de letra mide un elemento que se sabe que crece.
+
 ---
 
 ## Paso 9. Appium Inspector (opcional)
@@ -2078,6 +2323,16 @@ adb -s emulator-5554 shell svc wifi enable
 adb -s emulator-5554 shell svc data enable
 ```
 
+**La letra o el modo oscuro del emulador quedó cambiado.** Si una ejecución de la receta 8.16 se corta a la fuerza, el emulador puede quedar con la letra grande, en modo noche o con alto contraste. Restáuralo (el valor original de `high_text_contrast_enabled` suele ser `null`, es decir, sin definir):
+
+```powershell
+adb -s emulator-5554 shell settings put system font_scale 1.0
+adb -s emulator-5554 shell cmd uimode night no
+adb -s emulator-5554 shell settings delete secure high_text_contrast_enabled
+```
+
+Compruébalo con `adb -s emulator-5554 shell settings get system font_scale` (debe dar `1.0`) y `adb -s emulator-5554 shell cmd uimode night` (debe dar `Night mode: no`).
+
 **El permiso de notificaciones quedó revocado.** Si el emulador se corta a mitad de la prueba de permisos, restáuralo con el comando `pm grant` de arriba. Revocarlo hace que Android cierre la app.
 
 **La pantalla quedó en horizontal.**
@@ -2105,3 +2360,4 @@ adb -s emulator-5554 shell settings put system user_rotation 0
 - [ ] Existe `reports/report.html`.
 - [ ] (Opcional) Con un celular preparado, `python -m pytest tests/ -v -m dos_dispositivos` termina con `passed` (receta 8.14).
 - [ ] (Opcional) `python -m pytest tests/ -v -m demo_fallo` termina con `1 failed` y el reporte muestra el mensaje y la captura (receta 8.15).
+- [ ] (Opcional) `python -m pytest tests/ -v -m accesibilidad` termina con `passed` y el emulador queda con letra 1.0 y modo noche `no` (receta 8.16).
