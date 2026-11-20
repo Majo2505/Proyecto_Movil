@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from appium import webdriver
 
@@ -58,6 +60,13 @@ def dos_dispositivos():
                 pass
 
 
+def mostrar(a, b, nombre_a, nombre_b):
+    media.save_screenshot(a.driver, nombre_a)
+    media.save_screenshot(b.driver, nombre_b)
+    if config.DEMO_PAUSA > 0:
+        time.sleep(config.DEMO_PAUSA)
+
+
 @pytest.mark.dos_dispositivos
 @pytest.mark.datos_remotos
 @pytest.mark.interfaz
@@ -72,9 +81,13 @@ def test_unirse_en_un_dispositivo_se_ve_en_vivo_en_el_otro(dos_dispositivos):
     a.wait_button(id_actividad, UNIDO)
 
     b.wait_people(id_actividad, inicial + 1)
+    assert b.people(id_actividad) == inicial + 1
     assert b.button_text(id_actividad) == UNIRSE
+    mostrar(a, b, "dos_dispositivos_A_unido", "dos_dispositivos_B_contador_sube")
 
     a.toggle(id_actividad)
     a.wait_button(id_actividad, UNIRSE)
 
     b.wait_people(id_actividad, inicial)
+    assert b.people(id_actividad) == inicial
+    mostrar(a, b, "dos_dispositivos_A_salio", "dos_dispositivos_B_contador_baja")

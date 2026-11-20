@@ -22,6 +22,7 @@ REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(Path(__file__).parent / "reports
 SCREENSHOTS_DIR = REPORTS_DIR / "screenshots"
 VIDEOS_DIR = REPORTS_DIR / "videos"
 NETWORK_WAIT = float(os.getenv("NETWORK_WAIT", "45"))
+DEMO_PAUSA = float(os.getenv("DEMO_PAUSA", "0"))
 
 
 def adb_path():
