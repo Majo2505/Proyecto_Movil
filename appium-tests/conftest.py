@@ -55,6 +55,7 @@ OPCIONALES = {
     "images": "RUN_IMAGES",
     "demo_fallo": "RUN_DEMO_FALLO",
     "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
+    "demo_visual": "RUN_DEMO_VISUAL",
     "accesibilidad": "RUN_ACCESIBILIDAD",
 }
 
