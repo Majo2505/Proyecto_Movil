@@ -35,8 +35,7 @@ SEGMENTOS = [
     ("12_girar_visible", ["tests/test_17_demo_visual.py", "-m", "demo_visual", "-k", "girar"], {}, False),
     # version con pausas de test_18_accesibilidad.py (mismas fixtures y ajustes)
     ("13_accesibilidad", ["tests/test_20_demo_accesibilidad.py", "-m", "demo_visual"], {}, False),
-    # esta prueba guarda su propio video (14_grabacion_pantalla.mp4) con start/stop_recording_screen
-    ("14_grabacion_pantalla", ["tests/test_19_demo_grabacion.py", "-m", "demo_visual"], {}, False),
+    # 14_grabacion_pantalla (tests/test_19_demo_grabacion.py) ya no se graba para el demo; el test sigue en el repo
     ("10_imagenes", ["tests/test_14_imagenes.py", "-m", "images"], {}, False),
 ]
 
