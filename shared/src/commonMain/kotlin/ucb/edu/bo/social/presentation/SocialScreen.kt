@@ -209,50 +209,55 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
         containerColor = BreakUTheme.colors.surface,
         title = { Text("Nueva actividad", style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
-            ) {
-                OutlinedTextField(
-                    value = form.title,
-                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(title = it))) },
-                    label = { Text("Título") },
-                    singleLine = true,
-                    enabled = !form.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = form.description,
-                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(description = it))) },
-                    label = { Text("Descripción (opcional)") },
-                    enabled = !form.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = form.place,
-                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(place = it))) },
-                    label = { Text("Lugar") },
-                    singleLine = true,
-                    enabled = !form.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = form.minutes,
-                    onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(minutes = it))) },
-                    label = { Text("Duración (minutos)") },
-                    singleLine = true,
-                    enabled = !form.isSaving,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text("Categoría", style = MaterialTheme.typography.labelLarge)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(Category.entries) { category ->
-                        CategoryChip(
-                            category = category,
-                            selected = form.category == category,
-                            onClick = { onEvent(SocialEvent.OnFormChange(form.copy(category = category))) },
-                        )
+            Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                ) {
+                    OutlinedTextField(
+                        value = form.title,
+                        onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(title = it))) },
+                        label = { Text("Título") },
+                        isError = form.errorField == ActivityField.TITLE,
+                        singleLine = true,
+                        enabled = !form.isSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = form.description,
+                        onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(description = it))) },
+                        label = { Text("Descripción (opcional)") },
+                        enabled = !form.isSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = form.place,
+                        onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(place = it))) },
+                        label = { Text("Lugar") },
+                        isError = form.errorField == ActivityField.PLACE,
+                        singleLine = true,
+                        enabled = !form.isSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = form.minutes,
+                        onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(minutes = it))) },
+                        label = { Text("Duración (minutos)") },
+                        isError = form.errorField == ActivityField.MINUTES,
+                        singleLine = true,
+                        enabled = !form.isSaving,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text("Categoría", style = MaterialTheme.typography.labelLarge)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(Category.entries) { category ->
+                            CategoryChip(
+                                category = category,
+                                selected = form.category == category,
+                                onClick = { onEvent(SocialEvent.OnFormChange(form.copy(category = category))) },
+                            )
+                        }
                     }
                 }
                 form.error?.let { message ->

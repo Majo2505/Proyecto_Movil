@@ -55,7 +55,7 @@ class CreateActivityUseCase(
         return repository.create(activity).onSuccess { created -> participation.join(created.id, userId) }
     }
 
-    private companion object {
+    companion object {
         const val MIN_MINUTES = 5
         const val MAX_MINUTES = 240
     }
