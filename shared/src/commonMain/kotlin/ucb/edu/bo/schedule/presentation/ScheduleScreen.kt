@@ -1,6 +1,7 @@
 package ucb.edu.bo.schedule.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -193,11 +194,13 @@ private fun LessonCard(session: ClassSession, onDelete: () -> Unit) {
 
 @Composable
 private fun FreeGapRow(gap: TimelineItem.Free) {
+    val shape = RoundedCornerShape(BreakUTheme.radius.medium)
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(BreakUTheme.radius.medium))
+            .clip(shape)
             .background(Category.RELAX.container)
+            .border(1.dp, Category.RELAX.accent, shape)
             .padding(horizontal = BreakUTheme.spacing.medium, vertical = BreakUTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
