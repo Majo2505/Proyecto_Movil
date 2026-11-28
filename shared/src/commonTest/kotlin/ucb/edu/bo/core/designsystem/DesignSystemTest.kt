@@ -72,9 +72,9 @@ class DesignSystemTest {
     fun laPaletaClaraConservaLosColoresDeLaMarcaYLasCategorias() {
         assertEquals(Color(0xFF1B3A78), LightBreakUColors.primary)
         assertEquals(Color(0xFF1B3A78), LightBreakUColors.estudio.accent)
-        assertEquals(Color(0xFF3F8FD2), LightBreakUColors.relax.accent)
+        assertEquals(Color(0xFF1F6FB0), LightBreakUColors.relax.accent)
         assertEquals(Color(0xFFF2B705), LightBreakUColors.social.accent)
-        assertEquals(Color(0xFF1E9E6A), LightBreakUColors.energia.accent)
+        assertEquals(Color(0xFF147A52), LightBreakUColors.energia.accent)
     }
 
     @Test
