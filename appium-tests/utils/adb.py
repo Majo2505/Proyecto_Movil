@@ -49,7 +49,6 @@ def collapse_panel():
 
 
 def night_mode():
-    """Modo noche del sistema: 'yes', 'no' o 'auto' (lee `cmd uimode night`)."""
     salida = shell("cmd", "uimode", "night").stdout.strip().lower()
     return salida.split(":")[-1].strip() if salida else "no"
 
