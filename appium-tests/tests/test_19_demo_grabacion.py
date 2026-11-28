@@ -1,8 +1,3 @@
-"""Demo de la grabacion de pantalla de Appium: start_recording_screen y stop_recording_screen.
-
-La prueba graba su propio video (el que se ve en el demo es la propia grabacion) y comprueba que el
-archivo guardado es un mp4 valido. Es opcional: se corre con -m demo_visual o RUN_DEMO_VISUAL=1.
-"""
 import base64
 import time
 
@@ -16,14 +11,13 @@ from utils import media
 
 @pytest.fixture
 def grabacion():
-    """Sin efecto: su nombre le dice a grabar_plugin que esta prueba ya graba su propio video."""
     yield
 
 
 @pytest.mark.demo
 @pytest.mark.demo_visual
 def test_demo_grabacion_de_pantalla_con_start_y_stop_recording(driver, grabacion):
-    driver.start_recording_screen(timeLimit=180)  # empieza a grabar la pantalla del dispositivo
+    driver.start_recording_screen(timeLimit=180)
     time.sleep(2)
     try:
         login = LoginPage(driver).wait_loaded()
@@ -35,7 +29,7 @@ def test_demo_grabacion_de_pantalla_con_start_y_stop_recording(driver, grabacion
             barra.wait_selected(pestana)
             time.sleep(2)
     finally:
-        video_base64 = driver.stop_recording_screen()  # devuelve el mp4 codificado en base64
+        video_base64 = driver.stop_recording_screen()
 
     datos = base64.b64decode(video_base64)
     config.VIDEOS_DIR.mkdir(parents=True, exist_ok=True)

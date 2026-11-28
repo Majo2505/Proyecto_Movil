@@ -9,9 +9,6 @@ def abrir_sugerencias(driver):
     return SuggestionsPage(driver).wait_loaded()
 
 
-# Gesto "mobile:" (comando propio de UiAutomator2): una sola orden de alto nivel,
-# el dispositivo calcula el movimiento. Solo funciona en Android. Aqui: un fling,
-# un empujon rapido que deja la lista deslizandose por inercia.
 @pytest.mark.interfaz
 def test_fling_mobile_lleva_la_lista_de_sugerencias_al_final_y_de_vuelta(sesion_iniciada):
     sugerencias = abrir_sugerencias(sesion_iniciada)
@@ -29,9 +26,6 @@ def test_fling_mobile_lleva_la_lista_de_sugerencias_al_final_y_de_vuelta(sesion_
     )
 
 
-# Gesto W3C Actions (estandar de WebDriver): se describe el dedo paso a paso
-# (apoyar, mover por tramos con pausas, soltar). Sirve en Android e iOS y da
-# control total de la trayectoria y el tiempo, pero hay que armarlo a mano.
 @pytest.mark.interfaz
 def test_arrastre_w3c_con_pausas_mueve_la_lista_de_sugerencias(sesion_iniciada):
     sugerencias = abrir_sugerencias(sesion_iniciada)

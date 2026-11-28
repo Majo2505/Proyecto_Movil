@@ -1,8 +1,3 @@
-"""Ajustes de accesibilidad del sistema (solo emulador): modo oscuro, tamano de letra y alto contraste.
-
-Son pruebas opcionales: se corren con -m accesibilidad o RUN_ACCESIBILIDAD=1.
-Cada ajuste se restaura al terminar aunque la prueba falle.
-"""
 import time
 from io import BytesIO
 
@@ -17,7 +12,6 @@ from utils import adb, media
 
 BRILLO_FONDO_CLARO = 200
 BRILLO_FONDO_OSCURO = 60
-# texto del boton de login; el titulo "BreakU" no escala con font_scale (se comprobo: mide igual con 1.0 y 1.5)
 TEXTO_ESTABLE = "Iniciar sesión"
 
 
@@ -43,7 +37,6 @@ def alto_contraste():
 
 
 def altura_estable(driver, texto, intentos=20):
-    """Altura del texto, esperando a que dos lecturas seguidas coincidan tras el cambio de ajuste."""
     anterior = None
     for _ in range(intentos):
         time.sleep(1)

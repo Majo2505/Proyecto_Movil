@@ -1,8 +1,3 @@
-"""Versiones con pausas de las pruebas de accesibilidad (test_18), pensadas para el video de demo.
-
-Usan las mismas fixtures que restauran el ajuste del sistema aunque falle la prueba.
-Opcionales: se corren con -m demo_visual o RUN_DEMO_VISUAL=1.
-"""
 import time
 
 import pytest
@@ -10,7 +5,7 @@ import pytest
 from pages.bottom_bar import BottomBar
 from pages.login_page import LoginPage
 from pages.profile_page import ProfilePage
-from test_18_accesibilidad import (  # noqa: F401  (fixtures de test_18)
+from test_18_accesibilidad import (  # noqa: F401
     BRILLO_FONDO_CLARO,
     BRILLO_FONDO_OSCURO,
     alto_contraste,

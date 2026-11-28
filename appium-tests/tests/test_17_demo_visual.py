@@ -1,7 +1,3 @@
-"""Versiones pensadas para el video de demo: con pausas para que se vea cada cambio.
-
-Son pruebas opcionales: no entran en la corrida normal. Se corren con -m demo_visual o RUN_DEMO_VISUAL=1.
-"""
 import time
 
 import pytest
@@ -76,7 +72,7 @@ def test_demo_sin_internet_con_el_panel_de_notificaciones_abierto(sesion_iniciad
                 timeout=45,
             )
     assert banner_visto, f"la app no mostro el banner en {INTENTOS_DE_CORTE} cortes"
-    time.sleep(3)  # el banner queda a la vista
+    time.sleep(3)
 
     driver.open_notifications()
     adb.set_network(True)
