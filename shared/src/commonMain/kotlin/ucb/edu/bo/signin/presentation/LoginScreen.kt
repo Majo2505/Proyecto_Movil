@@ -1,10 +1,12 @@
 package ucb.edu.bo.signin.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -59,67 +61,92 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
     var passwordVisible by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = BreakUTheme.spacing.large, vertical = BreakUTheme.spacing.large),
+        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("BreakU", style = MaterialTheme.typography.headlineLarge, color = BreakUTheme.colors.primary)
+        Text(
+            "BreakU",
+            style = MaterialTheme.typography.headlineLarge,
+            color = BreakUTheme.colors.primary,
+            textAlign = TextAlign.Center,
+        )
         Text(
             "Inicia sesión para aprovechar tus brechas",
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 12.dp),
+            modifier = Modifier.padding(bottom = BreakUTheme.spacing.medium),
         )
 
-        OutlinedTextField(
-            value = state.email,
-            onValueChange = { onEvent(SignInEvent.OnEmailChange(it)) },
-            label = { Text("Correo electrónico") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            singleLine = true,
-            enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth().testTag("login_email"),
-        )
-
-        OutlinedTextField(
-            value = state.password,
-            onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
-            label = { Text("Contraseña") },
-            trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
-                    Icon(
-                        imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
-                    )
-                }
-            },
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            singleLine = true,
-            enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth().testTag("login_password"),
-        )
-
-        if (state.error != null) {
-            Text(
-                state.error,
-                style = MaterialTheme.typography.bodySmall,
-                color = BreakUTheme.colors.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().testTag("login_error"),
+        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+            OutlinedTextField(
+                value = state.email,
+                onValueChange = { onEvent(SignInEvent.OnEmailChange(it)) },
+                label = { Text("Correo electrónico") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                singleLine = true,
+                enabled = !state.isLoading,
+                isError = state.errorField == SignInField.EMAIL,
+                modifier = Modifier.fillMaxWidth().testTag("login_email"),
             )
+            if (state.errorField == SignInField.EMAIL) LoginError(state.error)
         }
 
-        PrimaryButton(
-            text = if (state.isLoading) "Entrando..." else "Iniciar sesión",
-            onClick = { onEvent(SignInEvent.OnSubmit) },
-            enabled = !state.isLoading,
-            modifier = Modifier.padding(top = 8.dp).testTag("login_submit"),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+            OutlinedTextField(
+                value = state.password,
+                onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
+                label = { Text("Contraseña") },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
+                        )
+                    }
+                },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                singleLine = true,
+                enabled = !state.isLoading,
+                isError = state.errorField == SignInField.PASSWORD,
+                modifier = Modifier.fillMaxWidth().testTag("login_password"),
+            )
+            if (state.errorField != SignInField.EMAIL) LoginError(state.error)
+        }
 
-        if (state.isLoading) {
-            CircularProgressIndicator(modifier = Modifier.padding(top = 8.dp))
+        Box(Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.small)) {
+            PrimaryButton(
+                text = if (state.isLoading) "Entrando..." else "Iniciar sesión",
+                onClick = { onEvent(SignInEvent.OnSubmit) },
+                enabled = !state.isLoading,
+                modifier = Modifier.testTag("login_submit"),
+            )
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = BreakUTheme.spacing.large)
+                        .size(20.dp),
+                    color = BreakUTheme.colors.primary,
+                    strokeWidth = 2.dp,
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun LoginError(message: String?) {
+    if (message == null) return
+    Text(
+        message,
+        style = MaterialTheme.typography.bodySmall,
+        color = BreakUTheme.colors.error,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = BreakUTheme.spacing.large).testTag("login_error"),
+    )
 }
