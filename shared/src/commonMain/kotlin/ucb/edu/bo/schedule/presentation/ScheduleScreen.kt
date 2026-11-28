@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -36,9 +38,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
@@ -122,7 +128,10 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                         )
                     }
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 80.dp)) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                        contentPadding = PaddingValues(bottom = FabClearance),
+                    ) {
                         items(timeline) { item ->
                             when (item) {
                                 is TimelineItem.Lesson -> LessonCard(
@@ -152,16 +161,27 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
     }
 }
 
+private val FabClearance = 88.dp
+
+@Composable
+private fun timeColumnWidth(): Dp = with(LocalDensity.current) { 12.sp.toDp() } * 4
+
 @Composable
 private fun LessonCard(session: ClassSession, onDelete: () -> Unit) {
     BreakUCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(formatTime(session.startMinute), style = MaterialTheme.typography.labelLarge, color = Category.ESTUDIO.accent)
-                Text(formatTime(session.endMinute), style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium)) {
+            Column(Modifier.width(timeColumnWidth()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(formatTime(session.startMinute), style = MaterialTheme.typography.labelLarge, color = Category.ESTUDIO.accent, maxLines = 1)
+                Text(formatTime(session.endMinute), style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant, maxLines = 1)
             }
             Column(Modifier.weight(1f)) {
-                Text(session.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("class_name_${session.id}"))
+                Text(
+                    session.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("class_name_${session.id}"),
+                )
                 if (session.room.isNotBlank()) PlaceLabel(session.room)
             }
             IconButton(onClick = onDelete, modifier = Modifier.testTag("class_delete_${session.id}")) {
@@ -180,13 +200,16 @@ private fun FreeGapRow(gap: TimelineItem.Free) {
             .background(Category.RELAX.container)
             .padding(horizontal = BreakUTheme.spacing.medium, vertical = BreakUTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
     ) {
-        Icon(Icons.Filled.FreeBreakfast, contentDescription = null, tint = Category.RELAX.accent, modifier = Modifier.size(16.dp))
+        Box(Modifier.width(timeColumnWidth()), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.FreeBreakfast, contentDescription = null, tint = Category.RELAX.accent, modifier = Modifier.size(16.dp))
+        }
         Text(
             "Brecha libre de ${gap.minutes} min (${formatTime(gap.startMinute)} - ${formatTime(gap.endMinute)})",
             style = MaterialTheme.typography.bodySmall,
             color = Category.RELAX.onContainer,
+            modifier = Modifier.weight(1f),
         )
     }
 }
