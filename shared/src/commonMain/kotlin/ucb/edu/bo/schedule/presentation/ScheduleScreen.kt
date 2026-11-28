@@ -244,45 +244,50 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
         containerColor = BreakUTheme.colors.surface,
         title = { Text("Nueva clase · $dayName", style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
-            ) {
-                OutlinedTextField(
-                    value = form.name,
-                    onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(name = it))) },
-                    label = { Text("Materia") },
-                    singleLine = true,
-                    enabled = !form.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = form.room,
-                    onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(room = it))) },
-                    label = { Text("Aula (opcional)") },
-                    singleLine = true,
-                    enabled = !form.isSaving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+            Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                ) {
                     OutlinedTextField(
-                        value = form.start,
-                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(start = it))) },
-                        label = { Text("Inicio") },
-                        placeholder = { Text("08:00") },
+                        value = form.name,
+                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(name = it))) },
+                        label = { Text("Materia") },
+                        isError = form.errorField == ClassField.NAME,
                         singleLine = true,
                         enabled = !form.isSaving,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
-                        value = form.end,
-                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(end = it))) },
-                        label = { Text("Fin") },
-                        placeholder = { Text("09:30") },
+                        value = form.room,
+                        onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(room = it))) },
+                        label = { Text("Aula (opcional)") },
                         singleLine = true,
                         enabled = !form.isSaving,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                        OutlinedTextField(
+                            value = form.start,
+                            onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(start = it))) },
+                            label = { Text("Inicio") },
+                            isError = form.errorField == ClassField.START,
+                            placeholder = { Text("08:00") },
+                            singleLine = true,
+                            enabled = !form.isSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = form.end,
+                            onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(end = it))) },
+                            label = { Text("Fin") },
+                            isError = form.errorField == ClassField.END,
+                            placeholder = { Text("09:30") },
+                            singleLine = true,
+                            enabled = !form.isSaving,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 form.error?.let { message ->
                     Text(message, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.error)
