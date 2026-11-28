@@ -95,6 +95,29 @@ class DesignSystemTest {
     }
 
     @Test
+    fun modoClaroCumpleCuatroYMedioEnLosTextosPrincipales() {
+        val pairs = listOf(
+            "onBackground/background" to (LightBreakUColors.onBackground to LightBreakUColors.background),
+            "onSurface/surface" to (LightBreakUColors.onSurface to LightBreakUColors.surface),
+            "onSurfaceVariant/surface" to (LightBreakUColors.onSurfaceVariant to LightBreakUColors.surface),
+            "onSurfaceVariant/surfaceVariant" to (LightBreakUColors.onSurfaceVariant to LightBreakUColors.surfaceVariant),
+            "onPrimary/primary" to (LightBreakUColors.onPrimary to LightBreakUColors.primary),
+            "primary/background" to (LightBreakUColors.primary to LightBreakUColors.background),
+            "error/background" to (LightBreakUColors.error to LightBreakUColors.background),
+        ) + Category.entries.flatMap {
+            val palette = LightBreakUColors.forCategory(it)
+            listOf(
+                "${it.name} onContainer/container" to (palette.onContainer to palette.container),
+                "${it.name} onAccent/accent" to (palette.onAccent to palette.accent),
+            )
+        }
+
+        val failures = pairs.filter { (_, pair) -> contrastRatio(pair.first, pair.second) < 4.5 }.map { it.first }
+
+        assertTrue(failures.isEmpty(), "Pares bajo 4.5:1: $failures")
+    }
+
+    @Test
     fun modoOscuroCumpleCuatroYMedioEnLosTextosPrincipales() {
         val pairs = listOf(
             "onBackground/background" to (DarkBreakUColors.onBackground to DarkBreakUColors.background),
