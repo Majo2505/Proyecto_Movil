@@ -1,9 +1,3 @@
-"""Plugin de pytest que graba la pantalla durante cada prueba. Se carga con -p grabar_plugin.
-
-No cambia ninguna prueba ni fixture: se engancha a la fase de ejecucion y toma los drivers
-que la prueba ya tiene. Variables de entorno:
-  GRABAR_NOMBRES  nombres base separados por coma (el primero para el driver, o A y B en dos dispositivos)
-"""
 import os
 import time
 
@@ -20,7 +14,7 @@ def _drivers(item):
     if not nombres:
         return []
     if "grabacion" in item.funcargs:
-        return []  # la prueba ya graba su propio video
+        return []
     if "dos_dispositivos" in item.funcargs:
         a, b, _ = item.funcargs["dos_dispositivos"]
         pares = [(a.driver, nombres[0])]
@@ -52,7 +46,6 @@ def pytest_runtest_call(item):
 
 
 def pytest_sessionfinish(session):
-    # si hubo una sola parte queda con el nombre limpio; si hubo varias, _parte1, _parte2...
     for nombre, total in _partes.items():
         for i in range(1, total + 1):
             origen = config.VIDEOS_DIR / f"{nombre}__tmp{i}.mp4"

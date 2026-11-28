@@ -1,8 +1,3 @@
-"""Graba los videos de demo: corre cada segmento con grabacion de pantalla y guarda .mp4 y .txt.
-
-Uso (desde appium-tests):  python grabar_demos.py [06 07 ...]  (sin argumentos graba todos)
-Necesita: emulador encendido, celular desbloqueado y servidor Appium en marcha.
-"""
 import os
 import struct
 import subprocess
@@ -16,11 +11,9 @@ RAIZ = Path(__file__).parent
 VIDEOS = config.VIDEOS_DIR
 UDID_B = os.getenv("UDID_B", "mfobu8cercnvhifa")
 
-# nombre(s) de video, argumentos de pytest, entorno extra, ?se espera que pytest falle?
 SEGMENTOS = [
     ("01_login", ["tests/test_01_login_usuario.py", "-k", "correo_vacio or clave_corta"], {}, False),
     ("02_demo_completa", ["tests/test_10_demo_completa.py"], {}, False),
-    # 03_demo_fallo (prueba que falla a proposito) ya no se graba para el demo; el test sigue en el repo
     (
         "04_dos_dispositivos_emulador,05_dos_dispositivos_celular",
         ["-m", "dos_dispositivos"],
@@ -33,15 +26,12 @@ SEGMENTOS = [
     ("09_permisos", ["tests/test_12_permisos.py"], {}, False),
     ("11_sin_internet_visible", ["tests/test_17_demo_visual.py", "-m", "demo_visual", "-k", "sin_internet"], {}, False),
     ("12_girar_visible", ["tests/test_17_demo_visual.py", "-m", "demo_visual", "-k", "girar"], {}, False),
-    # version con pausas de test_18_accesibilidad.py (mismas fixtures y ajustes)
     ("13_accesibilidad", ["tests/test_20_demo_accesibilidad.py", "-m", "demo_visual"], {}, False),
-    # 14_grabacion_pantalla (tests/test_19_demo_grabacion.py) ya no se graba para el demo; el test sigue en el repo
     ("10_imagenes", ["tests/test_14_imagenes.py", "-m", "images"], {}, False),
 ]
 
 
 def restaurar_emulador():
-    """Deja el emulador limpio: letra 1.0, modo noche no, alto contraste sin definir, wifi y datos encendidos, vertical."""
     from utils import adb
 
     for accion in (
@@ -79,7 +69,6 @@ def revisar_requisitos(necesita_celular=True):
 
 
 def duracion(ruta):
-    """Duracion en segundos leyendo la caja mvhd del mp4 (sin ffmpeg)."""
     datos = Path(ruta).read_bytes()
     i = datos.find(b"mvhd")
     if i < 0:
@@ -109,7 +98,6 @@ def correr(nombres, args, extra_env, nombre_txt):
 
 def main():
     VIDEOS.mkdir(parents=True, exist_ok=True)
-    # el celular solo hace falta para el segmento 04/05 (o si se graba todo)
     filtro = sys.argv[1:]
     faltan = revisar_requisitos(not filtro or "04" in filtro)
     if faltan:
@@ -125,7 +113,6 @@ def main():
 
 def grabar_todo(filtro):
     resultados = []
-    # python grabar_demos.py 06 07  -> solo los segmentos cuyo numero se indica
     for nombres, args, extra, esperado_fallo in SEGMENTOS:
         if filtro and nombres[:2] not in filtro:
             continue
@@ -136,17 +123,15 @@ def grabar_todo(filtro):
         for otro in lista[1:]:
             for viejo in VIDEOS.glob(f"{otro}*"):
                 viejo.unlink()
-        (VIDEOS / "demo_completa.mp4").unlink(missing_ok=True)  # evita renombrar un video viejo
+        (VIDEOS / "demo_completa.mp4").unlink(missing_ok=True)
         print(f"\n=== {base}:{' '.join(args)}", flush=True)
         codigo = correr(nombres, args, extra, base)
         if base == "02_demo_completa":
-            # esta prueba ya graba su propio video (demo_completa.mp4); se renombra
             propio = VIDEOS / "demo_completa.mp4"
             if propio.exists():
                 propio.replace(VIDEOS / "02_demo_completa.mp4")
         salida = (VIDEOS / f"{base}.txt").read_text(encoding="utf-8", errors="replace")
         if " passed" not in salida and " skipped" in salida:
-            # la prueba se salto (por ejemplo, el servidor no tiene el plugin images): no hay nada que mostrar
             for v in VIDEOS.glob(f"{base}*.mp4"):
                 v.unlink()
             resultados.append((base + ".mp4", None, None, codigo, True))
