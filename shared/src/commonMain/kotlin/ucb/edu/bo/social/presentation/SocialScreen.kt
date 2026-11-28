@@ -194,7 +194,7 @@ private fun Participants(activity: SocialActivity, modifier: Modifier = Modifier
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
         Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Text(
-            "${activity.people} personas",
+            if (activity.people == 1) "1 persona" else "${activity.people} personas",
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
             modifier = Modifier.testTag("social_people_${activity.id}"),
