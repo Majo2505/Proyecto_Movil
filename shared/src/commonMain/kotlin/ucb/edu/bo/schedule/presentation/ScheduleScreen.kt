@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -140,7 +141,7 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
             shape = CircleShape,
             containerColor = BreakUTheme.colors.primary,
             contentColor = BreakUTheme.colors.onPrimary,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("schedule_fab"),
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Agregar clase")
         }
@@ -160,10 +161,10 @@ private fun LessonCard(session: ClassSession, onDelete: () -> Unit) {
                 Text(formatTime(session.endMinute), style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {
-                Text(session.name, style = MaterialTheme.typography.titleMedium)
+                Text(session.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("class_name_${session.id}"))
                 if (session.room.isNotBlank()) PlaceLabel(session.room)
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDelete, modifier = Modifier.testTag("class_delete_${session.id}")) {
                 Icon(Icons.Filled.Delete, contentDescription = "Eliminar clase", tint = BreakUTheme.colors.onSurfaceVariant)
             }
         }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -78,7 +79,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             singleLine = true,
             enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("login_email"),
         )
 
         OutlinedTextField(
@@ -86,7 +87,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
             label = { Text("Contraseña") },
             trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                         contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
@@ -97,7 +98,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             singleLine = true,
             enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("login_password"),
         )
 
         if (state.error != null) {
@@ -106,7 +107,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = BreakUTheme.colors.error,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("login_error"),
             )
         }
 
@@ -114,7 +115,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             text = if (state.isLoading) "Entrando..." else "Iniciar sesión",
             onClick = { onEvent(SignInEvent.OnSubmit) },
             enabled = !state.isLoading,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = 8.dp).testTag("login_submit"),
         )
 
         if (state.isLoading) {

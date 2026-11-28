@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -85,7 +86,7 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
 
         BreakUCard {
             Row(
-                Modifier.fillMaxWidth().clickable { onEvent(ProfileEvent.OnScheduleClick) },
+                Modifier.fillMaxWidth().clickable { onEvent(ProfileEvent.OnScheduleClick) }.testTag("profile_schedule"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
             ) {
@@ -120,6 +121,7 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
                 Switch(
                     checked = state.notificationsEnabled,
                     onCheckedChange = { onEvent(ProfileEvent.OnNotificationsToggle(it)) },
+                    modifier = Modifier.testTag("profile_notifications_switch"),
                     enabled = !state.isUpdatingNotifications,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = BreakUTheme.colors.onPrimary,
@@ -145,7 +147,7 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
             text = if (state.isLoading) "Cerrando sesión..." else "Cerrar sesión",
             onClick = { onEvent(ProfileEvent.OnLogoutClick) },
             enabled = !state.isLoading,
-            modifier = Modifier.padding(top = BreakUTheme.spacing.small, bottom = BreakUTheme.spacing.extraLarge),
+            modifier = Modifier.padding(top = BreakUTheme.spacing.small, bottom = BreakUTheme.spacing.extraLarge).testTag("profile_logout"),
         )
     }
 }
@@ -159,6 +161,7 @@ private fun ThemeSelector(selected: DsThemeMode, onSelect: (DsThemeMode) -> Unit
                 Modifier
                     .fillMaxWidth()
                     .selectable(selected = mode == selected, onClick = { onSelect(mode) }, role = Role.RadioButton)
+                    .testTag("profile_theme_${mode.name.lowercase()}")
                     .padding(vertical = BreakUTheme.spacing.extraSmall),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),

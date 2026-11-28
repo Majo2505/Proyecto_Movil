@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -106,7 +107,7 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
             shape = CircleShape,
             containerColor = BreakUTheme.colors.primary,
             contentColor = BreakUTheme.colors.onPrimary,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("social_fab"),
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Crear actividad")
         }
@@ -124,7 +125,7 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
             CategoryTag(activity.category)
             PlaceLabel(activity.place)
         }
-        Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
+        Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp).testTag("social_title_${activity.id}"))
         if (activity.description.isNotBlank()) {
             Text(activity.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
         }
@@ -137,10 +138,10 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
                 DurationLabel(activity.minutes, activity.category)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
-                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.testTag("social_people_${activity.id}"))
                 }
             }
-            SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin)
+            SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin, modifier = Modifier.testTag("social_join_${activity.id}"))
         }
     }
 }

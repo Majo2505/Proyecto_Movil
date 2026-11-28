@@ -13,7 +13,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 
 /** Tab de la barra inferior. */
 enum class BottomTab(val label: String, val icon: ImageVector, val route: NavRoute) {
@@ -31,6 +33,7 @@ fun BreakUBottomBar(selectedTab: BottomTab?, onTabClick: (BottomTab) -> Unit) {
             NavigationBarItem(
                 selected = tab == selectedTab,
                 onClick = { onTabClick(tab) },
+                modifier = Modifier.testTag("tab_${tab.name.lowercase()}"),
                 icon = { Icon(tab.icon, contentDescription = tab.label) },
                 label = { Text(tab.label) },
                 colors = NavigationBarItemDefaults.colors(
