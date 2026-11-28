@@ -128,7 +128,7 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                     ErrorView(state.error, onRetry = { onEvent(ScheduleEvent.OnRetry) })
                 state.classes.isEmpty() -> EmptyView(
                     "Aún no registraste tus clases. Agrégalas con el botón + o carga un horario de ejemplo.",
-                    actionText = "Cargar horario de ejemplo",
+                    actionText = "Cargar ejemplo",
                     onAction = { onEvent(ScheduleEvent.OnLoadSampleClick) },
                 )
                 timeline.isEmpty() -> EmptyView(
