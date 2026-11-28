@@ -3,6 +3,7 @@ package ucb.edu.bo.social.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,45 +60,48 @@ fun SocialScreen(viewModel: SocialViewModel = koinViewModel()) {
 @Composable
 fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            ScreenTitle("BreakU")
-            Text(
-                "Mira qué están haciendo otros",
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                "Únete a actividades en curso o inicia una",
-                style = MaterialTheme.typography.bodySmall,
-                color = BreakUTheme.colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            )
-            if (state.isOffline) OfflineBanner()
-            when {
-                state.isLoading -> LoadingView()
-                state.error != null && state.activities.isEmpty() ->
-                    ErrorView(state.error, onRetry = { onEvent(SocialEvent.OnRetry) })
-                state.activities.isEmpty() -> EmptyView(
-                    "Aún no hay actividades. ¡Crea la primera!",
-                    actionText = "Crear actividad",
-                    onAction = { onEvent(SocialEvent.OnCreateClick) },
-                )
-                else -> {
-                    state.error?.let { message ->
-                        Text(
-                            message,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = BreakUTheme.colors.error,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        Column(Modifier.fillMaxSize()) {
+            if (state.activities.isNotEmpty()) {
+                state.error?.let { message ->
+                    Text(
+                        message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = BreakUTheme.colors.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(
+                            horizontal = BreakUTheme.spacing.large,
+                            vertical = BreakUTheme.spacing.small,
+                        ),
+                    )
+                }
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = BreakUTheme.spacing.large,
+                    end = BreakUTheme.spacing.large,
+                    bottom = FabClearance,
+                ),
+                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+            ) {
+                item { SocialHeader() }
+                if (state.isOffline) {
+                    item { OfflineBanner() }
+                }
+                when {
+                    state.isLoading -> item { LoadingView() }
+                    state.error != null && state.activities.isEmpty() -> item {
+                        ErrorView(state.error, onRetry = { onEvent(SocialEvent.OnRetry) })
+                    }
+                    state.activities.isEmpty() -> item {
+                        EmptyView(
+                            "Aún no hay actividades. ¡Crea la primera!",
+                            actionText = "Crear actividad",
+                            onAction = { onEvent(SocialEvent.OnCreateClick) },
                         )
                     }
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 80.dp)) {
-                        items(state.activities, key = { it.id }) { a ->
-                            ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
-                        }
+                    else -> items(state.activities, key = { it.id }) { a ->
+                        ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
                     }
                 }
             }
@@ -115,6 +119,28 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
 
     state.form?.let { form ->
         CreateActivityDialog(form = form, onEvent = onEvent)
+    }
+}
+
+private val FabClearance = 88.dp
+
+@Composable
+private fun SocialHeader() {
+    Column(Modifier.fillMaxWidth()) {
+        ScreenTitle("BreakU")
+        Text(
+            "Mira qué están haciendo otros",
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            "Únete a actividades en curso o inicia una",
+            style = MaterialTheme.typography.bodySmall,
+            color = BreakUTheme.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.medium),
+        )
     }
 }
 
