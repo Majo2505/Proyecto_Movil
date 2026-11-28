@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
 import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
@@ -92,7 +96,15 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                 Text("Mi horario", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
             }
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+            val dayListState = rememberLazyListState()
+            LaunchedEffect(state.selectedDay) {
+                dayListState.revealItem(state.selectedDay - 1)
+            }
+            LazyRow(
+                state = dayListState,
+                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                modifier = Modifier.padding(bottom = BreakUTheme.spacing.medium),
+            ) {
                 itemsIndexed(WeekDays) { index, label ->
                     CategoryChip(
                         category = Category.ESTUDIO,
@@ -163,6 +175,14 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
 }
 
 private val FabClearance = 88.dp
+
+private suspend fun LazyListState.revealItem(index: Int) {
+    val layout = snapshotFlow { layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+    val fullyVisible = layout.visibleItemsInfo.any {
+        it.index == index && it.offset >= layout.viewportStartOffset && it.offset + it.size <= layout.viewportEndOffset
+    }
+    if (!fullyVisible) animateScrollToItem(index)
+}
 
 @Composable
 private fun timeColumnWidth(): Dp = with(LocalDensity.current) { 12.sp.toDp() } * 4
