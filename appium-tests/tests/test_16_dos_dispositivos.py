@@ -27,7 +27,7 @@ def preparar(udid, system_port, correo):
 @pytest.fixture
 def dos_dispositivos():
     if not config.UDID_B:
-        pytest.skip("falta UDID_B: define el UDID del segundo dispositivo, por ejemplo $env:UDID_B = 'mfobu8cercnvhifa'")
+        pytest.skip("falta UDID_B: define el UDID del segundo dispositivo, por ejemplo $env:UDID_B = '<UDID_DEL_SEGUNDO_DISPOSITIVO>'")
     paginas = []
     actividad = {}
     try:

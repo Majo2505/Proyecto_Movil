@@ -9,7 +9,7 @@ import config
 
 RAIZ = Path(__file__).parent
 VIDEOS = config.VIDEOS_DIR
-UDID_B = os.getenv("UDID_B", "mfobu8cercnvhifa")
+UDID_B = os.getenv("UDID_B")
 
 SEGMENTOS = [
     ("01_login", ["tests/test_01_login_usuario.py", "-k", "correo_vacio or clave_corta"], {}, False),
@@ -59,7 +59,13 @@ def revisar_requisitos(necesita_celular=True):
     for nombre, udid in (("emulador", config.UDID), ("celular", UDID_B)):
         if nombre == "celular" and not necesita_celular:
             continue
-        if estados.get(udid) != "device":
+        if nombre == "celular" and not udid:
+            faltan.append(
+                "variable de entorno UDID_B sin definir: pon el identificador del celular que muestra adb devices "
+                "($env:UDID_B = '<UDID_DEL_SEGUNDO_DISPOSITIVO>') o graba solo segmentos sin celular "
+                "(python grabar_demos.py 06 07)"
+            )
+        elif estados.get(udid) != "device":
             faltan.append(f"{nombre} {udid}: {estados.get(udid, 'no aparece en adb devices')}")
     try:
         urllib.request.urlopen(f"{config.APPIUM_URL}/status", timeout=5)
