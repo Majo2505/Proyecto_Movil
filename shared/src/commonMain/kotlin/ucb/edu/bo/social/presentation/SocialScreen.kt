@@ -3,6 +3,8 @@ package ucb.edu.bo.social.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
@@ -144,31 +147,58 @@ private fun SocialHeader() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
     BreakUCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
             CategoryTag(activity.category)
+            Text(
+                activity.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("social_title_${activity.id}"),
+            )
             PlaceLabel(activity.place)
-        }
-        Text(activity.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp).testTag("social_title_${activity.id}"))
-        if (activity.description.isNotBlank()) {
-            Text(activity.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DurationLabel(activity.minutes, activity.category)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
-                    Text("${activity.people} personas", style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.testTag("social_people_${activity.id}"))
-                }
+            if (activity.description.isNotBlank()) {
+                Text(
+                    activity.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BreakUTheme.colors.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin, modifier = Modifier.testTag("social_join_${activity.id}"))
+            Row(
+                Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.extraSmall),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+            ) {
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+                    verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
+                ) {
+                    DurationLabel(activity.minutes, activity.category, Modifier.align(Alignment.CenterVertically))
+                    Participants(activity, Modifier.align(Alignment.CenterVertically))
+                }
+                SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin, modifier = Modifier.testTag("social_join_${activity.id}"))
+            }
         }
+    }
+}
+
+@Composable
+private fun Participants(activity: SocialActivity, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+        Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        Text(
+            "${activity.people} personas",
+            style = MaterialTheme.typography.bodySmall,
+            color = BreakUTheme.colors.onSurfaceVariant,
+            modifier = Modifier.testTag("social_people_${activity.id}"),
+        )
     }
 }
 
