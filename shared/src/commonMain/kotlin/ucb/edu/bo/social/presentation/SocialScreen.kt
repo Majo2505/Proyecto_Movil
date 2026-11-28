@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -202,6 +201,7 @@ private fun Participants(activity: SocialActivity, modifier: Modifier = Modifier
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> Unit) {
     AlertDialog(
@@ -250,8 +250,11 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text("Categoría", style = MaterialTheme.typography.labelLarge)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(Category.entries) { category ->
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                    ) {
+                        Category.entries.forEach { category ->
                             CategoryChip(
                                 category = category,
                                 selected = form.category == category,
