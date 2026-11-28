@@ -3,11 +3,16 @@ package ucb.edu.bo.signin.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,7 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -59,10 +66,17 @@ fun LoginScreen(
 @Composable
 fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
     var passwordVisible by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val submit = {
+        focusManager.clearFocus()
+        onEvent(SignInEvent.OnSubmit)
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .consumeWindowInsets(WindowInsets.navigationBars)
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = BreakUTheme.spacing.large, vertical = BreakUTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium, Alignment.CenterVertically),
@@ -87,7 +101,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
                 value = state.email,
                 onValueChange = { onEvent(SignInEvent.OnEmailChange(it)) },
                 label = { Text("Correo electrónico") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 singleLine = true,
                 enabled = !state.isLoading,
                 isError = state.errorField == SignInField.EMAIL,
@@ -110,7 +124,8 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
                     }
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
                 singleLine = true,
                 enabled = !state.isLoading,
                 isError = state.errorField == SignInField.PASSWORD,
@@ -122,7 +137,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
         Box(Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.small)) {
             PrimaryButton(
                 text = if (state.isLoading) "Entrando..." else "Iniciar sesión",
-                onClick = { onEvent(SignInEvent.OnSubmit) },
+                onClick = submit,
                 enabled = !state.isLoading,
                 modifier = Modifier.testTag("login_submit"),
             )
