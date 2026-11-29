@@ -15,12 +15,10 @@ class ParticipationRepositoryImpl(private val dataSource: ActivityLiveDataSource
 
     override suspend fun join(activityId: Int, userId: String): Result<Unit> = safeCall {
         withTimeoutOrNull(WRITE_TIMEOUT_MS) { dataSource.join(activityId, participantKey(userId)) }
-        Unit
     }
 
     override suspend fun leave(activityId: Int, userId: String): Result<Unit> = safeCall {
         withTimeoutOrNull(WRITE_TIMEOUT_MS) { dataSource.leave(activityId, participantKey(userId)) }
-        Unit
     }
 
     private companion object {
