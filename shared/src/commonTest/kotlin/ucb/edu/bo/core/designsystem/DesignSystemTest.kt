@@ -72,9 +72,9 @@ class DesignSystemTest {
     fun laPaletaClaraConservaLosColoresDeLaMarcaYLasCategorias() {
         assertEquals(Color(0xFF1B3A78), LightBreakUColors.primary)
         assertEquals(Color(0xFF1B3A78), LightBreakUColors.estudio.accent)
-        assertEquals(Color(0xFF3F8FD2), LightBreakUColors.relax.accent)
+        assertEquals(Color(0xFF1F6FB0), LightBreakUColors.relax.accent)
         assertEquals(Color(0xFFF2B705), LightBreakUColors.social.accent)
-        assertEquals(Color(0xFF1E9E6A), LightBreakUColors.energia.accent)
+        assertEquals(Color(0xFF147A52), LightBreakUColors.energia.accent)
     }
 
     @Test
@@ -92,6 +92,29 @@ class DesignSystemTest {
         assertEquals(Color(0xFFFFFFFF), HighContrastBreakUColors.onBackground)
         assertEquals(Color(0xFFFFFFFF), HighContrastBreakUColors.outline)
         assertEquals(Color(0xFFFFFFFF), HighContrastBreakUColors.cardBorder)
+    }
+
+    @Test
+    fun modoClaroCumpleCuatroYMedioEnLosTextosPrincipales() {
+        val pairs = listOf(
+            "onBackground/background" to (LightBreakUColors.onBackground to LightBreakUColors.background),
+            "onSurface/surface" to (LightBreakUColors.onSurface to LightBreakUColors.surface),
+            "onSurfaceVariant/surface" to (LightBreakUColors.onSurfaceVariant to LightBreakUColors.surface),
+            "onSurfaceVariant/surfaceVariant" to (LightBreakUColors.onSurfaceVariant to LightBreakUColors.surfaceVariant),
+            "onPrimary/primary" to (LightBreakUColors.onPrimary to LightBreakUColors.primary),
+            "primary/background" to (LightBreakUColors.primary to LightBreakUColors.background),
+            "error/background" to (LightBreakUColors.error to LightBreakUColors.background),
+        ) + Category.entries.flatMap {
+            val palette = LightBreakUColors.forCategory(it)
+            listOf(
+                "${it.name} onContainer/container" to (palette.onContainer to palette.container),
+                "${it.name} onAccent/accent" to (palette.onAccent to palette.accent),
+            )
+        }
+
+        val failures = pairs.filter { (_, pair) -> contrastRatio(pair.first, pair.second) < 4.5 }.map { it.first }
+
+        assertTrue(failures.isEmpty(), "Pares bajo 4.5:1: $failures")
     }
 
     @Test
