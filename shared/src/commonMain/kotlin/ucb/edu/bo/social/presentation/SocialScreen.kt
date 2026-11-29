@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -39,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryTag
-import ucb.edu.bo.core.designsystem.components.DurationLabel
 import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
@@ -179,12 +180,24 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
                     verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
                 ) {
-                    DurationLabel(activity.minutes, activity.category, Modifier.align(Alignment.CenterVertically))
+                    Duration(activity, Modifier.align(Alignment.CenterVertically))
                     Participants(activity, Modifier.align(Alignment.CenterVertically))
                 }
                 SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin, modifier = Modifier.testTag("social_join_${activity.id}"))
             }
         }
+    }
+}
+
+@Composable
+private fun Duration(activity: SocialActivity, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+        Icon(Icons.Filled.Timer, null, tint = activity.category.accent, modifier = Modifier.size(16.dp))
+        Text(
+            "${activity.minutes} min",
+            style = MaterialTheme.typography.labelLarge,
+            color = BreakUTheme.colors.onSurface,
+        )
     }
 }
 
