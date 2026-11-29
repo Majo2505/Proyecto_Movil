@@ -7,6 +7,22 @@ eventos de la universidad.
 
 > **Estado actual:** aplicación móvil en desarrollo (proyecto de clase). Incluye inicio de sesión con persistencia, Design System con modos claro, oscuro y alto contraste, notificaciones push mediante Firebase Cloud Messaging y sincronización offline-first entre Room y Firestore. La sección Social incorpora Realtime Database para actualizar participantes en tiempo real. La aplicación no incluye un mapa integrado.
 
+## Documentación
+
+| Tema | Archivo | Responsable |
+|---|---|---|
+| Idiomas con Loco | [docs/LOCO.md](./docs/LOCO.md) | Naza |
+| Auditoría de diseño | [docs/DESIGN_AUDIT.md](./docs/DESIGN_AUDIT.md) | Naza |
+| Firebase Analytics | [docs/ANALYTICS.md](./docs/ANALYTICS.md) | Celeste |
+| Pruebas automatizadas | [docs/TESTS.md](./docs/TESTS.md) | Ariana |
+| Etiquetas de prueba (testTag) | [docs/TESTTAGS.md](./docs/TESTTAGS.md) | Ariana |
+| Animaciones | [docs/ANIMACIONES.md](./docs/ANIMACIONES.md) | Vale |
+| Reglas de Firebase | [docs/FIREBASE_RULES.md](./docs/FIREBASE_RULES.md) | Majo |
+| Ktor y errores tipados | [docs/KTOR.md](./docs/KTOR.md) | Majo |
+| Revisión T10 | [docs/PRUEBAS_T10.md](./docs/PRUEBAS_T10.md) | Equipo |
+
+Cada archivo lo completa su responsable al terminar su tarea.
+
 ## Pantallas
 
 Barra inferior con 5 tabs: **Inicio, Sugerencias, Descubre, Social, Perfil**.
@@ -115,6 +131,9 @@ Requisitos: JDK 17+ (el que trae Android Studio sirve), Android SDK y, para iOS,
   ./gradlew :androidApp:assembleDevDebug
   ```
 
+- **Variantes (flavors)**: `dev` usa el id `ucb.edu.bo.dev` y `prod` usa `ucb.edu.bo`. Para desarrollar usa siempre `devDebug` (en Android Studio: Build Variants → `devDebug`).
+
+- **Firebase y claves**: `google-services.json` está en `androidApp/`. Las claves privadas (`serviceAccountKey.json`, `*-adminsdk-*.json`) y `LOCO_API_KEY` nunca se suben al repositorio. La clave de Loco va en `C:\Users\<usuario>\.gradle\gradle.properties` (ver [docs/LOCO.md](./docs/LOCO.md)).
 - **iOS**: abre la carpeta [iosApp](./iosApp) en Xcode y ejecútala desde ahí.
 
 - **Tests**:
@@ -246,3 +265,15 @@ Durante esta revisión no se modificaron ni publicaron reglas.
 Durante la revisión de T10 se verificó que Firestore y Realtime Database permiten actualmente lectura y escritura públicas para facilitar las pruebas del proyecto.
 
 Esta configuración no es adecuada para producción. Queda pendiente implementar reglas de acceso más restrictivas, en coordinación con el equipo, antes de publicar la aplicación.
+
+## Equipo y responsabilidades
+
+| Persona | Responsabilidad |
+|---|---|
+| Naza | Tokens del Design System, Loco (idiomas), auditoría de diseño, README |
+| Ariana | Login, Social, Mi horario, pruebas Appium y documentación de pruebas |
+| Majo | Red y errores tipados (Ktor), datos de Mood, Descubre, Lugares, Push, reglas de Firebase |
+| Celeste | Analytics, Inicio, Sugerencias, Perfil, pantalla de Mood, sincronización en segundo plano |
+| Vale | Animaciones, componentes del Design System, navegación, splash |
+
+Los cambios van por Pull Request a `main` y los revisa otra persona del grupo.
