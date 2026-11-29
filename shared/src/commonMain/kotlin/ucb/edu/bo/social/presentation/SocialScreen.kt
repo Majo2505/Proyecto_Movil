@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -219,6 +220,7 @@ private fun Participants(activity: SocialActivity, modifier: Modifier = Modifier
 private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { if (!form.isSaving) onEvent(SocialEvent.OnFormDismiss) },
+        modifier = Modifier.imePadding(),
         containerColor = BreakUTheme.colors.surface,
         title = { Text("Nueva actividad", style = MaterialTheme.typography.titleLarge) },
         text = {
