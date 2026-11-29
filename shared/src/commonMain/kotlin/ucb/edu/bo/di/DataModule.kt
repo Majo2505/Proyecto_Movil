@@ -1,6 +1,8 @@
 package ucb.edu.bo.di
 
 import org.koin.dsl.module
+import ucb.edu.bo.core.analytics.AnalyticsTracker
+import ucb.edu.bo.core.analytics.FakeAnalyticsTracker
 import ucb.edu.bo.core.config.data.datasource.FirebaseRemoteConfigDataSource
 import ucb.edu.bo.core.config.data.datasource.RemoteConfigDataSource
 import ucb.edu.bo.core.config.data.repository.AppConfigRepositoryImpl
@@ -59,4 +61,5 @@ val dataModule = module {
     single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get(), get()) }
     single<RemoteConfigDataSource> { FirebaseRemoteConfigDataSource() }
     single<AppConfigRepository> { AppConfigRepositoryImpl(get()) }
+    single<AnalyticsTracker> { FakeAnalyticsTracker() }
 }
