@@ -1,4 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.net.HttpURLConnection
+import java.net.URI
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -110,4 +112,55 @@ detekt {
         "src/androidMain/kotlin",
         "src/iosMain/kotlin"
     )
+}
+
+val locoApiKey = providers.gradleProperty("LOCO_API_KEY").orElse("")
+
+val locoFeatures = listOf(
+    "common", "navigation", "designsystem", "signin", "home", "mood", "suggestions",
+    "places", "social", "discover", "profile", "schedule", "push", "network", "config"
+)
+
+val locoLocales = mapOf("es-BO" to "values", "en" to "values-en")
+
+tasks.register("downloadLocaliseTranslations") {
+    group = "localization"
+    description = "Descarga de Loco un archivo strings_<feature>.xml por feature e idioma"
+
+    notCompatibleWithConfigurationCache("Descarga externa desde la API de Loco")
+
+    doLast {
+        val apiKey = locoApiKey.get().trim()
+        if (apiKey.isEmpty()) {
+            throw GradleException("Configura LOCO_API_KEY en el gradle.properties de tu usuario.")
+        }
+
+        val targetDir = projectDir.resolve("src/commonMain/composeResources")
+
+        locoLocales.forEach { (locale, folder) ->
+            locoFeatures.forEach { feature ->
+                val url = URI("https://localise.biz/api/export/locale/$locale.xml?filter=$feature").toURL()
+                val connection = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("Authorization", "Loco $apiKey")
+                }
+
+                val code = connection.responseCode
+                if (code != 200) {
+                    val error = connection.errorStream?.bufferedReader()?.readText() ?: "Error desconocido"
+                    throw GradleException("Error al descargar $feature ($locale): $code $error")
+                }
+
+                val body = connection.inputStream.bufferedReader().readText()
+                val destination = File(targetDir, "$folder/strings_$feature.xml")
+                if (body.contains("<string ")) {
+                    destination.parentFile.mkdirs()
+                    destination.writeText(body)
+                    println("Descargado $feature ($locale) -> ${destination.name}")
+                } else {
+                    println("Sin textos para $feature ($locale), se omite")
+                }
+            }
+        }
+    }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Loco xml export: Android strings
+ Project: BreakU
+ Locale: en, English
+ Tagged: common
+ Exported by: NAZARET FABIANE CLAURE MARTINEZ
+ Exported at: Sat, 28 Nov 2026 02:11:55 -0400
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="common_retry">Retry</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_back">Back</string>
+    <string name="common_loading">Loading</string>
+    <string name="error_no_connection">No internet connection</string>
+    <string name="error_timeout">The request took too long</string>
+    <string name="error_generic">Something went wrong</string>
+    <string name="empty_default_title">Nothing here yet</string>
+</resources>
