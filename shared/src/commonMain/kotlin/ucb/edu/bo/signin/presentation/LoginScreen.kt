@@ -41,7 +41,16 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.signin_email_label
+import proyecto.shared.generated.resources.signin_hide_password
+import proyecto.shared.generated.resources.signin_password_label
+import proyecto.shared.generated.resources.signin_show_password
+import proyecto.shared.generated.resources.signin_submit_button
+import proyecto.shared.generated.resources.signin_submit_loading
+import proyecto.shared.generated.resources.signin_subtitle
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
@@ -89,7 +98,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             textAlign = TextAlign.Center,
         )
         Text(
-            "Inicia sesión para aprovechar tus brechas",
+            stringResource(Res.string.signin_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -100,7 +109,7 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             OutlinedTextField(
                 value = state.email,
                 onValueChange = { onEvent(SignInEvent.OnEmailChange(it)) },
-                label = { Text("Correo electrónico") },
+                label = { Text(stringResource(Res.string.signin_email_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 singleLine = true,
                 enabled = !state.isLoading,
@@ -114,12 +123,14 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             OutlinedTextField(
                 value = state.password,
                 onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
-                label = { Text("Contraseña") },
+                label = { Text(stringResource(Res.string.signin_password_label)) },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña",
+                            contentDescription = stringResource(
+                                if (passwordVisible) Res.string.signin_hide_password else Res.string.signin_show_password,
+                            ),
                         )
                     }
                 },
@@ -136,7 +147,9 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
 
         Box(Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.small)) {
             PrimaryButton(
-                text = if (state.isLoading) "Entrando..." else "Iniciar sesión",
+                text = stringResource(
+                    if (state.isLoading) Res.string.signin_submit_loading else Res.string.signin_submit_button,
+                ),
                 onClick = submit,
                 enabled = !state.isLoading,
                 modifier = Modifier.testTag("login_submit"),

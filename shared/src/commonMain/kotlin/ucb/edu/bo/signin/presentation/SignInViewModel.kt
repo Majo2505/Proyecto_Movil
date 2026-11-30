@@ -9,7 +9,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.signin_error_generic
+import proyecto.shared.generated.resources.signin_error_invalid_email
+import proyecto.shared.generated.resources.signin_error_short_password
 import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
+import ucb.edu.bo.signin.domain.model.SignInError
+import ucb.edu.bo.signin.domain.model.SignInException
 import ucb.edu.bo.signin.domain.usecase.LoginUseCase
 import ucb.edu.bo.signin.domain.vo.Email
 import ucb.edu.bo.signin.domain.vo.Password
@@ -45,10 +52,16 @@ class SignInViewModel(
                     _effect.send(SignInEffect.NavigateToHome)
                 }
                 .onFailure { e ->
-                    _state.update {
-                        it.copy(isLoading = false, error = e.message ?: "No se pudo iniciar sesión")
-                    }
+                    val message = errorMessage(e)
+                    _state.update { it.copy(isLoading = false, error = message) }
                 }
         }
     }
+
+    private suspend fun errorMessage(e: Throwable): String =
+        when ((e as? SignInException)?.error) {
+            SignInError.INVALID_EMAIL -> getString(Res.string.signin_error_invalid_email)
+            SignInError.SHORT_PASSWORD -> getString(Res.string.signin_error_short_password, Password.MIN_LENGTH)
+            null -> getString(Res.string.signin_error_generic)
+        }
 }
