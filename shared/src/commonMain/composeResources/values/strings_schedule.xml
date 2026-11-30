@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="schedule_title">Mi horario</string>
+    <string name="schedule_empty_message">Aún no registraste tus clases. Agrégalas con el botón + o carga un horario de ejemplo.</string>
+    <string name="schedule_load_sample_button">Cargar ejemplo</string>
+    <string name="schedule_empty_day">No tienes clases este día</string>
+    <string name="schedule_add_class">Agregar clase</string>
+    <string name="schedule_delete_class">Eliminar clase</string>
+    <string name="schedule_free_gap">Brecha libre de %1$d min (%2$s - %3$s)</string>
+    <string name="schedule_dialog_title">Nueva clase · %1$s</string>
+    <string name="schedule_name_label">Materia</string>
+    <string name="schedule_room_label">Aula (opcional)</string>
+    <string name="schedule_start_label">Inicio</string>
+    <string name="schedule_end_label">Fin</string>
+    <string name="schedule_saving_button">Guardando...</string>
+    <string name="schedule_day_monday">Lunes</string>
+    <string name="schedule_day_tuesday">Martes</string>
+    <string name="schedule_day_wednesday">Miércoles</string>
+    <string name="schedule_day_thursday">Jueves</string>
+    <string name="schedule_day_friday">Viernes</string>
+    <string name="schedule_day_saturday">Sábado</string>
+    <string name="schedule_day_sunday">Domingo</string>
+    <string name="schedule_day_monday_short">Lun</string>
+    <string name="schedule_day_tuesday_short">Mar</string>
+    <string name="schedule_day_wednesday_short">Mié</string>
+    <string name="schedule_day_thursday_short">Jue</string>
+    <string name="schedule_day_friday_short">Vie</string>
+    <string name="schedule_day_saturday_short">Sáb</string>
+    <string name="schedule_day_sunday_short">Dom</string>
+    <string name="schedule_error_load">No se pudo cargar tu horario</string>
+    <string name="schedule_error_save">No se pudo guardar la clase</string>
+    <string name="schedule_error_delete">No se pudo eliminar la clase</string>
+    <string name="schedule_error_load_sample">No se pudo cargar el horario de ejemplo</string>
+    <string name="schedule_error_login_required">Inicia sesión para guardar tu horario</string>
+    <string name="schedule_error_empty_name">Escribe el nombre de la materia</string>
+    <string name="schedule_error_invalid_day">Día inválido</string>
+    <string name="schedule_error_invalid_start">Hora de inicio inválida (usa HH:MM)</string>
+    <string name="schedule_error_invalid_end">Hora de fin inválida (usa HH:MM)</string>
+    <string name="schedule_error_end_before_start">La hora de fin debe ser posterior a la de inicio</string>
+    <string name="schedule_error_overlap">Se cruza con otra clase de ese día</string>
+</resources>

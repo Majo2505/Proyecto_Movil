@@ -56,7 +56,39 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.common_back
+import proyecto.shared.generated.resources.common_cancel
+import proyecto.shared.generated.resources.common_save
+import proyecto.shared.generated.resources.schedule_add_class
+import proyecto.shared.generated.resources.schedule_day_friday
+import proyecto.shared.generated.resources.schedule_day_friday_short
+import proyecto.shared.generated.resources.schedule_day_monday
+import proyecto.shared.generated.resources.schedule_day_monday_short
+import proyecto.shared.generated.resources.schedule_day_saturday
+import proyecto.shared.generated.resources.schedule_day_saturday_short
+import proyecto.shared.generated.resources.schedule_day_sunday
+import proyecto.shared.generated.resources.schedule_day_sunday_short
+import proyecto.shared.generated.resources.schedule_day_thursday
+import proyecto.shared.generated.resources.schedule_day_thursday_short
+import proyecto.shared.generated.resources.schedule_day_tuesday
+import proyecto.shared.generated.resources.schedule_day_tuesday_short
+import proyecto.shared.generated.resources.schedule_day_wednesday
+import proyecto.shared.generated.resources.schedule_day_wednesday_short
+import proyecto.shared.generated.resources.schedule_delete_class
+import proyecto.shared.generated.resources.schedule_dialog_title
+import proyecto.shared.generated.resources.schedule_empty_day
+import proyecto.shared.generated.resources.schedule_empty_message
+import proyecto.shared.generated.resources.schedule_end_label
+import proyecto.shared.generated.resources.schedule_free_gap
+import proyecto.shared.generated.resources.schedule_load_sample_button
+import proyecto.shared.generated.resources.schedule_name_label
+import proyecto.shared.generated.resources.schedule_room_label
+import proyecto.shared.generated.resources.schedule_saving_button
+import proyecto.shared.generated.resources.schedule_start_label
+import proyecto.shared.generated.resources.schedule_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.components.BreakUCard
@@ -96,9 +128,13 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                 IconButton(onClick = { onEvent(ScheduleEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
                 }
-                Text("Mi horario", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
+                Text(
+                    stringResource(Res.string.schedule_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = BreakUTheme.colors.primary,
+                )
             }
 
             val dayListState = rememberLazyListState()
@@ -115,11 +151,12 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                         category = Category.ESTUDIO,
                         selected = state.selectedDay == index + 1,
                         onClick = { onEvent(ScheduleEvent.OnDaySelected(index + 1)) },
-                        label = label,
+                        label = stringResource(label),
                     )
                 }
             }
-            Text(state.selectedDayName, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
+            val dayName = stringResource(WeekDayNames[state.selectedDay - 1])
+            Text(dayName, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 8.dp))
 
             val timeline = state.timeline
             when {
@@ -127,13 +164,13 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                 state.error != null && state.classes.isEmpty() ->
                     ErrorView(state.error, onRetry = { onEvent(ScheduleEvent.OnRetry) })
                 state.classes.isEmpty() -> EmptyView(
-                    "Aún no registraste tus clases. Agrégalas con el botón + o carga un horario de ejemplo.",
-                    actionText = "Cargar ejemplo",
+                    stringResource(Res.string.schedule_empty_message),
+                    actionText = stringResource(Res.string.schedule_load_sample_button),
                     onAction = { onEvent(ScheduleEvent.OnLoadSampleClick) },
                 )
                 timeline.isEmpty() -> EmptyView(
-                    "No tienes clases este día",
-                    actionText = "Agregar clase",
+                    stringResource(Res.string.schedule_empty_day),
+                    actionText = stringResource(Res.string.schedule_add_class),
                     onAction = { onEvent(ScheduleEvent.OnAddClick) },
                 )
                 else -> {
@@ -178,14 +215,34 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
             contentColor = BreakUTheme.colors.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("schedule_fab"),
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "Agregar clase")
+            Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.schedule_add_class))
         }
     }
 
     state.form?.let { form ->
-        AddClassDialog(form = form, dayName = state.selectedDayName, onEvent = onEvent)
+        AddClassDialog(form = form, dayName = stringResource(WeekDayNames[state.selectedDay - 1]), onEvent = onEvent)
     }
 }
+
+private val WeekDays = listOf(
+    Res.string.schedule_day_monday_short,
+    Res.string.schedule_day_tuesday_short,
+    Res.string.schedule_day_wednesday_short,
+    Res.string.schedule_day_thursday_short,
+    Res.string.schedule_day_friday_short,
+    Res.string.schedule_day_saturday_short,
+    Res.string.schedule_day_sunday_short,
+)
+
+private val WeekDayNames = listOf(
+    Res.string.schedule_day_monday,
+    Res.string.schedule_day_tuesday,
+    Res.string.schedule_day_wednesday,
+    Res.string.schedule_day_thursday,
+    Res.string.schedule_day_friday,
+    Res.string.schedule_day_saturday,
+    Res.string.schedule_day_sunday,
+)
 
 private val FabClearance = 88.dp
 
@@ -264,7 +321,11 @@ private fun LessonDetails(session: ClassSession, nameLines: Int, modifier: Modif
 @Composable
 private fun DeleteClassButton(id: Long, onDelete: () -> Unit) {
     IconButton(onClick = onDelete, modifier = Modifier.testTag("class_delete_$id")) {
-        Icon(Icons.Filled.Delete, contentDescription = "Eliminar clase", tint = BreakUTheme.colors.onSurfaceVariant)
+        Icon(
+            Icons.Filled.Delete,
+            contentDescription = stringResource(Res.string.schedule_delete_class),
+            tint = BreakUTheme.colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -297,7 +358,7 @@ private fun FreeGapRow(gap: TimelineItem.Free, stacked: Boolean) {
             Icon(Icons.Filled.FreeBreakfast, contentDescription = null, tint = Category.RELAX.accent, modifier = Modifier.size(GapIconSize))
         }
         Text(
-            "Brecha libre de ${gap.minutes} min (${formatTime(gap.startMinute)} - ${formatTime(gap.endMinute)})",
+            stringResource(Res.string.schedule_free_gap, gap.minutes, formatTime(gap.startMinute), formatTime(gap.endMinute)),
             style = MaterialTheme.typography.bodySmall,
             color = Category.RELAX.onContainer,
             modifier = Modifier.weight(1f),
@@ -310,7 +371,7 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
     AlertDialog(
         onDismissRequest = { if (!form.isSaving) onEvent(ScheduleEvent.OnFormDismiss) },
         containerColor = BreakUTheme.colors.surface,
-        title = { Text("Nueva clase · $dayName", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(Res.string.schedule_dialog_title, dayName), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
                 Column(
@@ -320,7 +381,7 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
                     OutlinedTextField(
                         value = form.name,
                         onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(name = it))) },
-                        label = { Text("Materia") },
+                        label = { Text(stringResource(Res.string.schedule_name_label)) },
                         isError = form.errorField == ClassField.NAME,
                         singleLine = true,
                         enabled = !form.isSaving,
@@ -329,7 +390,7 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
                     OutlinedTextField(
                         value = form.room,
                         onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(room = it))) },
-                        label = { Text("Aula (opcional)") },
+                        label = { Text(stringResource(Res.string.schedule_room_label)) },
                         singleLine = true,
                         enabled = !form.isSaving,
                         modifier = Modifier.fillMaxWidth(),
@@ -338,7 +399,7 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
                         OutlinedTextField(
                             value = form.start,
                             onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(start = it))) },
-                            label = { Text("Inicio") },
+                            label = { Text(stringResource(Res.string.schedule_start_label)) },
                             isError = form.errorField == ClassField.START,
                             placeholder = { Text("08:00") },
                             singleLine = true,
@@ -348,7 +409,7 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
                         OutlinedTextField(
                             value = form.end,
                             onValueChange = { onEvent(ScheduleEvent.OnFormChange(form.copy(end = it))) },
-                            label = { Text("Fin") },
+                            label = { Text(stringResource(Res.string.schedule_end_label)) },
                             isError = form.errorField == ClassField.END,
                             placeholder = { Text("09:30") },
                             singleLine = true,
@@ -364,12 +425,12 @@ private fun AddClassDialog(form: ClassForm, dayName: String, onEvent: (ScheduleE
         },
         confirmButton = {
             TextButton(onClick = { onEvent(ScheduleEvent.OnFormSave) }, enabled = !form.isSaving) {
-                Text(if (form.isSaving) "Guardando..." else "Guardar")
+                Text(stringResource(if (form.isSaving) Res.string.schedule_saving_button else Res.string.common_save))
             }
         },
         dismissButton = {
             TextButton(onClick = { onEvent(ScheduleEvent.OnFormDismiss) }, enabled = !form.isSaving) {
-                Text("Cancelar")
+                Text(stringResource(Res.string.common_cancel))
             }
         },
     )

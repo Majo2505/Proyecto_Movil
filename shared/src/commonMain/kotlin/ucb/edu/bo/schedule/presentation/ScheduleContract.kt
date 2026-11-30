@@ -5,10 +5,6 @@ import ucb.edu.bo.schedule.domain.model.TimelineItem
 import ucb.edu.bo.schedule.domain.model.dayTimeline
 import ucb.edu.bo.schedule.domain.model.parseTime
 
-val WeekDays = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
-
-val WeekDayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
-
 data class ScheduleState(
     val classes: List<ClassSession> = emptyList(),
     val selectedDay: Int = 1,
@@ -18,9 +14,6 @@ data class ScheduleState(
 ) {
     val timeline: List<TimelineItem>
         get() = dayTimeline(classes, selectedDay)
-
-    val selectedDayName: String
-        get() = WeekDayNames[selectedDay - 1]
 }
 
 data class ClassForm(
