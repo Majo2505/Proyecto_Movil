@@ -11,6 +11,8 @@ import ucb.edu.bo.core.sync.RemoteStore
 import ucb.edu.bo.social.data.entity.ActivityEntity
 import ucb.edu.bo.social.data.repository.SocialRepositoryImpl
 import ucb.edu.bo.social.domain.model.LiveParticipants
+import ucb.edu.bo.social.domain.model.SocialError
+import ucb.edu.bo.social.domain.model.SocialException
 import ucb.edu.bo.social.domain.repository.ParticipationRepository
 import ucb.edu.bo.social.domain.usecase.CreateActivityUseCase
 import ucb.edu.bo.testing.runSuspending
@@ -72,11 +74,13 @@ class CreateActivityTest {
 
     @Test
     fun validaTituloLugarYDuracion() {
-        assertEquals("Escribe un título", runSuspending { create(" ", "", "Cancha", "30", Category.SOCIAL, "ana") }.exceptionOrNull()?.message)
-        assertEquals("Indica el lugar", runSuspending { create("Partido", "", "", "30", Category.SOCIAL, "ana") }.exceptionOrNull()?.message)
+        assertEquals(SocialError.EMPTY_TITLE, runSuspending { create(" ", "", "Cancha", "30", Category.SOCIAL, "ana") }.socialError())
+        assertEquals(SocialError.EMPTY_PLACE, runSuspending { create("Partido", "", "", "30", Category.SOCIAL, "ana") }.socialError())
         assertTrue(runSuspending { create("Partido", "", "Cancha", "abc", Category.SOCIAL, "ana") }.isFailure)
         assertTrue(runSuspending { create("Partido", "", "Cancha", "500", Category.SOCIAL, "ana") }.isFailure)
         assertTrue(local.items.isEmpty())
         assertTrue(participation.joined.isEmpty())
     }
+
+    private fun Result<*>.socialError() = (exceptionOrNull() as? SocialException)?.error
 }

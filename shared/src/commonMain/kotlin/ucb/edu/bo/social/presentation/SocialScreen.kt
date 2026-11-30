@@ -39,7 +39,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.common_cancel
+import proyecto.shared.generated.resources.social_category_label
+import proyecto.shared.generated.resources.social_create_activity
+import proyecto.shared.generated.resources.social_create_button
+import proyecto.shared.generated.resources.social_description_label
+import proyecto.shared.generated.resources.social_dialog_title
+import proyecto.shared.generated.resources.social_duration_label
+import proyecto.shared.generated.resources.social_duration_minutes
+import proyecto.shared.generated.resources.social_empty_message
+import proyecto.shared.generated.resources.social_header_subtitle
+import proyecto.shared.generated.resources.social_header_title
+import proyecto.shared.generated.resources.social_join_button
+import proyecto.shared.generated.resources.social_joined_button
+import proyecto.shared.generated.resources.social_people
+import proyecto.shared.generated.resources.social_place_label
+import proyecto.shared.generated.resources.social_saving_button
+import proyecto.shared.generated.resources.social_title_label
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.components.BreakUCard
@@ -99,8 +119,8 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
                     }
                     state.activities.isEmpty() -> item {
                         EmptyView(
-                            "Aún no hay actividades. ¡Crea la primera!",
-                            actionText = "Crear actividad",
+                            stringResource(Res.string.social_empty_message),
+                            actionText = stringResource(Res.string.social_create_activity),
                             onAction = { onEvent(SocialEvent.OnCreateClick) },
                         )
                     }
@@ -117,7 +137,7 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
             contentColor = BreakUTheme.colors.onPrimary,
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("social_fab"),
         ) {
-            Icon(Icons.Filled.Add, contentDescription = "Crear actividad")
+            Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.social_create_activity))
         }
     }
 
@@ -133,13 +153,13 @@ private fun SocialHeader() {
     Column(Modifier.fillMaxWidth()) {
         ScreenTitle("BreakU")
         Text(
-            "Mira qué están haciendo otros",
+            stringResource(Res.string.social_header_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "Únete a actividades en curso o inicia una",
+            stringResource(Res.string.social_header_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -184,7 +204,11 @@ private fun ActivityCard(activity: SocialActivity, onJoin: () -> Unit) {
                     Duration(activity, Modifier.align(Alignment.CenterVertically))
                     Participants(activity, Modifier.align(Alignment.CenterVertically))
                 }
-                SmallButton(if (activity.joined) "Unido" else "Unirse", onClick = onJoin, modifier = Modifier.testTag("social_join_${activity.id}"))
+                SmallButton(
+                    stringResource(if (activity.joined) Res.string.social_joined_button else Res.string.social_join_button),
+                    onClick = onJoin,
+                    modifier = Modifier.testTag("social_join_${activity.id}"),
+                )
             }
         }
     }
@@ -195,7 +219,7 @@ private fun Duration(activity: SocialActivity, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
         Icon(Icons.Filled.Timer, null, tint = activity.category.accent, modifier = Modifier.size(16.dp))
         Text(
-            "${activity.minutes} min",
+            stringResource(Res.string.social_duration_minutes, activity.minutes),
             style = MaterialTheme.typography.labelLarge,
             color = BreakUTheme.colors.onSurface,
         )
@@ -207,7 +231,7 @@ private fun Participants(activity: SocialActivity, modifier: Modifier = Modifier
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
         Icon(Icons.Filled.Groups, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
         Text(
-            if (activity.people == 1) "1 persona" else "${activity.people} personas",
+            pluralStringResource(Res.plurals.social_people, activity.people, activity.people),
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
             modifier = Modifier.testTag("social_people_${activity.id}"),
@@ -222,7 +246,7 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
         onDismissRequest = { if (!form.isSaving) onEvent(SocialEvent.OnFormDismiss) },
         modifier = Modifier.imePadding(),
         containerColor = BreakUTheme.colors.surface,
-        title = { Text("Nueva actividad", style = MaterialTheme.typography.titleLarge) },
+        title = { Text(stringResource(Res.string.social_dialog_title), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
                 Column(
@@ -232,7 +256,7 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
                     OutlinedTextField(
                         value = form.title,
                         onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(title = it))) },
-                        label = { Text("Título") },
+                        label = { Text(stringResource(Res.string.social_title_label)) },
                         isError = form.errorField == ActivityField.TITLE,
                         singleLine = true,
                         enabled = !form.isSaving,
@@ -241,14 +265,14 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
                     OutlinedTextField(
                         value = form.description,
                         onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(description = it))) },
-                        label = { Text("Descripción (opcional)") },
+                        label = { Text(stringResource(Res.string.social_description_label)) },
                         enabled = !form.isSaving,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = form.place,
                         onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(place = it))) },
-                        label = { Text("Lugar") },
+                        label = { Text(stringResource(Res.string.social_place_label)) },
                         isError = form.errorField == ActivityField.PLACE,
                         singleLine = true,
                         enabled = !form.isSaving,
@@ -257,14 +281,14 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
                     OutlinedTextField(
                         value = form.minutes,
                         onValueChange = { onEvent(SocialEvent.OnFormChange(form.copy(minutes = it))) },
-                        label = { Text("Duración (minutos)") },
+                        label = { Text(stringResource(Res.string.social_duration_label)) },
                         isError = form.errorField == ActivityField.MINUTES,
                         singleLine = true,
                         enabled = !form.isSaving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("Categoría", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(Res.string.social_category_label), style = MaterialTheme.typography.labelLarge)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
                         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
@@ -285,12 +309,12 @@ private fun CreateActivityDialog(form: ActivityForm, onEvent: (SocialEvent) -> U
         },
         confirmButton = {
             TextButton(onClick = { onEvent(SocialEvent.OnFormSave) }, enabled = !form.isSaving) {
-                Text(if (form.isSaving) "Guardando..." else "Crear")
+                Text(stringResource(if (form.isSaving) Res.string.social_saving_button else Res.string.social_create_button))
             }
         },
         dismissButton = {
             TextButton(onClick = { onEvent(SocialEvent.OnFormDismiss) }, enabled = !form.isSaving) {
-                Text("Cancelar")
+                Text(stringResource(Res.string.common_cancel))
             }
         },
     )

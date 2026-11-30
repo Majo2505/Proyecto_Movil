@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.social.domain.model.LiveParticipants
 import ucb.edu.bo.social.domain.model.SocialActivity
+import ucb.edu.bo.social.domain.model.SocialError
+import ucb.edu.bo.social.domain.model.SocialException
 import ucb.edu.bo.social.domain.repository.ParticipationRepository
 import ucb.edu.bo.social.domain.repository.SocialRepository
 
@@ -35,13 +37,11 @@ class CreateActivityUseCase(
         category: Category,
         userId: String,
     ): Result<SocialActivity> {
-        if (title.isBlank()) return Result.failure(IllegalArgumentException("Escribe un título"))
-        if (place.isBlank()) return Result.failure(IllegalArgumentException("Indica el lugar"))
+        if (title.isBlank()) return Result.failure(SocialException(SocialError.EMPTY_TITLE))
+        if (place.isBlank()) return Result.failure(SocialException(SocialError.EMPTY_PLACE))
         val duration = minutes.trim().toIntOrNull()
         if (duration == null || duration !in MIN_MINUTES..MAX_MINUTES) {
-            return Result.failure(
-                IllegalArgumentException("La duración debe estar entre $MIN_MINUTES y $MAX_MINUTES minutos"),
-            )
+            return Result.failure(SocialException(SocialError.DURATION_RANGE))
         }
         val activity = SocialActivity(
             id = 0,
