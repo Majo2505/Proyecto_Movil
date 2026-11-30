@@ -35,18 +35,29 @@ Claves comunes (feature `common`):
 - `common_*`: botones y palabras generales (`common_retry`, `common_cancel`, `common_save`, `common_back`, `common_loading`).
 - `error_*`: errores (`error_no_connection`, `error_timeout`, `error_generic`).
 - `empty_default_title`: texto de lista vacía.
-## Agregar un texto nuevo
+## Cómo agregar textos (flujo del equipo)
 
-1. En Loco, abre **Manage** y crea el asset con su clave (por ejemplo `home_greeting`).
-2. Escribe la traducción en **Spanish (Bolivia)** y en **English**.
-3. Ponle la etiqueta de su feature (por ejemplo `home`).
-4. Descarga los textos:
+El plan gratis de Loco solo permite el rol Translator, que edita traducciones pero no crea claves. Por eso los textos nuevos se escriben en el repositorio y luego se importan a Loco.
 
-```powershell
-./gradlew :shared:downloadLocaliseTranslations
+1. Cada persona escribe los textos de su feature en dos archivos dentro de su PR:
+
+```
+shared/src/commonMain/composeResources/values/strings_<feature>.xml
+shared/src/commonMain/composeResources/values-en/strings_<feature>.xml
 ```
 
-5. Úsalo en la pantalla:
+2. Formato, igual que `strings_common.xml`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="home_greeting">Hola</string>
+</resources>
+```
+
+3. Reglas: las mismas claves en los dos archivos, apóstrofe como `\'`, el signo `&` como `&amp;`, y reutilizar las claves de `strings_common.xml` (`common_retry`, `error_no_connection`, etc.) en vez de repetirlas.
+
+4. Usarlo en la pantalla:
 
 ```kotlin
 import org.jetbrains.compose.resources.stringResource
@@ -56,11 +67,15 @@ import proyecto.shared.generated.resources.home_greeting
 Text(stringResource(Res.string.home_greeting))
 ```
 
+5. Cuando el PR se une a `main`, Naza importa los dos archivos a Loco (Import, idioma correspondiente y la etiqueta de la feature). Desde ahí Loco es la fuente final de los textos.
+
+Quien prefiera no escribir XML puede mandarle a Naza una lista con una línea por texto, `clave | español | inglés`, y ella genera los archivos.
+
 El paquete `proyecto.shared.generated.resources` se genera solo al compilar. Si una clave nueva no aparece, vuelve a compilar o haz "Sync Project with Gradle Files".
 
-## Configurar la clave de la API
+## Descargar desde Loco (solo quien importa)
 
-La tarea necesita la clave de exportación de Loco (**Developer Tools → API Keys**). La clave **nunca** se sube al repositorio. Se guarda solo en tu computadora, en este archivo:
+La tarea de descarga necesita la clave de exportación de Loco (**Developer Tools → API Keys**). La clave **nunca** se sube al repositorio. Se guarda solo en la computadora de quien descarga, en:
 
 ```
 C:\Users\<usuario>\.gradle\gradle.properties
@@ -69,11 +84,10 @@ C:\Users\<usuario>\.gradle\gradle.properties
 Con esta línea:
 
 ```
-LOCO_API_KEY=<tu clave>
+LOCO_API_KEY=<clave>
 ```
 
 Si la clave falta, la tarea se detiene con un mensaje claro.
-
 ## Qué hace la tarea
 
 `downloadLocaliseTranslations` recorre cada idioma y cada feature, y pide a Loco:
@@ -89,6 +103,6 @@ El mensaje "1 problem was found storing the configuration cache" al ejecutarla e
 
 ## Reglas del equipo
 
-- Los archivos `strings_*.xml` se descargan de Loco. No se editan a mano; el cambio se hace en Loco y se vuelve a descargar.
-- Cada persona agrega y pasa a `stringResource` solo los textos de sus carpetas.
-- Commit de textos: `feat(<feature>): textos en Loco`.
+- Cada persona escribe solo los archivos `strings_<feature>.xml` de su feature.
+- Después de importar una feature a Loco, los cambios se hacen en Loco y se vuelve a descargar. La descarga sobrescribe el archivo, así que un cambio hecho solo en el XML se pierde.
+- Commit de textos: `feat(<feature>): textos de <pantalla>`.
