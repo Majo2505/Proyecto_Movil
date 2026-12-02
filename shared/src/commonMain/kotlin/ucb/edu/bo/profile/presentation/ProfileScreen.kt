@@ -1,5 +1,33 @@
 package ucb.edu.bo.profile.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import proyecto.shared.generated.resources.common_cancel
+import proyecto.shared.generated.resources.profile_preferences
+import proyecto.shared.generated.resources.profile_appearance
+import proyecto.shared.generated.resources.profile_account
+import proyecto.shared.generated.resources.profile_logout_confirm_title
+import proyecto.shared.generated.resources.profile_logout_confirm_message
+import ucb.edu.bo.core.designsystem.components.SectionHeader
+import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +48,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -56,7 +82,6 @@ import proyecto.shared.generated.resources.profile_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.components.BreakUCard
-import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
 @Composable
 fun ProfileScreen(
@@ -80,64 +105,95 @@ fun ProfileScreen(
 
 @Composable
 fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
+    var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
+
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BreakUTheme.spacing.large),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = BreakUTheme.spacing.large)
+            .padding(bottom = BreakUTheme.spacing.extraLarge),
         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
     ) {
-        Icon(
-            Icons.Filled.Person,
-            contentDescription = stringResource(Res.string.profile_title),
-            tint = BreakUTheme.colors.onPrimaryContainer,
-            modifier = Modifier
-                .padding(top = BreakUTheme.spacing.extraLarge)
-                .size(96.dp)
-                .clip(CircleShape)
-                .background(BreakUTheme.colors.primaryContainer),
-        )
-        Text(state.email?.substringBefore("@") ?: stringResource(Res.string.profile_title), style = MaterialTheme.typography.titleLarge)
-        if (state.email != null) {
-            Text(state.email, style = MaterialTheme.typography.bodyLarge, color = BreakUTheme.colors.onSurfaceVariant)
-        }
-        Text(stringResource(Res.string.profile_signed_in), style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
+        ScreenTitle(stringResource(Res.string.profile_title))
+
+        ProfileIdentityCard(state)
+
+        SectionHeader(stringResource(Res.string.profile_preferences))
 
         BreakUCard {
             Row(
-                Modifier.fillMaxWidth().clickable { onEvent(ProfileEvent.OnScheduleClick) }.testTag("profile_schedule"),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable { onEvent(ProfileEvent.OnScheduleClick) }
+                    .testTag("profile_schedule"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
             ) {
-                Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(Res.string.profile_schedule), tint = BreakUTheme.colors.primary)
+                Icon(
+                    Icons.Filled.CalendarMonth,
+                    contentDescription = null,
+                    tint = BreakUTheme.colors.primary,
+                )
+
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.profile_schedule), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(Res.string.profile_schedule),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     Text(
                         stringResource(Res.string.profile_schedule_description),
                         style = MaterialTheme.typography.bodySmall,
                         color = BreakUTheme.colors.onSurfaceVariant,
                     )
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = BreakUTheme.colors.onSurfaceVariant)
-            }
-        }
 
-        BreakUCard {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = BreakUTheme.colors.onSurfaceVariant,
+                )
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = BreakUTheme.spacing.medium),
+                color = BreakUTheme.colors.cardBorder,
+            )
+
             Row(
-                Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
             ) {
-                Icon(Icons.Filled.Notifications, contentDescription = stringResource(Res.string.profile_notifications), tint = BreakUTheme.colors.primary)
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    tint = BreakUTheme.colors.primary,
+                )
+
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.profile_notifications), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (state.notificationsEnabled) stringResource(Res.string.profile_notifications_enabled_desc) else stringResource(Res.string.profile_notifications_disabled_desc),
+                        stringResource(Res.string.profile_notifications),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        if (state.notificationsEnabled)
+                            stringResource(Res.string.profile_notifications_enabled_desc)
+                        else
+                            stringResource(Res.string.profile_notifications_disabled_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = BreakUTheme.colors.onSurfaceVariant,
                     )
                 }
+
                 Switch(
                     checked = state.notificationsEnabled,
-                    onCheckedChange = { onEvent(ProfileEvent.OnNotificationsToggle(it)) },
+                    onCheckedChange = {
+                        onEvent(ProfileEvent.OnNotificationsToggle(it))
+                    },
                     modifier = Modifier.testTag("profile_notifications_switch"),
                     enabled = !state.isUpdatingNotifications,
                     colors = SwitchDefaults.colors(
@@ -146,14 +202,10 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
                     ),
                 )
             }
-            state.notificationsMessage?.let { message ->
-                val displayMsg = if (message == "No se pudo actualizar las notificaciones") {
-                    stringResource(Res.string.profile_error_update_notifications)
-                } else {
-                    message
-                }
+
+            state.notificationsMessage?.let {
                 Text(
-                    displayMsg,
+                    stringResource(Res.string.profile_error_update_notifications),
                     style = MaterialTheme.typography.bodySmall,
                     color = BreakUTheme.colors.error,
                     modifier = Modifier.padding(top = BreakUTheme.spacing.small),
@@ -161,42 +213,251 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
             }
         }
 
+        SectionHeader(stringResource(Res.string.profile_appearance))
+
         BreakUCard {
-            ThemeSelector(selected = state.themeMode, onSelect = { onEvent(ProfileEvent.OnThemeSelected(it)) })
+            ThemeSelector(
+                selected = state.themeMode,
+                onSelect = { onEvent(ProfileEvent.OnThemeSelected(it)) },
+            )
         }
 
-        PrimaryButton(
-            text = if (state.isLoading) stringResource(Res.string.profile_logging_out) else stringResource(Res.string.profile_logout),
-            onClick = { onEvent(ProfileEvent.OnLogoutClick) },
+        SectionHeader(stringResource(Res.string.profile_account))
+
+        OutlinedButton(
+            onClick = { showLogoutDialog = true },
             enabled = !state.isLoading,
-            modifier = Modifier.padding(top = BreakUTheme.spacing.small, bottom = BreakUTheme.spacing.extraLarge).testTag("profile_logout"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("profile_logout"),
+            shape = RoundedCornerShape(BreakUTheme.radius.medium),
+            border = BorderStroke(1.dp, BreakUTheme.colors.error),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = BreakUTheme.colors.error,
+            ),
+        ) {
+            Text(
+                if (state.isLoading)
+                    stringResource(Res.string.profile_logging_out)
+                else
+                    stringResource(Res.string.profile_logout),
+            )
+        }
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = {
+                Text(stringResource(Res.string.profile_logout_confirm_title))
+            },
+            text = {
+                Text(stringResource(Res.string.profile_logout_confirm_message))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onEvent(ProfileEvent.OnLogoutClick)
+                    },
+                    enabled = !state.isLoading,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = BreakUTheme.colors.error,
+                    ),
+                ) {
+                    Text(stringResource(Res.string.profile_logout))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            },
         )
     }
 }
 
 @Composable
-private fun ThemeSelector(selected: DsThemeMode, onSelect: (DsThemeMode) -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
-        Text(stringResource(Res.string.profile_theme), style = MaterialTheme.typography.titleMedium)
-        DsThemeMode.entries.forEach { mode ->
+private fun ProfileIdentityCard(state: ProfileState) {
+    val parts = state.email
+        ?.substringBefore("@")
+        ?.split('.', '_', '-', ' ')
+        .orEmpty()
+        .filter { it.isNotBlank() }
+
+    val displayName = parts.joinToString(" ") {
+        it.replaceFirstChar { char -> char.uppercase() }
+    }
+
+    val initials = parts.take(2)
+        .mapNotNull { it.firstOrNull()?.uppercase() }
+        .joinToString("")
+
+    BreakUCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = BreakUTheme.spacing.medium),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(BreakUTheme.colors.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (initials.isNotBlank()) {
+                    Text(
+                        initials,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = BreakUTheme.colors.onPrimaryContainer,
+                    )
+                } else {
+                    Icon(
+                        Icons.Filled.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                        tint = BreakUTheme.colors.onPrimaryContainer,
+                    )
+                }
+            }
+
+            Text(
+                displayName.ifBlank { stringResource(Res.string.profile_title) },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+
+            state.email?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BreakUTheme.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            if (state.email != null) {
+                Text(
+                    stringResource(Res.string.profile_signed_in),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = BreakUTheme.colors.primary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeSelector(
+    selected: DsThemeMode,
+    onSelect: (DsThemeMode) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+    ) {
+        Text(
+            stringResource(Res.string.profile_theme),
+            style = MaterialTheme.typography.titleMedium,
+        )
+
+        DsThemeMode.entries.chunked(2).forEach { modes ->
             Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = mode == selected, onClick = { onSelect(mode) }, role = Role.RadioButton)
-                    .testTag("profile_theme_${mode.name.lowercase()}")
-                    .padding(vertical = BreakUTheme.spacing.extraSmall),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
             ) {
-                RadioButton(
-                    selected = mode == selected,
-                    onClick = null,
-                    colors = RadioButtonDefaults.colors(
-                        selectedColor = BreakUTheme.colors.primary,
-                        unselectedColor = BreakUTheme.colors.onSurfaceVariant,
-                    ),
+                modes.forEach { mode ->
+                    ThemeOption(
+                        mode = mode,
+                        selected = mode == selected,
+                        onClick = {
+                            if (mode != selected) onSelect(mode)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeOption(
+    mode: DsThemeMode,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(BreakUTheme.radius.medium)
+
+    val icon = when (mode) {
+        DsThemeMode.SYSTEM -> Icons.Filled.Settings
+        DsThemeMode.LIGHT -> Icons.Filled.LightMode
+        DsThemeMode.DARK -> Icons.Filled.DarkMode
+        DsThemeMode.HIGH_CONTRAST -> Icons.Filled.Contrast
+    }
+
+    androidx.compose.material3.Surface(
+        modifier = modifier
+            .heightIn(min = 100.dp)
+            .clip(shape)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            )
+            .testTag("profile_theme_${mode.name.lowercase()}"),
+        shape = shape,
+        color = if (selected)
+            BreakUTheme.colors.primaryContainer
+        else
+            BreakUTheme.colors.surface,
+        border = BorderStroke(
+            if (selected) 2.dp else 1.dp,
+            if (selected)
+                BreakUTheme.colors.primary
+            else
+                BreakUTheme.colors.cardBorder,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(BreakUTheme.spacing.small),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected)
+                    BreakUTheme.colors.onPrimaryContainer
+                else
+                    BreakUTheme.colors.primary,
+                modifier = Modifier.size(24.dp),
+            )
+
+            Text(
+                mode.label(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected)
+                    BreakUTheme.colors.onPrimaryContainer
+                else
+                    BreakUTheme.colors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+
+            if (selected) {
+                Icon(
+                    Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = BreakUTheme.colors.primary,
+                    modifier = Modifier.size(18.dp),
                 )
-                Text(mode.label(), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
