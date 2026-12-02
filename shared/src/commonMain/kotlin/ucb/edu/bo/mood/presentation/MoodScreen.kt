@@ -2,12 +2,14 @@ package ucb.edu.bo.mood.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,8 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +34,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,7 +75,7 @@ fun MoodScreen(
 
 @Composable
 fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = { onEvent(MoodEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -96,7 +102,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
             state.isLoading -> LoadingView()
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(MoodEvent.OnRetry) })
             else -> {
-                // Cuadrícula 2x2
+
                 state.moods.chunked(2).forEach { row ->
                     Row(
                         Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -115,7 +121,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
             }
         }
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.size(24.dp))
         PrimaryButton(
             text = "Ver sugerencias →",
             onClick = { onEvent(MoodEvent.OnSeeSuggestionsClick) },
@@ -126,25 +132,74 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
 }
 
 @Composable
-private fun MoodCard(mood: Mood, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun MoodCard(
+    mood: Mood,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val category = mood.category
+
     Card(
         onClick = onClick,
-        modifier = modifier.aspectRatio(1f),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = category.container),
-        border = if (selected) BorderStroke(2.dp, BreakUTheme.colors.primary) else BorderStroke(1.dp, category.border),
+        modifier = modifier
+            .heightIn(min = 128.dp)
+            .semantics { this.selected = selected },
+        shape = RoundedCornerShape(BreakUTheme.radius.card),
+        colors = CardDefaults.cardColors(
+            containerColor = category.container,
+            contentColor = BreakUTheme.colors.onSurface,
+        ),
+        border = if (selected) {
+            BorderStroke(2.dp, BreakUTheme.colors.primary)
+        } else {
+            BorderStroke(1.dp, category.border)
+        },
     ) {
         Column(
-            Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(Modifier.size(40.dp).background(category.iconContainer, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(mood.icon, contentDescription = null, tint = category.accent, modifier = Modifier.size(20.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(category.iconContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = mood.icon,
+                        contentDescription = null,
+                        tint = category.accent,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = BreakUTheme.colors.primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(16.dp),
+                    )
+                }
             }
-            Spacer(Modifier.size(8.dp))
-            Text(mood.label, style = MaterialTheme.typography.titleMedium)
+
+            Text(
+                text = mood.label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -152,7 +207,7 @@ private fun MoodCard(mood: Mood, selected: Boolean, onClick: () -> Unit, modifie
 private val Mood.icon: ImageVector
     get() = when (this) {
         Mood.CANSADO -> Icons.Filled.Bedtime
-        Mood.ENFOCADO -> Icons.Filled.MenuBook
+        Mood.ENFOCADO -> Icons.AutoMirrored.Filled.MenuBook
         Mood.ENERGETICO -> Icons.Filled.Bolt
         Mood.SOCIAL -> Icons.Filled.Groups
     }

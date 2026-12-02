@@ -1,6 +1,9 @@
 package ucb.edu.bo.suggestions.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +34,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.components.CategoryTag
+import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
@@ -62,7 +66,7 @@ fun TimerScreen(
 
 @Composable
 fun TimerContent(state: TimerState, onEvent: (TimerEvent) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = { onEvent(TimerEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -80,69 +84,104 @@ fun TimerContent(state: TimerState, onEvent: (TimerEvent) -> Unit) {
 }
 
 @Composable
-private fun TimerBody(state: TimerState, suggestion: Suggestion, onEvent: (TimerEvent) -> Unit) {
+private fun TimerBody(
+    state: TimerState,
+    suggestion: Suggestion,
+    onEvent: (TimerEvent) -> Unit,
+) {
     val category = suggestion.category
+
     Column(
-        Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CategoryTag(category)
-            PlaceLabel(suggestion.place)
-        }
-        Text(suggestion.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        CategoryTag(category)
+
         Text(
-            suggestion.description,
+            text = suggestion.title,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+
+        Text(
+            text = suggestion.description,
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.height(BreakUTheme.spacing.large))
-        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { state.progress },
-                modifier = Modifier.size(220.dp),
-                color = category.accent,
-                trackColor = category.container,
-                strokeWidth = 12.dp,
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    state.remainingText,
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = BreakUTheme.colors.onBackground,
+        PlaceLabel(suggestion.place)
+
+        BreakUCard {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(
+                    progress = { state.progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.size(160.dp),
+                    color = category.accent,
+                    trackColor = category.container,
+                    strokeWidth = 8.dp,
                 )
+
                 Text(
-                    when {
+                    text = state.remainingText,
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = BreakUTheme.colors.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Text(
+                    text = when {
                         state.isFinished -> "Completado"
                         state.isRunning -> "En curso"
                         else -> "En pausa"
                     },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.titleMedium,
                     color = BreakUTheme.colors.onSurfaceVariant,
                 )
             }
         }
-        Spacer(Modifier.height(BreakUTheme.spacing.large))
 
         if (state.isFinished) {
             Text(
-                "¡Bien hecho! Aprovechaste tu brecha.",
+                text = "¡Bien hecho! Aprovechaste tu brecha.",
                 style = MaterialTheme.typography.titleMedium,
                 color = BreakUTheme.colors.primary,
                 textAlign = TextAlign.Center,
             )
-            PrimaryButton(text = "Volver a sugerencias", onClick = { onEvent(TimerEvent.OnBackClick) })
-            TextButton(onClick = { onEvent(TimerEvent.OnRestartClick) }) { Text("Repetir") }
+
+            PrimaryButton(
+                text = "Volver a sugerencias",
+                onClick = { onEvent(TimerEvent.OnBackClick) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            )
+
+            OutlinedButton(
+                onClick = { onEvent(TimerEvent.OnRestartClick) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text("Repetir")
+            }
         } else {
             PrimaryButton(
                 text = if (state.isRunning) "Pausar" else "Reanudar",
                 onClick = { onEvent(TimerEvent.OnPauseResumeClick) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
-            TextButton(onClick = { onEvent(TimerEvent.OnFinishClick) }) { Text("Terminar ahora") }
+
+            OutlinedButton(
+                onClick = { onEvent(TimerEvent.OnFinishClick) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text("Terminar ahora")
+            }
         }
     }
 }
