@@ -23,4 +23,10 @@
     <string name="home_view_schedule">View full schedule</string>
     <string name="home_error_load_schedule">Could not load your schedule</string>
     <string name="home_error_load_info">Could not load information</string>
+    <string name="home_mood_recommended_title">Recommended for you</string>
+    <string name="home_mood_change">Change mood</string>
+    <string name="home_mood_msg_tired">A moment to rest. We have activities to help you relax.</string>
+    <string name="home_mood_msg_focused">Make the most of your focus with study activities.</string>
+    <string name="home_mood_msg_energetic">Make the most of your energy sharing activities with others.</string>
+    <string name="home_mood_msg_social">Discover activities to keep active.</string>
 </resources>

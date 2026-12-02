@@ -43,4 +43,8 @@
     <string name="suggestions_activity_8_place">Track</string>
     <string name="suggestions_error_load">Could not load suggestions</string>
     <string name="suggestions_timer_error_start">Could not start activity</string>
+    <string name="suggestions_recommended_section">Recommended for you</string>
+    <string name="suggestions_other_section">Other activities</string>
+    <string name="suggestions_recommended_badge">Recommended</string>
+    <string name="suggestions_mood_card_title">Recommendations based on your mood (%1$s)</string>
 </resources>
