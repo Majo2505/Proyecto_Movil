@@ -56,7 +56,28 @@ También se comprobó el envío de eventos al servidor de Analytics mediante una
 
 ## Evidencia de DebugView
 
-Pendiente de incorporar la captura conjunta de cinco eventos distintos.
+Verificacion realizada el 2 de diciembre de 2026 en el emulador Pixel 6.
+
+Se confirmaron los siguientes seis tipos de eventos en Firebase DebugView:
+
+| Evento | Resultado |
+|---|---|
+| screen_view | Correcto |
+| mood_selected | Correcto |
+| suggestion_started | Correcto |
+| timer_completed | Correcto |
+| theme_changed | Correcto |
+| logout | Correcto |
+
+Los seis tipos de eventos se encuentran registrados en las capturas de evidencia.
+
+### Evidencia 1
+
+![Eventos de Analytics](evidence/analytics/debugview-eventos-01.png)
+
+### Evidencia 2
+
+![Eventos de cambio de tema y cierre de sesion](evidence/analytics/debugview-eventos-02.png)
 
 ## Privacidad
 
