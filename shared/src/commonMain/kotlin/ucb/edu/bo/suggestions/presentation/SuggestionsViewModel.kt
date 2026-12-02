@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsScreens
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
@@ -17,6 +21,7 @@ class SuggestionsViewModel(
     private val getSuggestions: GetSuggestionsUseCase,
     private val syncAll: SyncAllUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SuggestionsState())
@@ -26,6 +31,7 @@ class SuggestionsViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        analytics.logScreen(AnalyticsScreens.SUGGESTIONS)
         load()
         observeNetwork()
     }
@@ -39,7 +45,10 @@ class SuggestionsViewModel(
             is SuggestionsEvent.OnDurationClick -> _state.update {
                 it.copy(maxMinutes = if (it.maxMinutes == event.minutes) null else event.minutes)
             }
-            is SuggestionsEvent.OnStartClick -> send(SuggestionsEffect.NavigateToTimer(event.suggestionId))
+            is SuggestionsEvent.OnStartClick -> {
+                logSuggestionStarted(event.suggestionId)
+                send(SuggestionsEffect.NavigateToTimer(event.suggestionId))
+            }
             SuggestionsEvent.OnSearchClick -> send(SuggestionsEffect.NavigateToPlaces)
             SuggestionsEvent.OnRetry -> load()
         }
@@ -70,6 +79,11 @@ class SuggestionsViewModel(
                 if (online && wasOffline) load()
             }
         }
+    }
+
+    private fun logSuggestionStarted(suggestionId: Int) {
+        val category = _state.value.all.firstOrNull { it.id == suggestionId }?.category ?: return
+        analytics.logEvent(AnalyticsEvents.SUGGESTION_STARTED, mapOf(AnalyticsParams.CATEGORY to category.name))
     }
 
     private fun send(effect: SuggestionsEffect) {

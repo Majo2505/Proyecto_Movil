@@ -11,10 +11,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsScreens
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.sync.currentTimeMillis
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionUseCase
 
-class TimerViewModel(private val getSuggestion: GetSuggestionUseCase) : ViewModel() {
+class TimerViewModel(
+    private val getSuggestion: GetSuggestionUseCase,
+    private val analytics: AnalyticsTracker,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(TimerState())
     val state: StateFlow<TimerState> = _state.asStateFlow()
@@ -23,6 +30,10 @@ class TimerViewModel(private val getSuggestion: GetSuggestionUseCase) : ViewMode
     val effect = _effect.receiveAsFlow()
 
     private var tickJob: Job? = null
+
+    init {
+        analytics.logScreen(AnalyticsScreens.TIMER)
+    }
 
     fun emitEvent(event: TimerEvent) {
         when (event) {
@@ -75,6 +86,7 @@ class TimerViewModel(private val getSuggestion: GetSuggestionUseCase) : ViewMode
                 _state.update { it.copy(remainingSeconds = remaining) }
                 if (remaining == 0) {
                     _state.update { it.copy(isRunning = false, isFinished = true) }
+                    logTimerCompleted()
                     break
                 }
                 delay(TICK_MS)
@@ -95,8 +107,15 @@ class TimerViewModel(private val getSuggestion: GetSuggestionUseCase) : ViewMode
     }
 
     private fun finish() {
+        val alreadyFinished = _state.value.isFinished
         pause()
         _state.update { it.copy(remainingSeconds = 0, isFinished = true) }
+        if (!alreadyFinished) logTimerCompleted()
+    }
+
+    private fun logTimerCompleted() {
+        val category = _state.value.suggestion?.category ?: return
+        analytics.logEvent(AnalyticsEvents.TIMER_COMPLETED, mapOf(AnalyticsParams.CATEGORY to category.name))
     }
 
     private companion object {
