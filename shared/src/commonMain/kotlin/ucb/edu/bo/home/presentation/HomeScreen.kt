@@ -1,28 +1,5 @@
 package ucb.edu.bo.home.presentation
-import proyecto.shared.generated.resources.home_class_ends
-import proyecto.shared.generated.resources.home_next_class
-import proyecto.shared.generated.resources.home_free_minutes
-import proyecto.shared.generated.resources.home_view_schedule
-import proyecto.shared.generated.resources.home_add_schedule
-import proyecto.shared.generated.resources.home_add_classes_description
-import proyecto.shared.generated.resources.home_no_classes
-import proyecto.shared.generated.resources.home_schedule
-import proyecto.shared.generated.resources.home_enjoy_free_time
-import proyecto.shared.generated.resources.home_day_finished
-import proyecto.shared.generated.resources.home_today
-import proyecto.shared.generated.resources.home_in_class
-import proyecto.shared.generated.resources.home_current_gap
-import proyecto.shared.generated.resources.home_promo_description
-import proyecto.shared.generated.resources.home_promo_title
-import proyecto.shared.generated.resources.home_empty_suggestions
-import proyecto.shared.generated.resources.home_see_all
-import proyecto.shared.generated.resources.home_suggestions_title
-import proyecto.shared.generated.resources.home_choose_mood
-import proyecto.shared.generated.resources.home_mood_title
-import proyecto.shared.generated.resources.Res
-import org.jetbrains.compose.resources.stringResource
 
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -31,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,10 +28,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.home_add_classes_description
+import proyecto.shared.generated.resources.home_add_schedule
+import proyecto.shared.generated.resources.home_choose_mood
+import proyecto.shared.generated.resources.home_class_ends
+import proyecto.shared.generated.resources.home_current_gap
+import proyecto.shared.generated.resources.home_day_finished
+import proyecto.shared.generated.resources.home_empty_suggestions
+import proyecto.shared.generated.resources.home_enjoy_free_time
+import proyecto.shared.generated.resources.home_error_load_info
+import proyecto.shared.generated.resources.home_error_load_schedule
+import proyecto.shared.generated.resources.home_free_minutes
+import proyecto.shared.generated.resources.home_in_class
+import proyecto.shared.generated.resources.home_mood_title
+import proyecto.shared.generated.resources.home_next_class
+import proyecto.shared.generated.resources.home_no_classes
+import proyecto.shared.generated.resources.home_promo_description
+import proyecto.shared.generated.resources.home_promo_title
+import proyecto.shared.generated.resources.home_schedule
+import proyecto.shared.generated.resources.home_see_all
+import proyecto.shared.generated.resources.home_suggestions_title
+import proyecto.shared.generated.resources.home_today
+import proyecto.shared.generated.resources.home_view_schedule
+import proyecto.shared.generated.resources.home_welcome_message
+import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BrandCard
@@ -66,6 +70,22 @@ import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SectionHeader
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.schedule.domain.model.ScheduleStatus
+import ucb.edu.bo.suggestions.presentation.localized
+
+internal val knownLegacyWelcomeMessages = setOf(
+    "",
+    AppConfig.DEFAULT_MENSAJE_BIENVENIDA.trim().uppercase(),
+    "HOLA ESTAS EN BREAKU! DISFRITA TU TIEMPO LIBRE",
+    "HOLA ESTAS EN BREAKU! DISFRITA TU TIEEMPO LIBRE",
+    "HOLA ESTÁS EN BREAKU! DISFRUTA TU TIEMPO LIBRE",
+    "HOLA ESTAS EN BREAKU! DISFRUTA TU TIEMPO LIBRE",
+    "¡HOLA! ESTÁS EN BREAKU. DISFRUTA TU TIEMPO LIBRE.",
+    "¡HOLA! ESTAS EN BREAKU. DISFRUTA TU TIEMPO LIBRE.",
+)
+
+internal fun shouldShowDefaultWelcomeMessage(message: String): Boolean {
+    return message.trim().uppercase() in knownLegacyWelcomeMessages
+}
 
 @Composable
 fun HomeScreen(
@@ -97,8 +117,13 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenTitle("BreakU")
+        val welcomeText = if (shouldShowDefaultWelcomeMessage(state.appConfig.mensajeBienvenida)) {
+            stringResource(Res.string.home_welcome_message)
+        } else {
+            state.appConfig.mensajeBienvenida
+        }
         Text(
-            text = state.appConfig.mensajeBienvenida,
+            text = welcomeText,
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
         )
@@ -106,7 +131,14 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 
         when {
             state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(HomeEvent.OnRetry) })
+            state.error != null -> {
+                val errorMessage = when (state.error) {
+                    "ERROR_LOAD_SCHEDULE", "No se pudo cargar tu horario" -> stringResource(Res.string.home_error_load_schedule)
+                    "ERROR_LOAD_INFO", "No se pudo cargar la información" -> stringResource(Res.string.home_error_load_info)
+                    else -> state.error
+                }
+                ErrorView(errorMessage, onRetry = { onEvent(HomeEvent.OnRetry) })
+            }
             else -> {
                 state.status?.let { StatusCard(it, onCalendarClick = { onEvent(HomeEvent.OnCalendarClick) }) }
 
@@ -145,7 +177,8 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                 if (visibleSuggestions.isEmpty()) {
                     EmptyView(stringResource(Res.string.home_empty_suggestions))
                 } else {
-                    visibleSuggestions.forEach { s ->
+                    visibleSuggestions.forEach { raw ->
+                        val s = raw.localized()
                         ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
                     }
                 }

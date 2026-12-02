@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
+    <string name="home_welcome_message">¡Hola! Estás en BreakU. Disfruta tu tiempo libre.</string>
     <string name="home_mood_title">¿Cómo te sientes?</string>
     <string name="home_choose_mood">Elige tu mood</string>
     <string name="home_suggestions_title">Sugerencias para ti</string>
@@ -20,4 +21,6 @@
     <string name="home_add_classes_description">Agrégalas para calcular tus brechas</string>
     <string name="home_add_schedule">Agregar mi horario</string>
     <string name="home_view_schedule">Ver calendario completo</string>
+    <string name="home_error_load_schedule">No se pudo cargar tu horario</string>
+    <string name="home_error_load_info">No se pudo cargar la información</string>
 </resources>
