@@ -1,6 +1,6 @@
 package ucb.edu.bo.home.presentation
 
-import androidx.compose.foundation.clickable
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,7 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
@@ -71,7 +71,7 @@ fun HomeScreen(
 @Composable
 fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScreenTitle("BreakU")
@@ -106,16 +106,19 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                             onClick = { onEvent(HomeEvent.OnCategoryClick(category)) },
                         )
                     }
+                }
+
+                OutlinedButton(
+                    onClick = { onEvent(HomeEvent.OnMoodClick) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
                     Text(
                         "Elige tu mood",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = BreakUTheme.colors.primary,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { onEvent(HomeEvent.OnMoodClick) },
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
 
-                SectionHeader("Sugerencias para ti", actionText = "See All", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
+                SectionHeader("Sugerencias para ti", actionText = "Ver todo", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
                 val visibleSuggestions = state.suggestions.take(state.appConfig.maxSugerenciasHome)
                 if (visibleSuggestions.isEmpty()) {
                     EmptyView("No hay sugerencias que entren en tu tiempo libre")
@@ -124,7 +127,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                         ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(16.dp))
             }
         }
     }
@@ -179,9 +182,9 @@ private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(label, style = MaterialTheme.typography.bodySmall, color = muted)
-                Text(title, style = MaterialTheme.typography.titleLarge, color = BreakUTheme.colors.onPrimary)
+                Text(title, style = if (status is ScheduleStatus.Gap) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge, color = BreakUTheme.colors.onPrimary, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = muted, modifier = Modifier.size(12.dp))
+                    Icon(Icons.Filled.Schedule, null, tint = muted, modifier = Modifier.size(16.dp))
                     Text(detail, style = MaterialTheme.typography.bodySmall, color = muted)
                 }
             }

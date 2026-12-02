@@ -1,6 +1,7 @@
 package ucb.edu.bo.suggestions.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
@@ -102,7 +105,7 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
             }
         }
 
-        val visible = state.visible
+        val visible = state.visible.sortedBy { it.minutes }
         when {
             state.isLoading -> LoadingView()
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
@@ -110,7 +113,7 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
                 onEvent(SuggestionsEvent.OnRetry)
             }
             visible.isEmpty() -> EmptyView("No hay sugerencias con estos filtros")
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(visible, key = { it.id }) { s ->
                     SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
                 }
@@ -120,26 +123,62 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
 }
 
 @Composable
-private fun SuggestionCard(suggestion: Suggestion, onStart: () -> Unit) {
+private fun SuggestionCard(
+    suggestion: Suggestion,
+    onStart: () -> Unit,
+) {
     BreakUCard {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CategoryTag(suggestion.category)
-                    PlaceLabel(suggestion.place)
-                }
-                Text(suggestion.title, style = MaterialTheme.typography.titleMedium)
-                Text(suggestion.description, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
-            }
-            CategoryIcon(suggestion.category)
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            DurationLabel(suggestion.minutes, suggestion.category)
-            SmallButton("Start", onClick = onStart)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CategoryTag(suggestion.category)
+
+                    Text(
+                        text = suggestion.title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                CategoryIcon(suggestion.category)
+            }
+
+            Text(
+                text = suggestion.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = BreakUTheme.colors.onSurfaceVariant,
+            )
+
+            PlaceLabel(suggestion.place)
+
+            HorizontalDivider(
+                color = BreakUTheme.colors.cardBorder,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.weight(1f)) {
+                    DurationLabel(
+                        suggestion.minutes,
+                        suggestion.category,
+                    )
+                }
+
+                SmallButton("Start", onClick = onStart)
+            }
         }
     }
 }
