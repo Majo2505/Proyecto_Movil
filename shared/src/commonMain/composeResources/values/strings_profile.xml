@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_signed_in">Sesión iniciada</string>
+    <string name="profile_schedule">Mi horario</string>
+    <string name="profile_schedule_description">Tus clases y brechas de la semana</string>
+    <string name="profile_notifications">Notificaciones</string>
+    <string name="profile_notifications_enabled_desc">Recibirás avisos de brechas y eventos</string>
+    <string name="profile_notifications_disabled_desc">Desactivadas</string>
+    <string name="profile_theme">Tema</string>
+    <string name="profile_theme_system">Sistema</string>
+    <string name="profile_theme_light">Claro</string>
+    <string name="profile_theme_dark">Oscuro</string>
+    <string name="profile_theme_high_contrast">Alto contraste</string>
+    <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_logging_out">Cerrando sesión...</string>
+    <string name="profile_error_update_notifications">No se pudo actualizar las notificaciones</string>
+</resources>
