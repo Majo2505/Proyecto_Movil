@@ -43,4 +43,8 @@
     <string name="suggestions_activity_8_place">Pista</string>
     <string name="suggestions_error_load">No se pudieron cargar las sugerencias</string>
     <string name="suggestions_timer_error_start">No se pudo iniciar la actividad</string>
+    <string name="suggestions_recommended_section">Recomendado para ti</string>
+    <string name="suggestions_other_section">Otras actividades</string>
+    <string name="suggestions_recommended_badge">Recomendado</string>
+    <string name="suggestions_mood_card_title">Recomendaciones según tu mood (%1$s)</string>
 </resources>

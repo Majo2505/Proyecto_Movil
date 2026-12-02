@@ -31,9 +31,11 @@ import ucb.edu.bo.social.domain.usecase.LeaveActivityUseCase
 import ucb.edu.bo.social.domain.usecase.ObserveActivityParticipantsUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
+import ucb.edu.bo.suggestions.domain.usecase.PrioritizeSuggestionsUseCase
 
 val domainModule = module {
     singleOf(::GetHomeSuggestionsUseCase)
+    singleOf(::PrioritizeSuggestionsUseCase)
     singleOf(::GetAppConfigUseCase)
     singleOf(::ObserveAppConfigUseCase)
     singleOf(::GetMoodsUseCase)

@@ -23,11 +23,13 @@ import ucb.edu.bo.schedule.domain.model.ClassSession
 import ucb.edu.bo.schedule.domain.model.ScheduleStatus
 import ucb.edu.bo.schedule.domain.usecase.GetScheduleStatusUseCase
 import ucb.edu.bo.schedule.domain.usecase.ObserveScheduleUseCase
+import ucb.edu.bo.suggestions.domain.usecase.PrioritizeSuggestionsUseCase
 
 class HomeViewModel(
     private val observeSchedule: ObserveScheduleUseCase,
     private val getScheduleStatus: GetScheduleStatusUseCase,
     private val getSuggestions: GetHomeSuggestionsUseCase,
+    private val prioritizeSuggestions: PrioritizeSuggestionsUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
     private val getAppConfig: GetAppConfigUseCase,
     private val observeAppConfig: ObserveAppConfigUseCase,
@@ -105,7 +107,8 @@ class HomeViewModel(
         val maxMinutes = (status as? ScheduleStatus.Gap)?.freeMinutes
         getSuggestions(maxMinutes)
             .onSuccess { list ->
-                _state.update { it.copy(status = status, suggestions = list, isLoading = false, error = null) }
+                val prioritized = prioritizeSuggestions(list, _state.value.currentMood)
+                _state.update { it.copy(status = status, suggestions = prioritized, isLoading = false, error = null) }
             }
             .onFailure { e ->
                 _state.update {
