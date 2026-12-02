@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="suggestions_title">Suggestions for your break</string>
+    <string name="suggestions_search_places">Search places</string>
+    <string name="suggestions_duration_filter">≤ %1$d min</string>
+    <string name="suggestions_empty">No suggestions saved yet</string>
+    <string name="suggestions_refresh">Refresh</string>
+    <string name="suggestions_no_results">No suggestions match these filters</string>
+    <string name="suggestions_start">Start</string>
+    <string name="suggestions_timer_title">Your break</string>
+    <string name="suggestions_timer_completed">Completed</string>
+    <string name="suggestions_timer_running">In progress</string>
+    <string name="suggestions_timer_paused">Paused</string>
+    <string name="suggestions_timer_success">Well done! You made the most of your break.</string>
+    <string name="suggestions_timer_back">Back to suggestions</string>
+    <string name="suggestions_timer_repeat">Repeat</string>
+    <string name="suggestions_timer_pause">Pause</string>
+    <string name="suggestions_timer_resume">Resume</string>
+    <string name="suggestions_timer_finish">Finish now</string>
+    <string name="suggestions_activity_1_title">Deep Work</string>
+    <string name="suggestions_activity_1_description">Focus session with no distractions</string>
+    <string name="suggestions_activity_1_place">Library</string>
+    <string name="suggestions_activity_2_title">Quick review</string>
+    <string name="suggestions_activity_2_description">Review your notes for the next class</string>
+    <string name="suggestions_activity_2_place">Study room</string>
+    <string name="suggestions_activity_3_title">Short walk</string>
+    <string name="suggestions_activity_3_description">Clear your mind with a short walk</string>
+    <string name="suggestions_activity_3_place">Block B Garden</string>
+    <string name="suggestions_activity_4_title">Guided breathing</string>
+    <string name="suggestions_activity_4_description">A few minutes of calm before class</string>
+    <string name="suggestions_activity_4_place">Gardens</string>
+    <string name="suggestions_activity_5_title">Coffee break</string>
+    <string name="suggestions_activity_5_description">Relaxed chat with classmates</string>
+    <string name="suggestions_activity_5_place">Cafeteria</string>
+    <string name="suggestions_activity_6_title">Pickup game</string>
+    <string name="suggestions_activity_6_description">Join a pickup game on the court</string>
+    <string name="suggestions_activity_6_place">Court</string>
+    <string name="suggestions_activity_7_title">Stretching</string>
+    <string name="suggestions_activity_7_description">Get active after sitting</string>
+    <string name="suggestions_activity_7_place">Main courtyard</string>
+    <string name="suggestions_activity_8_title">Light jog</string>
+    <string name="suggestions_activity_8_description">A quick lap around campus</string>
+    <string name="suggestions_activity_8_place">Track</string>
+    <string name="suggestions_error_load">Could not load suggestions</string>
+    <string name="suggestions_timer_error_start">Could not start activity</string>
+</resources>

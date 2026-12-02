@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_signed_in">Signed in</string>
+    <string name="profile_schedule">My schedule</string>
+    <string name="profile_schedule_description">Your classes and breaks for the week</string>
+    <string name="profile_notifications">Notifications</string>
+    <string name="profile_notifications_enabled_desc">You will receive break and event alerts</string>
+    <string name="profile_notifications_disabled_desc">Disabled</string>
+    <string name="profile_theme">Theme</string>
+    <string name="profile_theme_system">System</string>
+    <string name="profile_theme_light">Light</string>
+    <string name="profile_theme_dark">Dark</string>
+    <string name="profile_theme_high_contrast">High contrast</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_logging_out">Logging out...</string>
+    <string name="profile_error_update_notifications">Could not update notifications</string>
+</resources>
