@@ -1,4 +1,13 @@
 package ucb.edu.bo.suggestions.presentation
+import proyecto.shared.generated.resources.suggestions_duration_filter
+import proyecto.shared.generated.resources.suggestions_start
+import proyecto.shared.generated.resources.suggestions_no_results
+import proyecto.shared.generated.resources.suggestions_refresh
+import proyecto.shared.generated.resources.suggestions_empty
+import proyecto.shared.generated.resources.suggestions_search_places
+import proyecto.shared.generated.resources.suggestions_title
+import proyecto.shared.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -74,11 +83,11 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             ScreenTitle("BreakU")
             IconButton(onClick = { onEvent(SuggestionsEvent.OnSearchClick) }, modifier = Modifier.align(Alignment.CenterEnd)) {
-                Icon(Icons.Filled.Search, contentDescription = "Buscar lugares")
+                Icon(Icons.Filled.Search, contentDescription = stringResource(Res.string.suggestions_search_places))
             }
         }
         Text(
-            "Sugerencias para tu descanso",
+            stringResource(Res.string.suggestions_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -91,7 +100,7 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
                     category = Category.ESTUDIO,
                     selected = state.maxMinutes == minutes,
                     onClick = { onEvent(SuggestionsEvent.OnDurationClick(minutes)) },
-                    label = "≤ $minutes min",
+                    label = stringResource(Res.string.suggestions_duration_filter, minutes),
                 )
             }
         }
@@ -109,10 +118,10 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
         when {
             state.isLoading -> LoadingView()
             state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
-            state.all.isEmpty() -> EmptyView("Todavía no hay sugerencias guardadas", actionText = "Actualizar") {
+            state.all.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_empty), actionText = stringResource(Res.string.suggestions_refresh)) {
                 onEvent(SuggestionsEvent.OnRetry)
             }
-            visible.isEmpty() -> EmptyView("No hay sugerencias con estos filtros")
+            visible.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_no_results))
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(visible, key = { it.id }) { s ->
                     SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
@@ -177,7 +186,7 @@ private fun SuggestionCard(
                     )
                 }
 
-                SmallButton("Start", onClick = onStart)
+                SmallButton(stringResource(Res.string.suggestions_start), onClick = onStart)
             }
         }
     }

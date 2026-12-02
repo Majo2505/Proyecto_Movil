@@ -1,4 +1,16 @@
 package ucb.edu.bo.suggestions.presentation
+import proyecto.shared.generated.resources.suggestions_timer_finish
+import proyecto.shared.generated.resources.suggestions_timer_resume
+import proyecto.shared.generated.resources.suggestions_timer_repeat
+import proyecto.shared.generated.resources.suggestions_timer_back
+import proyecto.shared.generated.resources.suggestions_timer_success
+import proyecto.shared.generated.resources.suggestions_timer_paused
+import proyecto.shared.generated.resources.suggestions_timer_running
+import proyecto.shared.generated.resources.suggestions_timer_completed
+import proyecto.shared.generated.resources.suggestions_timer_title
+import proyecto.shared.generated.resources.common_back
+import proyecto.shared.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -69,9 +81,9 @@ fun TimerContent(state: TimerState, onEvent: (TimerEvent) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = { onEvent(TimerEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
             }
-            Text("Tu descanso", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
+            Text(stringResource(Res.string.suggestions_timer_title), style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
         }
 
         val suggestion = state.suggestion
@@ -139,9 +151,9 @@ private fun TimerBody(
 
                 Text(
                     text = when {
-                        state.isFinished -> "Completado"
-                        state.isRunning -> "En curso"
-                        else -> "En pausa"
+                        state.isFinished -> stringResource(Res.string.suggestions_timer_completed)
+                        state.isRunning -> stringResource(Res.string.suggestions_timer_running)
+                        else -> stringResource(Res.string.suggestions_timer_paused)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = BreakUTheme.colors.onSurfaceVariant,
@@ -151,14 +163,14 @@ private fun TimerBody(
 
         if (state.isFinished) {
             Text(
-                text = "¡Bien hecho! Aprovechaste tu brecha.",
+                text = stringResource(Res.string.suggestions_timer_success),
                 style = MaterialTheme.typography.titleMedium,
                 color = BreakUTheme.colors.primary,
                 textAlign = TextAlign.Center,
             )
 
             PrimaryButton(
-                text = "Volver a sugerencias",
+                text = stringResource(Res.string.suggestions_timer_back),
                 onClick = { onEvent(TimerEvent.OnBackClick) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
@@ -167,11 +179,11 @@ private fun TimerBody(
                 onClick = { onEvent(TimerEvent.OnRestartClick) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Repetir")
+                Text(stringResource(Res.string.suggestions_timer_repeat))
             }
         } else {
             PrimaryButton(
-                text = if (state.isRunning) "Pausar" else "Reanudar",
+                text = if (state.isRunning) stringResource(Res.string.suggestions_timer_pause) else stringResource(Res.string.suggestions_timer_resume),
                 onClick = { onEvent(TimerEvent.OnPauseResumeClick) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
@@ -180,7 +192,7 @@ private fun TimerBody(
                 onClick = { onEvent(TimerEvent.OnFinishClick) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("Terminar ahora")
+                Text(stringResource(Res.string.suggestions_timer_finish))
             }
         }
     }
