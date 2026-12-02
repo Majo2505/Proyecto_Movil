@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="mood_title">How are you feeling right now?</string>
+    <string name="mood_subtitle">We\'ll suggest the best way to make the most of your break</string>
+    <string name="mood_tired">Tired</string>
+    <string name="mood_focused">Focused</string>
+    <string name="mood_energetic">Energetic</string>
+    <string name="mood_social">Social</string>
+    <string name="mood_see_suggestions">View suggestions →</string>
+</resources>

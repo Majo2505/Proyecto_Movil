@@ -1,4 +1,15 @@
 package ucb.edu.bo.mood.presentation
+import proyecto.shared.generated.resources.mood_social
+import proyecto.shared.generated.resources.mood_energetic
+import proyecto.shared.generated.resources.mood_focused
+import proyecto.shared.generated.resources.mood_tired
+import proyecto.shared.generated.resources.mood_see_suggestions
+import proyecto.shared.generated.resources.mood_subtitle
+import proyecto.shared.generated.resources.mood_title
+import proyecto.shared.generated.resources.common_back
+import proyecto.shared.generated.resources.Res
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -78,20 +89,20 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             IconButton(onClick = { onEvent(MoodEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
             }
             Text("BreakU", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
         }
 
         Spacer(Modifier.size(16.dp))
         Text(
-            "¿Cómo te sientes\nahora mismo?",
+            stringResource(Res.string.mood_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "Te sugerimos la mejor manera de aprovechar tu descanso",
+            stringResource(Res.string.mood_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -123,7 +134,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
 
         Spacer(Modifier.size(24.dp))
         PrimaryButton(
-            text = "Ver sugerencias →",
+            text = stringResource(Res.string.mood_see_suggestions),
             onClick = { onEvent(MoodEvent.OnSeeSuggestionsClick) },
             enabled = state.selected != null,
             modifier = Modifier.padding(bottom = 24.dp),
@@ -194,7 +205,7 @@ private fun MoodCard(
             }
 
             Text(
-                text = mood.label,
+                text = stringResource(mood.labelResource),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -210,4 +221,12 @@ private val Mood.icon: ImageVector
         Mood.ENFOCADO -> Icons.AutoMirrored.Filled.MenuBook
         Mood.ENERGETICO -> Icons.Filled.Bolt
         Mood.SOCIAL -> Icons.Filled.Groups
+    }
+
+private val Mood.labelResource: StringResource
+    get() = when (this) {
+        Mood.CANSADO -> Res.string.mood_tired
+        Mood.ENFOCADO -> Res.string.mood_focused
+        Mood.ENERGETICO -> Res.string.mood_energetic
+        Mood.SOCIAL -> Res.string.mood_social
     }
