@@ -1,18 +1,20 @@
 package ucb.edu.bo.suggestions.presentation
+
 import proyecto.shared.generated.resources.suggestions_duration_filter
-import proyecto.shared.generated.resources.suggestions_start
+import proyecto.shared.generated.resources.suggestions_empty
+import proyecto.shared.generated.resources.suggestions_error_load
 import proyecto.shared.generated.resources.suggestions_no_results
 import proyecto.shared.generated.resources.suggestions_refresh
-import proyecto.shared.generated.resources.suggestions_empty
 import proyecto.shared.generated.resources.suggestions_search_places
+import proyecto.shared.generated.resources.suggestions_start
 import proyecto.shared.generated.resources.suggestions_title
 import proyecto.shared.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,18 +24,18 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
@@ -117,14 +119,20 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
         val visible = state.visible.sortedBy { it.minutes }
         when {
             state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
+            state.error != null -> {
+                val errorMessage = when (state.error) {
+                    "ERROR_LOAD_SUGGESTIONS", "No se pudieron cargar las sugerencias" -> stringResource(Res.string.suggestions_error_load)
+                    else -> state.error
+                }
+                ErrorView(errorMessage, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
+            }
             state.all.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_empty), actionText = stringResource(Res.string.suggestions_refresh)) {
                 onEvent(SuggestionsEvent.OnRetry)
             }
             visible.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_no_results))
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(visible, key = { it.id }) { s ->
-                    SuggestionCard(s, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
+                    SuggestionCard(s.localized(), onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
                 }
             }
         }

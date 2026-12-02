@@ -1,21 +1,6 @@
 package ucb.edu.bo.suggestions.presentation
-import proyecto.shared.generated.resources.suggestions_timer_finish
-import proyecto.shared.generated.resources.suggestions_timer_resume
-import proyecto.shared.generated.resources.suggestions_timer_repeat
-import proyecto.shared.generated.resources.suggestions_timer_back
-import proyecto.shared.generated.resources.suggestions_timer_success
-import proyecto.shared.generated.resources.suggestions_timer_paused
-import proyecto.shared.generated.resources.suggestions_timer_running
-import proyecto.shared.generated.resources.suggestions_timer_completed
-import proyecto.shared.generated.resources.suggestions_timer_title
-import proyecto.shared.generated.resources.common_back
-import proyecto.shared.generated.resources.Res
-import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,16 +8,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,11 +30,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.common_back
+import proyecto.shared.generated.resources.suggestions_timer_back
+import proyecto.shared.generated.resources.suggestions_timer_completed
+import proyecto.shared.generated.resources.suggestions_timer_error_start
+import proyecto.shared.generated.resources.suggestions_timer_finish
+import proyecto.shared.generated.resources.suggestions_timer_pause
+import proyecto.shared.generated.resources.suggestions_timer_paused
+import proyecto.shared.generated.resources.suggestions_timer_repeat
+import proyecto.shared.generated.resources.suggestions_timer_resume
+import proyecto.shared.generated.resources.suggestions_timer_running
+import proyecto.shared.generated.resources.suggestions_timer_success
+import proyecto.shared.generated.resources.suggestions_timer_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
-import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
@@ -89,8 +91,14 @@ fun TimerContent(state: TimerState, onEvent: (TimerEvent) -> Unit) {
         val suggestion = state.suggestion
         when {
             state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(TimerEvent.OnBackClick) })
-            suggestion != null -> TimerBody(state, suggestion, onEvent)
+            state.error != null -> {
+                val errorMessage = when (state.error) {
+                    "ERROR_START_ACTIVITY", "No se pudo iniciar la actividad" -> stringResource(Res.string.suggestions_timer_error_start)
+                    else -> state.error
+                }
+                ErrorView(errorMessage, onRetry = { onEvent(TimerEvent.OnBackClick) })
+            }
+            suggestion != null -> TimerBody(state, suggestion.localized(), onEvent)
         }
     }
 }
