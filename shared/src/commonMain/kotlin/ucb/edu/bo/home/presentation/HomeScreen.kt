@@ -1,4 +1,26 @@
 package ucb.edu.bo.home.presentation
+import proyecto.shared.generated.resources.home_class_ends
+import proyecto.shared.generated.resources.home_next_class
+import proyecto.shared.generated.resources.home_free_minutes
+import proyecto.shared.generated.resources.home_view_schedule
+import proyecto.shared.generated.resources.home_add_schedule
+import proyecto.shared.generated.resources.home_add_classes_description
+import proyecto.shared.generated.resources.home_no_classes
+import proyecto.shared.generated.resources.home_schedule
+import proyecto.shared.generated.resources.home_enjoy_free_time
+import proyecto.shared.generated.resources.home_day_finished
+import proyecto.shared.generated.resources.home_today
+import proyecto.shared.generated.resources.home_in_class
+import proyecto.shared.generated.resources.home_current_gap
+import proyecto.shared.generated.resources.home_promo_description
+import proyecto.shared.generated.resources.home_promo_title
+import proyecto.shared.generated.resources.home_empty_suggestions
+import proyecto.shared.generated.resources.home_see_all
+import proyecto.shared.generated.resources.home_suggestions_title
+import proyecto.shared.generated.resources.home_choose_mood
+import proyecto.shared.generated.resources.home_mood_title
+import proyecto.shared.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +115,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                 }
 
                 Spacer(Modifier.height(4.dp))
-                Text("¿Cómo te sientes?", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.home_mood_title), style = MaterialTheme.typography.titleMedium)
                 val destacada = state.appConfig.categoryDestacadaEnum
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -113,15 +135,15 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(
-                        "Elige tu mood",
+                        stringResource(Res.string.home_choose_mood),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
 
-                SectionHeader("Sugerencias para ti", actionText = "Ver todo", onAction = { onEvent(HomeEvent.OnSeeAllClick) })
+                SectionHeader(stringResource(Res.string.home_suggestions_title), actionText = stringResource(Res.string.home_see_all), onAction = { onEvent(HomeEvent.OnSeeAllClick) })
                 val visibleSuggestions = state.suggestions.take(state.appConfig.maxSugerenciasHome)
                 if (visibleSuggestions.isEmpty()) {
-                    EmptyView("No hay sugerencias que entren en tu tiempo libre")
+                    EmptyView(stringResource(Res.string.home_empty_suggestions))
                 } else {
                     visibleSuggestions.forEach { s ->
                         ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
@@ -138,13 +160,13 @@ private fun PromoCard() {
     BrandCard {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                "¡Promoción Especial!",
+                stringResource(Res.string.home_promo_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = BreakUTheme.colors.onPrimary,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "Aprovecha tus brechas de hoy y participa en actividades con tus compañeros.",
+                stringResource(Res.string.home_promo_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = BreakUTheme.colors.onPrimary.copy(alpha = 0.9f),
             )
@@ -156,24 +178,24 @@ private fun PromoCard() {
 private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
     val (label, title, detail) = when (status) {
         is ScheduleStatus.Gap -> Triple(
-            "Brecha actual",
-            "${status.freeMinutes} minutos libres",
-            "Próximo: ${status.nextClass} (${status.nextClassTime})",
+            stringResource(Res.string.home_current_gap),
+            stringResource(Res.string.home_free_minutes, status.freeMinutes),
+            stringResource(Res.string.home_next_class, status.nextClass, status.nextClassTime),
         )
         is ScheduleStatus.InClass -> Triple(
-            "En clase",
+            stringResource(Res.string.home_in_class),
             status.className,
-            "Termina a las ${status.endsAt} · faltan ${status.minutesLeft} min",
+            stringResource(Res.string.home_class_ends, status.endsAt, status.minutesLeft),
         )
         ScheduleStatus.DayFinished -> Triple(
-            "Hoy",
-            "Terminaste tus clases",
-            "Disfruta tu tiempo libre",
+            stringResource(Res.string.home_today),
+            stringResource(Res.string.home_day_finished),
+            stringResource(Res.string.home_enjoy_free_time),
         )
         ScheduleStatus.NoClasses -> Triple(
-            "Tu horario",
-            "Aún no registraste tus clases",
-            "Agrégalas para calcular tus brechas",
+            stringResource(Res.string.home_schedule),
+            stringResource(Res.string.home_no_classes),
+            stringResource(Res.string.home_add_classes_description),
         )
     }
     val muted = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f)
@@ -200,7 +222,7 @@ private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = BreakUTheme.colors.onPrimary, contentColor = BreakUTheme.colors.primary),
         ) {
             Text(
-                if (status == ScheduleStatus.NoClasses) "Agregar mi horario" else "Ver calendario completo",
+                if (status == ScheduleStatus.NoClasses) stringResource(Res.string.home_add_schedule) else stringResource(Res.string.home_view_schedule),
                 fontWeight = FontWeight.SemiBold,
             )
         }
