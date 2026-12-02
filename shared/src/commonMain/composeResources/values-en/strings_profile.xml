@@ -15,4 +15,9 @@
     <string name="profile_logout">Log out</string>
     <string name="profile_logging_out">Logging out...</string>
     <string name="profile_error_update_notifications">Could not update notifications</string>
+    <string name="profile_preferences">Preferences</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_account">Account</string>
+    <string name="profile_logout_confirm_title">Log out?</string>
+    <string name="profile_logout_confirm_message">Are you sure you want to log out of BreakU?</string>
 </resources>
