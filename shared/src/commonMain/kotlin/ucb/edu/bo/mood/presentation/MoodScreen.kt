@@ -1,4 +1,5 @@
 package ucb.edu.bo.mood.presentation
+import proyecto.shared.generated.resources.mood_error_load
 import proyecto.shared.generated.resources.mood_social
 import proyecto.shared.generated.resources.mood_energetic
 import proyecto.shared.generated.resources.mood_focused
@@ -111,7 +112,13 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
 
         when {
             state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(MoodEvent.OnRetry) })
+            state.error != null -> {
+                val errorMessage = when (state.error) {
+                    "ERROR_LOAD_MOODS", "No se pudieron cargar los estados de ánimo" -> stringResource(Res.string.mood_error_load)
+                    else -> state.error
+                }
+                ErrorView(errorMessage, onRetry = { onEvent(MoodEvent.OnRetry) })
+            }
             else -> {
 
                 state.moods.chunked(2).forEach { row ->

@@ -7,4 +7,5 @@
     <string name="mood_energetic">Energético</string>
     <string name="mood_social">Social</string>
     <string name="mood_see_suggestions">Ver sugerencias →</string>
+    <string name="mood_error_load">No se pudieron cargar los estados de ánimo</string>
 </resources>
