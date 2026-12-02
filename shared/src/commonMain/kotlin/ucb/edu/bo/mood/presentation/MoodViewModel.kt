@@ -9,9 +9,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsScreens
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
 
-class MoodViewModel(private val getMoods: GetMoodsUseCase) : ViewModel() {
+class MoodViewModel(
+    private val getMoods: GetMoodsUseCase,
+    private val analytics: AnalyticsTracker,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(MoodState())
     val state: StateFlow<MoodState> = _state.asStateFlow()
@@ -20,12 +27,16 @@ class MoodViewModel(private val getMoods: GetMoodsUseCase) : ViewModel() {
     val effect = _effect.receiveAsFlow()
 
     init {
+        analytics.logScreen(AnalyticsScreens.MOOD)
         load()
     }
 
     fun emitEvent(event: MoodEvent) {
         when (event) {
-            is MoodEvent.OnMoodSelected -> _state.update { it.copy(selected = event.mood) }
+            is MoodEvent.OnMoodSelected -> {
+                _state.update { it.copy(selected = event.mood) }
+                analytics.logEvent(AnalyticsEvents.MOOD_SELECTED, mapOf(AnalyticsParams.MOOD to event.mood.name))
+            }
             MoodEvent.OnSeeSuggestionsClick -> _state.value.selected?.let { mood ->
                 send(MoodEffect.NavigateToSuggestions(mood.category))
             }

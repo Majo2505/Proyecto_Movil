@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.analytics.AnalyticsScreens
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
 import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
@@ -29,6 +31,7 @@ class HomeViewModel(
     private val observeConnectivity: ObserveConnectivityUseCase,
     private val getAppConfig: GetAppConfigUseCase,
     private val observeAppConfig: ObserveAppConfigUseCase,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -41,6 +44,7 @@ class HomeViewModel(
     private var scheduleJob: Job? = null
 
     init {
+        analytics.logScreen(AnalyticsScreens.HOME)
         observeClasses()
         tickEveryMinute()
         observeNetwork()

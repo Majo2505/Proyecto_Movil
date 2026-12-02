@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsScreens
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.designsystem.ThemeController
 import ucb.edu.bo.push.domain.usecase.IsPushEnabledUseCase
 import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
@@ -23,6 +27,7 @@ class ProfileViewModel(
     private val unregisterPushToken: UnregisterPushTokenUseCase,
     private val isPushEnabled: IsPushEnabledUseCase,
     private val themeController: ThemeController,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -32,6 +37,7 @@ class ProfileViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        analytics.logScreen(AnalyticsScreens.PROFILE)
         viewModelScope.launch {
             observeCurrentUser().collect { user ->
                 _state.update {
@@ -49,7 +55,10 @@ class ProfileViewModel(
     fun emitEvent(event: ProfileEvent) {
         when (event) {
             ProfileEvent.OnLogoutClick -> logout()
-            is ProfileEvent.OnThemeSelected -> themeController.setMode(event.mode)
+            is ProfileEvent.OnThemeSelected -> {
+                themeController.setMode(event.mode)
+                analytics.logEvent(AnalyticsEvents.THEME_CHANGED, mapOf(AnalyticsParams.MODE to event.mode.name))
+            }
             is ProfileEvent.OnNotificationsToggle -> toggleNotifications(event.enabled)
             ProfileEvent.OnScheduleClick -> viewModelScope.launch { _effect.send(ProfileEffect.NavigateToSchedule) }
         }
@@ -75,6 +84,8 @@ class ProfileViewModel(
 
     private fun logout() {
         if (_state.value.isLoading) return
+        analytics.logEvent(AnalyticsEvents.LOGOUT)
+        analytics.setUserId(null)
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             unregisterPushToken()
