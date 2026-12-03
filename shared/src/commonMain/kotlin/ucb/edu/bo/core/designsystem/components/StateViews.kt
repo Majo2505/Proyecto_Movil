@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import androidx.compose.material.icons.filled.Inbox
 
 @Composable
 fun LoadingView(modifier: Modifier = Modifier) {
@@ -51,6 +52,7 @@ fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+
 @Composable
 fun EmptyView(
     message: String,
@@ -59,21 +61,38 @@ fun EmptyView(
     onAction: () -> Unit = {},
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(
+            BreakUTheme.spacing.medium
+        ),
     ) {
+        Icon(
+            imageVector = Icons.Filled.Inbox,
+            contentDescription = null,
+            tint = BreakUTheme.colors.primary,
+            modifier = Modifier.size(64.dp)
+        )
+
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+
         if (actionText != null) {
-            PrimaryButton(text = actionText, onClick = onAction, fillWidth = false)
+            PrimaryButton(
+                text = actionText,
+                onClick = onAction,
+                fillWidth = false
+            )
         }
     }
 }
+
 
 @Composable
 fun OfflineBanner(modifier: Modifier = Modifier) {
