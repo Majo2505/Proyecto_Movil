@@ -26,18 +26,44 @@ import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.ThemeController
 import ucb.edu.bo.core.designsystem.resolveThemeMode
 import ucb.edu.bo.push.NotificationHelper
-
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import ucb.edu.bo.signin.domain.repository.SessionRepository
 class MainActivity : ComponentActivity() {
 
     private val themeController: ThemeController by inject()
-
+    private val sessionRepository: SessionRepository by inject()
     private val permisoNotificaciones =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        val splashScreen = installSplashScreen()
+
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        var sessionReady = false
+
+        splashScreen.setKeepOnScreenCondition {
+            !sessionReady
+        }
+
+        sessionRepository.currentUser.value
+        sessionReady = true
+
+        splashScreen.setOnExitAnimationListener { provider ->
+            provider.view.animate()
+                .alpha(0f)
+                .scaleX(1.05f)
+                .scaleY(1.05f)
+                .setDuration(350L)
+                .withEndAction {
+                    provider.remove()
+                }
+                .start()
+        }
+
 
         NotificationHelper.crearCanal(this)
         pedirPermisoNotificaciones()
