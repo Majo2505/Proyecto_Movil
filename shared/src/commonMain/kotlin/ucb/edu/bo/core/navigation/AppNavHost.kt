@@ -30,6 +30,12 @@ import ucb.edu.bo.signin.presentation.LoginScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 import ucb.edu.bo.suggestions.presentation.TimerScreen
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 
 private fun BottomTab.matches(destination: NavDestination?): Boolean {
     if (destination == null) return false
@@ -42,6 +48,11 @@ private fun BottomTab.matches(destination: NavDestination?): Boolean {
     }
 }
 
+private fun NavDestination.isBottomTab(): Boolean {
+    return BottomTab.entries.any {
+        hasRoute(it.route::class)
+    }
+}
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
@@ -75,12 +86,88 @@ fun AppNavHost() {
             }
         },
     ) { padding ->
+
         NavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(padding).statusBarsPadding(),
+
+            enterTransition = {
+                when {
+                    initialState.destination.hasRoute(NavRoute.Login::class) &&
+                            targetState.destination.hasRoute(NavRoute.Home::class) -> {
+                        fadeIn(tween(400)) +
+                                scaleIn(
+                                    initialScale = 0.95f,
+                                    animationSpec = tween(400)
+                                )
+                    }
+
+                    initialState.destination.isBottomTab() &&
+                            targetState.destination.isBottomTab() -> {
+                        fadeIn(tween(200))
+                    }
+
+                    else -> {
+                        slideInHorizontally(
+                            initialOffsetX = { it },
+                            animationSpec = tween(400)
+                        ) + fadeIn(tween(400))
+                    }
+                }
+            },
+
+            exitTransition = {
+                when {
+                    initialState.destination.hasRoute(NavRoute.Login::class) &&
+                            targetState.destination.hasRoute(NavRoute.Home::class) -> {
+                        fadeOut(tween(400))
+                    }
+
+                    initialState.destination.isBottomTab() &&
+                            targetState.destination.isBottomTab() -> {
+                        fadeOut(tween(200))
+                    }
+
+                    else -> {
+                        slideOutHorizontally(
+                            targetOffsetX = { -it / 3 },
+                            animationSpec = tween(400)
+                        ) + fadeOut(tween(400))
+                    }
+                }
+            },
+
+            popEnterTransition = {
+                if (
+                    initialState.destination.isBottomTab() &&
+                    targetState.destination.isBottomTab()
+                ) {
+                    fadeIn(tween(200))
+                } else {
+                    slideInHorizontally(
+                        initialOffsetX = { -it / 3 },
+                        animationSpec = tween(400)
+                    ) + fadeIn(tween(400))
+                }
+            },
+
+            popExitTransition = {
+                if (
+                    initialState.destination.isBottomTab() &&
+                    targetState.destination.isBottomTab()
+                ) {
+                    fadeOut(tween(200))
+                } else {
+                    slideOutHorizontally(
+                        targetOffsetX = { it },
+                        animationSpec = tween(400)
+                    ) + fadeOut(tween(400))
+                }
+            },
         ) {
-            composable<NavRoute.Login> {
+
+        composable<NavRoute.Login> {
                 LoginScreen(
                     onNavigateToHome = {
                         navController.navigate(NavRoute.Home) {
