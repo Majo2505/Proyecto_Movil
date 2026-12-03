@@ -1,8 +1,8 @@
+
 package ucb.edu.bo.core.designsystem.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,9 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,35 +22,53 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ucb.edu.bo.core.designsystem.BreakUTheme
-import androidx.compose.material.icons.filled.Inbox
+import ucb.edu.bo.core.designsystem.animation.SkeletonList
+import ucb.edu.bo.core.designsystem.animation.OfflineWifiIcon
 
 @Composable
 fun LoadingView(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator()
-    }
+    SkeletonList(
+        count = 4,
+        modifier = modifier.padding(BreakUTheme.spacing.large)
+    )
 }
 
 @Composable
-fun ErrorView(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun ErrorView(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(24.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(BreakUTheme.spacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(
+            BreakUTheme.spacing.medium
+        )
     ) {
+        Icon(
+            imageVector = Icons.Filled.ErrorOutline,
+            contentDescription = null,
+            tint = BreakUTheme.colors.error,
+            modifier = Modifier.size(64.dp)
+        )
+
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.error,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
-        Button(onClick = onRetry) { Text("Reintentar") }
+
+        PrimaryButton(
+            text = "Reintentar",
+            onClick = onRetry,
+            fillWidth = false
+        )
     }
 }
-
 
 @Composable
 fun EmptyView(
@@ -93,7 +110,6 @@ fun EmptyView(
     }
 }
 
-
 @Composable
 fun OfflineBanner(modifier: Modifier = Modifier) {
     Row(
@@ -102,13 +118,21 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
             .padding(bottom = BreakUTheme.spacing.small)
             .clip(RoundedCornerShape(BreakUTheme.radius.medium))
             .background(BreakUTheme.colors.surfaceVariant)
-            .padding(horizontal = BreakUTheme.spacing.medium, vertical = BreakUTheme.spacing.small),
+            .padding(
+                horizontal = BreakUTheme.spacing.medium,
+                vertical = BreakUTheme.spacing.small
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+        horizontalArrangement = Arrangement.spacedBy(
+            BreakUTheme.spacing.small
+        ),
     ) {
-        Icon(Icons.Filled.CloudOff, contentDescription = null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        OfflineWifiIcon(
+            modifier = Modifier.size(20.dp)
+        )
+
         Text(
-            "Sin conexión: mostrando datos guardados",
+            text = "Sin conexión: mostrando datos guardados",
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
         )

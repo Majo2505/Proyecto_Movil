@@ -39,7 +39,7 @@ fun CategoryChip(
             .background(category.container)
             .border(if (selected) BorderStroke(1.5.dp, category.accent) else BorderStroke(1.dp, category.border), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
     )
 }
 
