@@ -10,6 +10,9 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import org.jetbrains.compose.resources.stringResource
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.designsystem_favorite
 import ucb.edu.bo.core.designsystem.BreakUTheme
 
 @Composable
@@ -17,7 +20,7 @@ fun AnimatedHeart(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String = "Favorito"
+    contentDescription: String = stringResource(Res.string.designsystem_favorite)
 ) {
     val scale = remember { Animatable(1f) }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="designsystem_offline_banner">Sin conexión: mostrando datos guardados</string>
+    <string name="designsystem_favorite">Favorito</string>
+</resources>

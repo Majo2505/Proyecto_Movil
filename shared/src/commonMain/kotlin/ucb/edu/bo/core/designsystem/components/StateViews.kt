@@ -21,6 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.common_retry
+import proyecto.shared.generated.resources.designsystem_offline_banner
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.animation.SkeletonList
 import ucb.edu.bo.core.designsystem.animation.OfflineWifiIcon
@@ -63,7 +67,7 @@ fun ErrorView(
         )
 
         PrimaryButton(
-            text = "Reintentar",
+            text = stringResource(Res.string.common_retry),
             onClick = onRetry,
             fillWidth = false
         )
@@ -132,7 +136,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
         )
 
         Text(
-            text = "Sin conexión: mostrando datos guardados",
+            text = stringResource(Res.string.designsystem_offline_banner),
             style = MaterialTheme.typography.bodySmall,
             color = BreakUTheme.colors.onSurfaceVariant,
         )
