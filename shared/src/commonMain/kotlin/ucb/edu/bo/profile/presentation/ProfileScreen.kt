@@ -65,6 +65,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import proyecto.shared.generated.resources.Res
 import proyecto.shared.generated.resources.profile_error_update_notifications
+import proyecto.shared.generated.resources.profile_language
+import proyecto.shared.generated.resources.profile_language_english
+import proyecto.shared.generated.resources.profile_language_spanish
+import proyecto.shared.generated.resources.profile_language_system
 import proyecto.shared.generated.resources.profile_logging_out
 import proyecto.shared.generated.resources.profile_logout
 import proyecto.shared.generated.resources.profile_notifications
@@ -82,6 +86,7 @@ import proyecto.shared.generated.resources.profile_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.core.localization.AppLanguage
 
 @Composable
 fun ProfileScreen(
@@ -219,6 +224,16 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
             ThemeSelector(
                 selected = state.themeMode,
                 onSelect = { onEvent(ProfileEvent.OnThemeSelected(it)) },
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = BreakUTheme.spacing.medium),
+                color = BreakUTheme.colors.cardBorder,
+            )
+
+            LanguageSelector(
+                selected = state.language,
+                onSelect = { onEvent(ProfileEvent.OnLanguageSelected(it)) },
             )
         }
 
@@ -469,4 +484,104 @@ private fun DsThemeMode.label(): String = when (this) {
     DsThemeMode.LIGHT -> stringResource(Res.string.profile_theme_light)
     DsThemeMode.DARK -> stringResource(Res.string.profile_theme_dark)
     DsThemeMode.HIGH_CONTRAST -> stringResource(Res.string.profile_theme_high_contrast)
+}
+
+@Composable
+private fun LanguageSelector(
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+    ) {
+        Text(
+            stringResource(Res.string.profile_language),
+            style = MaterialTheme.typography.titleMedium,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+        ) {
+            AppLanguage.entries.forEach { language ->
+                LanguageOption(
+                    language = language,
+                    selected = language == selected,
+                    onClick = {
+                        if (language != selected) onSelect(language)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageOption(
+    language: AppLanguage,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(BreakUTheme.radius.medium)
+
+    androidx.compose.material3.Surface(
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            )
+            .testTag("profile_language_${language.name.lowercase()}"),
+        shape = shape,
+        color = if (selected)
+            BreakUTheme.colors.primaryContainer
+        else
+            BreakUTheme.colors.surface,
+        border = BorderStroke(
+            if (selected) 2.dp else 1.dp,
+            if (selected)
+                BreakUTheme.colors.primary
+            else
+                BreakUTheme.colors.cardBorder,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(BreakUTheme.spacing.small),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                language.label(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (selected)
+                    BreakUTheme.colors.onPrimaryContainer
+                else
+                    BreakUTheme.colors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+
+            if (selected) {
+                Icon(
+                    Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = BreakUTheme.colors.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppLanguage.label(): String = when (this) {
+    AppLanguage.SYSTEM -> stringResource(Res.string.profile_language_system)
+    AppLanguage.SPANISH -> stringResource(Res.string.profile_language_spanish)
+    AppLanguage.ENGLISH -> stringResource(Res.string.profile_language_english)
 }
