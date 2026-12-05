@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
                 .setDuration(350L)
                 .withEndAction {
                     provider.remove()
+                    aplicarBarrasDelSistema(esOscuro(themeController.mode.value))
                 }
                 .start()
         }
@@ -59,14 +60,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val mode by themeController.mode.collectAsState()
-            val dark = resolveThemeMode(mode, systemInDarkTheme()) != DsThemeMode.LIGHT
+            val dark = esOscuro(mode)
             DisposableEffect(dark) {
-                val style = if (dark) {
-                    SystemBarStyle.dark(Color.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                aplicarBarrasDelSistema(dark)
                 onDispose {}
             }
             Layout(
@@ -79,6 +75,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun esOscuro(mode: DsThemeMode): Boolean =
+        resolveThemeMode(mode, systemInDarkTheme()) != DsThemeMode.LIGHT
+
+    private fun aplicarBarrasDelSistema(dark: Boolean) {
+        val style = if (dark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     private fun systemInDarkTheme(): Boolean =
