@@ -24,6 +24,7 @@ dependencies {
     // Firebase Cloud Messaging (notificaciones push)
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }
 
 android {

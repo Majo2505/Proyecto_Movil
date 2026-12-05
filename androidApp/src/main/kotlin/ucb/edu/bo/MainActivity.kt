@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import org.koin.android.ext.android.inject
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.ThemeController
@@ -36,22 +37,32 @@ class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        splashScreen.setOnExitAnimationListener { provider ->
+            provider.view.animate()
+                .alpha(0f)
+                .scaleX(1.05f)
+                .scaleY(1.05f)
+                .setDuration(350L)
+                .withEndAction {
+                    provider.remove()
+                    aplicarBarrasDelSistema(esOscuro(themeController.mode.value))
+                }
+                .start()
+        }
 
         NotificationHelper.crearCanal(this)
         pedirPermisoNotificaciones()
 
         setContent {
             val mode by themeController.mode.collectAsState()
-            val dark = resolveThemeMode(mode, systemInDarkTheme()) != DsThemeMode.LIGHT
+            val dark = esOscuro(mode)
             DisposableEffect(dark) {
-                val style = if (dark) {
-                    SystemBarStyle.dark(Color.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                aplicarBarrasDelSistema(dark)
                 onDispose {}
             }
             Layout(
@@ -64,6 +75,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun esOscuro(mode: DsThemeMode): Boolean =
+        resolveThemeMode(mode, systemInDarkTheme()) != DsThemeMode.LIGHT
+
+    private fun aplicarBarrasDelSistema(dark: Boolean) {
+        val style = if (dark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     private fun systemInDarkTheme(): Boolean =
