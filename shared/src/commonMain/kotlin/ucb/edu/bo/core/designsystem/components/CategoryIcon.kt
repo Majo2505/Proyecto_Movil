@@ -10,8 +10,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Park
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,12 +22,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ucb.edu.bo.core.domain.Category
 
+
 val Category.icon: ImageVector
     get() = when (this) {
         Category.ESTUDIO -> Icons.AutoMirrored.Filled.MenuBook
         Category.RELAX -> Icons.Filled.Bedtime
-        Category.SOCIAL -> Icons.Filled.Bolt
-        Category.ENERGIA -> Icons.Filled.Park
+        Category.SOCIAL -> Icons.Filled.Groups
+        Category.ENERGIA -> Icons.Filled.Bolt
     }
 
 /** Círculo con el ícono de la categoría sobre su color tinte. */
