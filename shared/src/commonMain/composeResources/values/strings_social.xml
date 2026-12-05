@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="social_header_title">Mira qué están haciendo otros</string>
+    <string name="social_header_subtitle">Únete a actividades en curso o inicia una</string>
+    <string name="social_empty_message">Aún no hay actividades. ¡Crea la primera!</string>
+    <string name="social_create_activity">Crear actividad</string>
+    <string name="social_join_button">Unirse</string>
+    <string name="social_joined_button">Unido</string>
+    <string name="social_duration_minutes">%1$d min</string>
+    <plurals name="social_people">
+        <item quantity="one">%1$d persona</item>
+        <item quantity="other">%1$d personas</item>
+    </plurals>
+    <string name="social_dialog_title">Nueva actividad</string>
+    <string name="social_title_label">Título</string>
+    <string name="social_description_label">Descripción (opcional)</string>
+    <string name="social_place_label">Lugar</string>
+    <string name="social_duration_label">Duración (minutos)</string>
+    <string name="social_category_label">Categoría</string>
+    <string name="social_create_button">Crear</string>
+    <string name="social_saving_button">Guardando...</string>
+    <string name="social_error_load">No se pudieron cargar las actividades</string>
+    <string name="social_error_create">No se pudo crear la actividad</string>
+    <string name="social_error_join">No se pudo unir a la actividad</string>
+    <string name="social_error_leave">No se pudo salir de la actividad</string>
+    <string name="social_error_login_to_create">Inicia sesión para crear una actividad</string>
+    <string name="social_error_login_to_join">Inicia sesión para unirte a una actividad</string>
+    <string name="social_error_empty_title">Escribe un título</string>
+    <string name="social_error_empty_place">Indica el lugar</string>
+    <string name="social_error_duration_range">La duración debe estar entre %1$d y %2$d minutos</string>
+</resources>

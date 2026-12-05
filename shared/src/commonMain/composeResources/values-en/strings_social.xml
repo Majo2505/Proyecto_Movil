@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="social_header_title">See what others are doing</string>
+    <string name="social_header_subtitle">Join ongoing activities or start one</string>
+    <string name="social_empty_message">No activities yet. Create the first one!</string>
+    <string name="social_create_activity">Create activity</string>
+    <string name="social_join_button">Join</string>
+    <string name="social_joined_button">Joined</string>
+    <string name="social_duration_minutes">%1$d min</string>
+    <plurals name="social_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <string name="social_dialog_title">New activity</string>
+    <string name="social_title_label">Title</string>
+    <string name="social_description_label">Description (optional)</string>
+    <string name="social_place_label">Place</string>
+    <string name="social_duration_label">Duration (minutes)</string>
+    <string name="social_category_label">Category</string>
+    <string name="social_create_button">Create</string>
+    <string name="social_saving_button">Saving...</string>
+    <string name="social_error_load">Could not load activities</string>
+    <string name="social_error_create">Could not create the activity</string>
+    <string name="social_error_join">Could not join the activity</string>
+    <string name="social_error_leave">Could not leave the activity</string>
+    <string name="social_error_login_to_create">Sign in to create an activity</string>
+    <string name="social_error_login_to_join">Sign in to join an activity</string>
+    <string name="social_error_empty_title">Enter a title</string>
+    <string name="social_error_empty_place">Enter the place</string>
+    <string name="social_error_duration_range">Duration must be between %1$d and %2$d minutes</string>
+</resources>
