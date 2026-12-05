@@ -246,7 +246,7 @@ private fun SuggestionsMoodCard(mood: Mood) {
                     modifier = Modifier.size(22.dp),
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
                 Text(
                     text = moodName,
                     style = MaterialTheme.typography.titleMedium,
@@ -285,18 +285,18 @@ private fun SuggestionCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
                     ) {
                         CategoryTag(suggestion.category)
                         if (isRecommended) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(BreakUTheme.radius.small))
                                     .background(BreakUTheme.colors.primaryContainer)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    .padding(horizontal = BreakUTheme.spacing.small, vertical = BreakUTheme.spacing.extraSmall),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Star,

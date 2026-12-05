@@ -299,7 +299,7 @@ private fun MoodPersonalizationCard(mood: Mood, onMoodClick: () -> Unit) {
                     modifier = Modifier.size(24.dp),
                 )
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
                 Text(
                     text = stringResource(mood.labelResource),
                     style = MaterialTheme.typography.titleMedium,
