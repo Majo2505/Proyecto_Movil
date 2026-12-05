@@ -1,7 +1,7 @@
 from pages.base_page import BasePage
 
-PRIMERA_TARJETA = "Deep Work"
-ULTIMA_TARJETA = "Trote suave"
+PRIMERA_TARJETA = "Respiración guiada"
+ULTIMA_TARJETA = "Partido improvisado"
 
 
 class SuggestionsPage(BasePage):
