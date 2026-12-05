@@ -34,7 +34,7 @@ class FirebaseAuthRepositoryImpl(
         )
     }
 
-    suspend fun register(
+    override suspend fun register(
         email: Email,
         password: Password,
     ): Result<UserModel> = safeCall {
