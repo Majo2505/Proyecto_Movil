@@ -15,10 +15,12 @@ import ucb.edu.bo.core.analytics.AnalyticsScreens
 import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
+import ucb.edu.bo.mood.domain.usecase.GetLastMoodUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
 
 class SuggestionsViewModel(
     private val getSuggestions: GetSuggestionsUseCase,
+    private val getLastMood: GetLastMoodUseCase,
     private val syncAll: SyncAllUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
     private val analytics: AnalyticsTracker,
@@ -33,6 +35,7 @@ class SuggestionsViewModel(
     init {
         analytics.logScreen(AnalyticsScreens.SUGGESTIONS)
         load()
+        observeLastMood()
         observeNetwork()
     }
 
@@ -51,6 +54,14 @@ class SuggestionsViewModel(
             }
             SuggestionsEvent.OnSearchClick -> send(SuggestionsEffect.NavigateToPlaces)
             SuggestionsEvent.OnRetry -> load()
+        }
+    }
+
+    private fun observeLastMood() {
+        viewModelScope.launch {
+            getLastMood().collect { mood ->
+                _state.update { it.copy(currentMood = mood) }
+            }
         }
     }
 

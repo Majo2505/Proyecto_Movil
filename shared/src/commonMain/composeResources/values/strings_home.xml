@@ -27,6 +27,6 @@
     <string name="home_mood_change">Cambiar mood</string>
     <string name="home_mood_msg_tired">Un momento para descansar. Tenemos actividades para ayudarte a relajarte.</string>
     <string name="home_mood_msg_focused">Aprovecha tu concentración con actividades de estudio.</string>
-    <string name="home_mood_msg_energetic">Aprovecha tu energía compartiendo actividades con otras personas.</string>
-    <string name="home_mood_msg_social">Descubre actividades para mantenerte activo.</string>
+    <string name="home_mood_msg_energetic">Aprovecha tu energía con actividades físicas y dinámicas.</string>
+    <string name="home_mood_msg_social">Conecta y comparte actividades con tus compañeros.</string>
 </resources>

@@ -19,10 +19,12 @@ import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
 import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
+import ucb.edu.bo.mood.domain.usecase.GetLastMoodUseCase
 import ucb.edu.bo.schedule.domain.model.ClassSession
 import ucb.edu.bo.schedule.domain.model.ScheduleStatus
 import ucb.edu.bo.schedule.domain.usecase.GetScheduleStatusUseCase
 import ucb.edu.bo.schedule.domain.usecase.ObserveScheduleUseCase
+import ucb.edu.bo.suggestions.domain.model.Suggestion
 import ucb.edu.bo.suggestions.domain.usecase.PrioritizeSuggestionsUseCase
 
 class HomeViewModel(
@@ -30,6 +32,7 @@ class HomeViewModel(
     private val getScheduleStatus: GetScheduleStatusUseCase,
     private val getSuggestions: GetHomeSuggestionsUseCase,
     private val prioritizeSuggestions: PrioritizeSuggestionsUseCase,
+    private val getLastMood: GetLastMoodUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
     private val getAppConfig: GetAppConfigUseCase,
     private val observeAppConfig: ObserveAppConfigUseCase,
@@ -43,11 +46,13 @@ class HomeViewModel(
     val effect = _effect.receiveAsFlow()
 
     private var classes: List<ClassSession> = emptyList()
+    private var rawSuggestions: List<Suggestion> = emptyList()
     private var scheduleJob: Job? = null
 
     init {
         analytics.logScreen(AnalyticsScreens.HOME)
         observeClasses()
+        observeLastMood()
         tickEveryMinute()
         observeNetwork()
         loadConfig()
@@ -75,6 +80,19 @@ class HomeViewModel(
                     classes = list
                     refresh()
                 }
+        }
+    }
+
+    private fun observeLastMood() {
+        viewModelScope.launch {
+            getLastMood().collect { mood ->
+                _state.update {
+                    it.copy(
+                        currentMood = mood,
+                        suggestions = prioritizeSuggestions(rawSuggestions, mood),
+                    )
+                }
+            }
         }
     }
 
@@ -107,7 +125,9 @@ class HomeViewModel(
         val maxMinutes = (status as? ScheduleStatus.Gap)?.freeMinutes
         getSuggestions(maxMinutes)
             .onSuccess { list ->
-                val prioritized = prioritizeSuggestions(list, _state.value.currentMood)
+                rawSuggestions = list
+                val mood = _state.value.currentMood
+                val prioritized = prioritizeSuggestions(list, mood)
                 _state.update { it.copy(status = status, suggestions = prioritized, isLoading = false, error = null) }
             }
             .onFailure { e ->
