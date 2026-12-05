@@ -21,21 +21,22 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import org.koin.android.ext.android.inject
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.ThemeController
 import ucb.edu.bo.core.designsystem.resolveThemeMode
 import ucb.edu.bo.push.NotificationHelper
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 class MainActivity : ComponentActivity() {
 
     private val themeController: ThemeController by inject()
+
     private val permisoNotificaciones =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-
         val splashScreen = installSplashScreen()
 
         enableEdgeToEdge()
@@ -52,7 +53,6 @@ class MainActivity : ComponentActivity() {
                 }
                 .start()
         }
-
 
         NotificationHelper.crearCanal(this)
         pedirPermisoNotificaciones()
