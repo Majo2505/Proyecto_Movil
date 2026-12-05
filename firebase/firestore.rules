@@ -1,0 +1,89 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function validBase(docId) {
+      return incoming().id is int
+        && string(incoming().id) == docId
+        && incoming().updatedAt is int
+        && (resource == null || incoming().updatedAt >= resource.data.get('updatedAt', 0));
+    }
+
+    function validText(field, max) {
+      return incoming()[field] is string && incoming()[field].size() <= max;
+    }
+
+    function validCategory() {
+      return incoming().category in ['ESTUDIO', 'RELAX', 'SOCIAL', 'ENERGIA'];
+    }
+
+    function validMinutes() {
+      return incoming().minutes is int && incoming().minutes > 0 && incoming().minutes <= 240;
+    }
+
+    match /suggestions/{docId} {
+      allow read: if true;
+      allow create, update: if validBase(docId)
+        && incoming().keys().hasOnly(['id', 'title', 'description', 'place', 'minutes', 'category', 'updatedAt'])
+        && validText('title', 200)
+        && validText('description', 1000)
+        && validText('place', 200)
+        && validMinutes()
+        && validCategory();
+      allow delete: if false;
+    }
+
+    match /places/{docId} {
+      allow read: if true;
+      allow create, update: if validBase(docId)
+        && incoming().keys().hasOnly(['id', 'name', 'place', 'minutes', 'category', 'updatedAt'])
+        && validText('name', 200)
+        && validText('place', 200)
+        && validMinutes()
+        && validCategory();
+      allow delete: if false;
+    }
+
+    match /events/{docId} {
+      allow read: if true;
+      allow create, update: if validBase(docId)
+        && incoming().keys().hasOnly(['id', 'title', 'time', 'place', 'category', 'tab', 'updatedAt', 'description', 'imageUrl'])
+        && validText('title', 200)
+        && validText('time', 100)
+        && validText('place', 200)
+        && validText('description', 1000)
+        && validText('imageUrl', 500)
+        && incoming().tab in ['HOY', 'ESTA_SEMANA', 'CLUBS']
+        && validCategory();
+      allow delete: if false;
+    }
+
+    match /activities/{docId} {
+      allow read: if true;
+      allow create, update: if validBase(docId)
+        && incoming().keys().hasOnly(['id', 'title', 'description', 'place', 'minutes', 'people', 'category', 'updatedAt'])
+        && validText('title', 200)
+        && validText('description', 1000)
+        && validText('place', 200)
+        && validMinutes()
+        && incoming().people is int && incoming().people >= 0
+        && validCategory();
+      allow delete: if false;
+    }
+
+    match /moods/{docId} {
+      allow read: if true;
+      allow create, update: if validBase(docId)
+        && incoming().keys().hasOnly(['id', 'userId', 'mood', 'timestamp', 'updatedAt'])
+        && validText('userId', 200)
+        && incoming().mood in ['CANSADO', 'ENFOCADO', 'ENERGETICO', 'SOCIAL']
+        && incoming().timestamp is int;
+      allow delete: if false;
+    }
+  }
+}
