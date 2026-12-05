@@ -52,6 +52,7 @@ private fun NavDestination.isBottomTab(): Boolean {
         hasRoute(it.route::class)
     }
 }
+
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
@@ -85,12 +86,10 @@ fun AppNavHost() {
             }
         },
     ) { padding ->
-
         NavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(padding),
-
             enterTransition = {
                 when {
                     initialState.destination.hasRoute(NavRoute.Login::class) &&
@@ -165,8 +164,7 @@ fun AppNavHost() {
                 }
             },
         ) {
-
-        composable<NavRoute.Login> {
+            composable<NavRoute.Login> {
                 LoginScreen(
                     onNavigateToHome = {
                         navController.navigate(NavRoute.Home) {
