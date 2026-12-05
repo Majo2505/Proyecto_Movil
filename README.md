@@ -196,16 +196,36 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 
 | Conjunto de pruebas | Ejecutadas | Fallidas |
 |---|---:|---:|
-| DesignSystemTest | 13 | 0 |
+| AnalyticsTrackerTest | 3 | 0 |
+| AppConfigTest | 14 | 0 |
+| AppErrorTest | 4 | 0 |
+| CreateActivityTest | 3 | 0 |
+| DesignSystemTest | 14 | 0 |
+| EventDetailViewModelTest | 2 | 0 |
 | FirestoreDocumentsTest | 7 | 0 |
-| SyncEngineTest | 10 | 0 |
-| PushTokenRepositoryTest | 9 | 0 |
-| SessionRepositoryTest | 4 | 0 |
+| HomeSuggestionsTest | 2 | 0 |
+| LanguageControllerTest | 6 | 0 |
+| MoodAnalyticsTest | 2 | 0 |
+| MoodEntryMapperTest | 3 | 0 |
 | ParticipationTest | 9 | 0 |
-| SocialRepositoryTest | 3 | 0 |
+| PrioritizeSuggestionsUseCaseTest | 18 | 0 |
+| PushTokenRepositoryTest | 11 | 0 |
+| RemoteApiTest | 4 | 0 |
+| SaveMoodUseCaseTest | 4 | 0 |
+| ScheduleCalculatorTest | 8 | 0 |
+| ScheduleUseCasesTest | 5 | 0 |
+| SessionRepositoryTest | 4 | 0 |
 | SharedCommonTest | 1 | 0 |
 | SharedLogicAndroidHostTest | 1 | 0 |
-| **Total** | **57** | **0** |
+| SignInAnalyticsTest | 1 | 0 |
+| SocialAnalyticsTest | 3 | 0 |
+| SocialRepositoryTest | 3 | 0 |
+| SuggestionLocalizationTest | 5 | 0 |
+| SuggestionsStateTest | 6 | 0 |
+| SyncEngineTest | 10 | 0 |
+| TimerStateTest | 2 | 0 |
+| WelcomeMessageTest | 2 | 0 |
+| **Total** | **157** | **0** |
 
 La ejecución finalizó con `BUILD SUCCESSFUL`, sin fallos reportados en los archivos XML de resultados.
 
