@@ -34,6 +34,9 @@ import org.jetbrains.compose.resources.stringResource
 import proyecto.shared.generated.resources.*
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
+import ucb.edu.bo.register.domain.RegisterValidationError
+import ucb.edu.bo.register.domain.validateRegistration
+import ucb.edu.bo.signin.domain.vo.Password
 
 @Composable
 fun RegisterScreen(
@@ -45,6 +48,9 @@ fun RegisterScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var validationError by remember {
+        mutableStateOf<RegisterValidationError?>(null)
+    }
 
     Column(
         modifier = Modifier
@@ -88,6 +94,7 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Email,
                 imeAction = ImeAction.Next,
             ),
+            isError = validationError == RegisterValidationError.INVALID_EMAIL,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -124,8 +131,10 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Next,
             ),
+            isError = validationError == RegisterValidationError.SHORT_PASSWORD,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+
         )
 
         OutlinedTextField(
@@ -162,14 +171,52 @@ fun RegisterScreen(
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done,
             ),
+            isError = validationError == RegisterValidationError.PASSWORD_MISMATCH,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+
         )
+        val errorMessage = when (validationError) {
+            RegisterValidationError.INVALID_EMAIL ->
+                stringResource(Res.string.signin_error_invalid_email)
+
+            RegisterValidationError.SHORT_PASSWORD ->
+                stringResource(
+                    Res.string.signin_error_short_password,
+                    Password.MIN_LENGTH,
+                )
+
+            RegisterValidationError.PASSWORD_MISMATCH ->
+                stringResource(Res.string.register_error_password_mismatch)
+
+            null -> null
+        }
+
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = BreakUTheme.colors.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         PrimaryButton(
             text = stringResource(Res.string.register_submit_button),
             onClick = {
-                onRegister(email, password, confirmPassword)
+                validationError = validateRegistration(
+                    email,
+                    password,
+                    confirmPassword,
+                )
+
+                if (validationError == null) {
+                    onRegister(
+                        email.trim().lowercase(),
+                        password,
+                        confirmPassword,
+                    )
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         )
