@@ -1,5 +1,11 @@
 package ucb.edu.bo.core.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -29,12 +35,6 @@ import ucb.edu.bo.signin.presentation.LoginScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 import ucb.edu.bo.suggestions.presentation.TimerScreen
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 
 private fun BottomTab.matches(destination: NavDestination?): Boolean {
     if (destination == null) return false
