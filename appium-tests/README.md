@@ -324,4 +324,4 @@ Las demás pruebas, incluidas gestos, rotación, red y notificaciones, no escrib
 
 **El login tolera algunos espacios.** La app recorta el correo antes de validarlo, pero no recorta la clave. Por eso un correo con espacios alrededor sí inicia sesión, y una clave de seis espacios también (cuenta como válida porque tiene 6 caracteres). Una clave de cinco espacios sí da error. Las pruebas reflejan ese comportamiento real.
 
-**Las pruebas dependen de los datos de la base.** Los gestos buscan las tarjetas "Deep Work" y "Trote suave", que vienen de la semilla de Sugerencias. Si alguien cambia esos datos en Firestore, hay que actualizar `pages/suggestions_page.py`.
+**Las pruebas dependen de los datos de la base.** Sugerencias ordena las tarjetas por duración y los gestos buscan la primera, "Respiración guiada", y la última, "Partido improvisado", que vienen de la semilla de Sugerencias. Si alguien cambia esos datos en Firestore, hay que actualizar `pages/suggestions_page.py`.

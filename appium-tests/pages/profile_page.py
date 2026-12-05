@@ -1,6 +1,9 @@
 from pages.base_page import BasePage
 from utils.pixels import background_color, brightness
 
+CONFIRMAR_CIERRE = "¿Cerrar sesión?"
+CERRAR_SESION = "Cerrar sesión"
+
 
 class ProfilePage(BasePage):
     def wait_loaded(self):
@@ -37,3 +40,5 @@ class ProfilePage(BasePage):
 
     def logout(self):
         self.reveal("profile_logout").click()
+        self.visible_text(CONFIRMAR_CIERRE)
+        self.tap_text(CERRAR_SESION)
