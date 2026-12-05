@@ -48,7 +48,7 @@ fun BreakUCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
 @Composable
 fun DurationLabel(minutes: Int, category: Category, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(Icons.Filled.Timer, null, tint = category.accent, modifier = Modifier.size(14.dp))
+        Icon(Icons.Filled.Timer, null, tint = category.accent, modifier = Modifier.size(16.dp))
         Text("$minutes min", style = MaterialTheme.typography.labelLarge, color = category.accent)
     }
 }
@@ -56,7 +56,7 @@ fun DurationLabel(minutes: Int, category: Category, modifier: Modifier = Modifie
 /** Lugar con ícono de ubicación. */
 @Composable
 fun PlaceLabel(place: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(Icons.Filled.LocationOn, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(12.dp))
         Text(place, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
     }
