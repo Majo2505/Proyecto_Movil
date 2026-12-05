@@ -19,6 +19,7 @@ object AnalyticsParams {
     const val CATEGORY = "category"
     const val EVENT_ID = "event_id"
     const val MODE = "mode"
+    const val METHOD = "method"
 }
 
 object AnalyticsScreens {
