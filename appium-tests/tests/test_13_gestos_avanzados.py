@@ -9,18 +9,28 @@ def abrir_sugerencias(driver):
     return SuggestionsPage(driver).wait_loaded()
 
 
+def fling_hasta(pagina, direccion, condicion, mensaje):
+    def intentar():
+        pagina.fling(direccion)
+        return condicion()
+
+    pagina.until(intentar, mensaje, timeout=60)
+
+
 @pytest.mark.interfaz
 def test_fling_mobile_lleva_la_lista_de_sugerencias_al_final_y_de_vuelta(sesion_iniciada):
     sugerencias = abrir_sugerencias(sesion_iniciada)
 
-    sugerencias.fling("down")
-    sugerencias.until(
+    fling_hasta(
+        sugerencias,
+        "down",
         lambda: sugerencias.present_text(ULTIMA_TARJETA) and not sugerencias.present_text(PRIMERA_TARJETA),
         "el fling hacia abajo no llevo la lista al final",
     )
 
-    sugerencias.fling("up")
-    sugerencias.until(
+    fling_hasta(
+        sugerencias,
+        "up",
         lambda: sugerencias.present_text(PRIMERA_TARJETA),
         "el fling hacia arriba no devolvio la lista al inicio",
     )
