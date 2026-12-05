@@ -1,6 +1,14 @@
 package ucb.edu.bo.di
 
+import io.ktor.client.HttpClient
 import org.koin.dsl.module
+import ucb.edu.bo.core.network.KtorRemoteApi
+import ucb.edu.bo.core.network.NetworkConfig
+import ucb.edu.bo.core.network.RemoteApi
+import ucb.edu.bo.core.network.createHttpClient
+import ucb.edu.bo.core.network.httpClientEngine
+import ucb.edu.bo.discover.data.repository.QuoteRepositoryImpl
+import ucb.edu.bo.discover.domain.repository.QuoteRepository
 import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.analytics.FirebaseAnalyticsTracker
 import ucb.edu.bo.core.config.data.datasource.FirebaseRemoteConfigDataSource
@@ -62,4 +70,7 @@ val dataModule = module {
     single<RemoteConfigDataSource> { FirebaseRemoteConfigDataSource() }
     single<AppConfigRepository> { AppConfigRepositoryImpl(get()) }
     single<AnalyticsTracker> { FirebaseAnalyticsTracker() }
+    single<HttpClient> { createHttpClient(httpClientEngine(), get<NetworkConfig>().logRequests) }
+    single<RemoteApi> { KtorRemoteApi(get()) }
+    single<QuoteRepository> { QuoteRepositoryImpl(get()) }
 }

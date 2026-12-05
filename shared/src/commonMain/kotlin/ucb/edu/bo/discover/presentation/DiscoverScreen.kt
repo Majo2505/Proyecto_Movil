@@ -66,6 +66,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         )
         if (state.isOffline) OfflineBanner()
+        DailyQuoteSection(state, onRetry = { onEvent(DiscoverEvent.OnRetryQuote) })
         PrimaryTabRow(
             selectedTabIndex = state.selectedTab.ordinal,
             containerColor = BreakUTheme.colors.background,
