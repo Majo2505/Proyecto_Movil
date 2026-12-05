@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -77,9 +76,9 @@ fun AppNavHost() {
                     selectedTab = currentTab,
                     onTabClick = { tab ->
                         navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            popUpTo(NavRoute.Home) { saveState = true }
                             launchSingleTop = true
-                            restoreState = true
+                            restoreState = tab != BottomTab.INICIO
                         }
                     },
                 )
@@ -224,7 +223,7 @@ fun AppNavHost() {
                 ProfileScreen(
                     onNavigateToLogin = {
                         navController.navigate(NavRoute.Login) {
-                            popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                            popUpTo(navController.graph.id) { inclusive = true }
                         }
                     },
                     onNavigateToSchedule = { navController.navigate(NavRoute.Schedule) },
