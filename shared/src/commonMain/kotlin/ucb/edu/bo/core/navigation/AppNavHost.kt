@@ -77,7 +77,7 @@ fun AppNavHost() {
                     selectedTab = currentTab,
                     onTabClick = { tab ->
                         navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            popUpTo(NavRoute.Home) { saveState = true }
                             launchSingleTop = true
                             restoreState = true
                         }
