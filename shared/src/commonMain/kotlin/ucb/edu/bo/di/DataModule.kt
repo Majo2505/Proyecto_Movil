@@ -22,6 +22,9 @@ import ucb.edu.bo.discover.data.repository.DiscoverRepositoryImpl
 import ucb.edu.bo.discover.domain.repository.DiscoverRepository
 import ucb.edu.bo.mood.data.datasource.MockMoodDataSource
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
+import ucb.edu.bo.mood.data.datasource.MoodFirestoreDataSource
+import ucb.edu.bo.mood.data.repository.MoodHistoryRepositoryImpl
+import ucb.edu.bo.mood.domain.repository.MoodHistoryRepository
 import ucb.edu.bo.mood.data.repository.MoodRepositoryImpl
 import ucb.edu.bo.mood.domain.repository.MoodRepository
 import ucb.edu.bo.places.data.datasource.PlacesFirestoreDataSource
@@ -55,6 +58,7 @@ import ucb.edu.bo.suggestions.domain.repository.SuggestionsRepository
 val dataModule = module {
     single<MoodDataSource> { MockMoodDataSource() }
     single<MoodRepository> { MoodRepositoryImpl(get()) }
+    single<MoodHistoryRepository> { MoodHistoryRepositoryImpl(get<AppDatabase>().moodEntryDao(), { MoodFirestoreDataSource(it) }) }
     single<PlacesRepository> { PlacesRepositoryImpl(PlacesLocalDataSource(get<AppDatabase>().placeDao()), PlacesFirestoreDataSource()) }
     single<SocialRepository> { SocialRepositoryImpl(SocialLocalDataSource(get<AppDatabase>().activityDao()), SocialFirestoreDataSource()) }
     single<ActivityLiveDataSource> { ActivityLiveDatabase() }

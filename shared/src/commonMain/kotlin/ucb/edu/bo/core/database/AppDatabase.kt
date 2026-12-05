@@ -9,6 +9,8 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import ucb.edu.bo.discover.data.dao.EventDao
 import ucb.edu.bo.discover.data.entity.EventEntity
+import ucb.edu.bo.mood.data.dao.MoodEntryDao
+import ucb.edu.bo.mood.data.entity.MoodEntryEntity
 import ucb.edu.bo.places.data.dao.PlaceDao
 import ucb.edu.bo.places.data.entity.PlaceEntity
 import ucb.edu.bo.schedule.data.dao.ClassSessionDao
@@ -25,9 +27,10 @@ import ucb.edu.bo.suggestions.data.entity.SuggestionEntity
         EventEntity::class,
         ActivityEntity::class,
         ClassSessionEntity::class,
+        MoodEntryEntity::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -40,6 +43,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun activityDao(): ActivityDao
 
     abstract fun classSessionDao(): ClassSessionDao
+
+    abstract fun moodEntryDao(): MoodEntryDao
 }
 
 expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {

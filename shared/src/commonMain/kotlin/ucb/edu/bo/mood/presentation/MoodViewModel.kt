@@ -14,10 +14,12 @@ import ucb.edu.bo.core.analytics.AnalyticsParams
 import ucb.edu.bo.core.analytics.AnalyticsScreens
 import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
+import ucb.edu.bo.mood.domain.usecase.SaveMoodUseCase
 
 class MoodViewModel(
     private val getMoods: GetMoodsUseCase,
     private val analytics: AnalyticsTracker,
+    private val saveMood: SaveMoodUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MoodState())
@@ -36,6 +38,7 @@ class MoodViewModel(
             is MoodEvent.OnMoodSelected -> {
                 _state.update { it.copy(selected = event.mood) }
                 analytics.logEvent(AnalyticsEvents.MOOD_SELECTED, mapOf(AnalyticsParams.MOOD to event.mood.name))
+                viewModelScope.launch { saveMood(event.mood) }
             }
             MoodEvent.OnSeeSuggestionsClick -> _state.value.selected?.let { mood ->
                 send(MoodEffect.NavigateToSuggestions(mood.category))

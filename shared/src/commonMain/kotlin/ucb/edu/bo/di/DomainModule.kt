@@ -10,7 +10,11 @@ import ucb.edu.bo.discover.domain.usecase.GetDailyQuoteUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
+import ucb.edu.bo.mood.domain.usecase.GetLastMoodUseCase
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
+import ucb.edu.bo.mood.domain.usecase.ObserveMoodHistoryUseCase
+import ucb.edu.bo.mood.domain.usecase.SaveMoodUseCase
+import ucb.edu.bo.mood.domain.usecase.SyncMoodsUseCase
 import ucb.edu.bo.places.domain.usecase.GetPlacesUseCase
 import ucb.edu.bo.push.domain.usecase.IsPushEnabledUseCase
 import ucb.edu.bo.push.domain.usecase.RefreshPushTokenUseCase
@@ -40,6 +44,10 @@ val domainModule = module {
     singleOf(::GetAppConfigUseCase)
     singleOf(::ObserveAppConfigUseCase)
     singleOf(::GetMoodsUseCase)
+    singleOf(::SaveMoodUseCase)
+    singleOf(::ObserveMoodHistoryUseCase)
+    singleOf(::GetLastMoodUseCase)
+    singleOf(::SyncMoodsUseCase)
     singleOf(::GetPlacesUseCase)
     singleOf(::GetSocialActivitiesUseCase)
     singleOf(::ObserveActivityParticipantsUseCase)

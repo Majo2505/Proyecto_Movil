@@ -6,6 +6,6 @@ import ucb.edu.bo.core.domain.Category
 enum class Mood(val label: String, val category: Category) {
     CANSADO("Cansado", Category.RELAX),
     ENFOCADO("Enfocado", Category.ESTUDIO),
-    ENERGETICO("Energético", Category.SOCIAL),
-    SOCIAL("Social", Category.ENERGIA),
+    ENERGETICO("Energético", Category.ENERGIA),
+    SOCIAL("Social", Category.SOCIAL),
 }
