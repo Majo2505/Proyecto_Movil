@@ -38,7 +38,7 @@ import ucb.edu.bo.push.data.repository.PushTokenRepositoryImpl
 import ucb.edu.bo.push.domain.repository.PushTokenRepository
 import ucb.edu.bo.schedule.data.repository.ScheduleRepositoryImpl
 import ucb.edu.bo.schedule.domain.repository.ScheduleRepository
-import ucb.edu.bo.signin.data.repository.AuthRepositoryImpl
+import ucb.edu.bo.register.data.repository.FirebaseAuthRepositoryImpl
 import ucb.edu.bo.signin.data.repository.SessionRepositoryImpl
 import ucb.edu.bo.signin.domain.repository.AuthRepository
 import ucb.edu.bo.signin.domain.repository.SessionRepository
@@ -66,8 +66,20 @@ val dataModule = module {
     single<DiscoverRepository> { DiscoverRepositoryImpl(DiscoverLocalDataSource(get<AppDatabase>().eventDao()), DiscoverFirestoreDataSource()) }
     single<SuggestionsRepository> { SuggestionsRepositoryImpl(SuggestionsLocalDataSource(get<AppDatabase>().suggestionDao()), SuggestionsFirestoreDataSource()) }
     single<ScheduleRepository> { ScheduleRepositoryImpl(get<AppDatabase>().classSessionDao()) }
-    single<AuthRepository> { AuthRepositoryImpl() }
-    single<SessionRepository> { SessionRepositoryImpl(get()) }
+    single { FirebaseAuthRepositoryImpl() }
+
+    single<AuthRepository> {
+        get<FirebaseAuthRepositoryImpl>()
+    }
+
+    single<SessionRepository> {
+        val auth = get<FirebaseAuthRepositoryImpl>()
+
+        SessionRepositoryImpl(
+            storage = get(),
+            authenticatedUser = auth::currentUser,
+        )
+    }
     single { PushTokenProvider() }
     single<PushTokenDataSource> { PushTokenDataBase() }
     single<PushTokenRepository> { PushTokenRepositoryImpl(get(), get(), get()) }
