@@ -46,6 +46,8 @@ cd appium-tests
 
 ## Cómo correr las pruebas
 
+**El emulador debe estar en español (es-BO) como idioma del sistema** antes de correr las pruebas, porque comparan textos en español. Elegir el idioma solo para la app no sirve: cada prueba hace `pm clear`, que borra el idioma por app.
+
 Terminal 1, servidor Appium:
 
 ```powershell
