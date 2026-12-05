@@ -246,16 +246,19 @@ implementation("androidx.core:core-splashscreen:1.0.1")
 
 Configuración:
 
-- Fondo: #1B3A78.
-- Icono: ic_launcher_foreground.
+- Fondo institucional: #1B3A78.
+- Icono: breaku_splash_logo.
+- Logo vectorial con fondo amarillo #F2B705 y símbolo azul #1B3A78.
 - Instalación mediante installSplashScreen antes de super.onCreate.
 - Recuperación de la sesión persistida.
 - Animación de salida mediante fade y escala de 1.05f.
 - Duración de salida: 350 ms.
 
-La recuperación actual de sesión es síncrona, por lo que no se introduce un retraso artificial.
+El splash mantiene la misma identidad visual independientemente del tema seleccionado en la aplicación.
 
-El splash corresponde específicamente a Android.
+No se introduce un retraso artificial durante el inicio.
+
+El splash corresponde específicamente a Android. Su visualización fue comprobada en un dispositivo físico Samsung.
 
 ## 5. Integración en componentes base
 
@@ -313,14 +316,41 @@ Comandos de compilación:
 .\gradlew :androidApp:assembleProdDebug
 ```
 
-Pruebas visuales pendientes:
+### Pruebas visuales realizadas
 
-- Comportamiento de cada componente animado.
-- Transiciones entre pantallas.
-- Splash con y sin sesión persistida.
-- Temas claro, oscuro y alto contraste.
-- Tamaños grandes de texto.
-- Navegación por gestos y tres botones.
-- Grabaciones de evidencia de 10 a 15 segundos por animación.
+Las pruebas se realizaron en un dispositivo físico Android Samsung.
+
+| Componente | Resultado |
+|---|---|
+| PressableScale | Reducción y recuperación del tamaño del botón verificadas. |
+| SkeletonList | Visualización de tarjetas durante la carga verificada. |
+| Shimmer | Componente presente durante el estado de carga. |
+| StaggeredItem | Aparición progresiva de elementos verificada. |
+| ExpandableCard | Expansión, contracción y rotación de flecha verificadas. |
+| AnimatedCounter | Cambios animados del valor numérico verificados. |
+| AnimatedProgressRing | Incremento y reinicio del progreso verificados. |
+| AnimatedHeart | Cambio de estado y color verificados. |
+| OfflineWifiIcon | Visualización del aviso de desconexión verificada. |
+| Splash | Visualización del nuevo logo institucional verificada. |
+| Transiciones de navegación | Funcionamiento comprobado; fluidez pendiente de validación adicional. |
+| Navegación por gestos | Sin superposición con las barras del sistema. |
+| Navegación por tres botones | Contenido visible; contraste de iconos del sistema pendiente en tema claro. |
+
+### Evidencias
+
+Se realizaron grabaciones de pantalla para comprobar los componentes animados.
+
+Para StaggeredItem, ExpandableCard, AnimatedCounter, AnimatedProgressRing y AnimatedHeart se utilizó una pantalla temporal de pruebas, posteriormente retirada del proyecto.
+
+También se obtuvieron capturas del estado sin conexión y del funcionamiento de la aplicación en un dispositivo físico.
+
+### Verificaciones pendientes
+
+- Validar la fluidez de las transiciones en otro dispositivo.
+- Comprobar el contraste de las barras del sistema en tema claro en otro dispositivo.
+- Verificar tamaños grandes de texto.
+- Comprobar las preferencias de reducción de movimiento.
+- Completar las grabaciones individuales de 10 a 15 segundos por animación.
+- Verificar el splash con y sin sesión persistida en la versión definitiva.
 
 La compilación correcta no sustituye las pruebas visuales y funcionales.
