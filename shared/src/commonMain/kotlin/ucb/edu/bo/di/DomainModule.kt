@@ -6,6 +6,7 @@ import ucb.edu.bo.core.config.domain.usecase.GetAppConfigUseCase
 import ucb.edu.bo.core.config.domain.usecase.ObserveAppConfigUseCase
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
+import ucb.edu.bo.discover.domain.usecase.GetDailyQuoteUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
@@ -47,6 +48,7 @@ val domainModule = module {
     singleOf(::CreateActivityUseCase)
     singleOf(::GetEventsUseCase)
     singleOf(::GetEventUseCase)
+    singleOf(::GetDailyQuoteUseCase)
     singleOf(::GetSuggestionsUseCase)
     singleOf(::GetSuggestionUseCase)
     singleOf(::ObserveScheduleUseCase)
