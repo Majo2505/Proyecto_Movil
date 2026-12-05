@@ -21,6 +21,9 @@ node_modules/
 # Claves privadas de Firebase (NUNCA al repo)
 push-backend/serviceAccountKey.json
 *firebase-adminsdk*.json
+*-adminsdk-*.json
+serviceAccountKey.json
+.env
 
 # Guias locales del proyecto (no se suben)
 /EVALUACION_PROYECTO.md

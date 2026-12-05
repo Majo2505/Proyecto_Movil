@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "activities_live": {
+      ".read": true,
+      "$activityId": {
+        "participants": {
+          "$participantKey": {
+            ".write": "$participantKey.length <= 200",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "device_tokens": {
+      "$token": {
+        ".write": "$token.length <= 700",
+        ".validate": "newData.hasChildren(['userId', 'email', 'platform'])",
+        "userId": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "platform": {
+          ".validate": "newData.val() === 'android' || newData.val() === 'ios'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
