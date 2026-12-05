@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,14 +24,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.discover_back_to_events
+import proyecto.shared.generated.resources.discover_description
+import proyecto.shared.generated.resources.discover_detail_title
+import proyecto.shared.generated.resources.discover_error_detail
+import proyecto.shared.generated.resources.discover_favorite
+import proyecto.shared.generated.resources.discover_no_description
+import proyecto.shared.generated.resources.common_back
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.animation.AnimatedHeart
+import ucb.edu.bo.core.designsystem.animation.SkeletonList
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.ErrorView
-import ucb.edu.bo.core.designsystem.components.LoadingView
-import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
@@ -58,46 +71,94 @@ fun EventDetailScreen(
 
 @Composable
 fun EventDetailContent(state: EventDetailState, onEvent: (EventDetailEvent) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxSize().padding(horizontal = BreakUTheme.spacing.large)) {
+        Box(
+            Modifier.fillMaxWidth().padding(vertical = BreakUTheme.spacing.small),
+            contentAlignment = Alignment.Center,
+        ) {
             IconButton(onClick = { onEvent(EventDetailEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
             }
-            Text("Detalle del evento", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
+            Text(
+                stringResource(Res.string.discover_detail_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = BreakUTheme.colors.primary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 48.dp),
+            )
         }
 
         val event = state.event
         when {
-            state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(EventDetailEvent.OnBackClick) })
-            event != null -> EventDetailBody(event, onBack = { onEvent(EventDetailEvent.OnBackClick) })
+            state.isLoading -> SkeletonList(count = 3)
+            state.error != null -> ErrorView(
+                stringResource(Res.string.discover_error_detail),
+                onRetry = { onEvent(EventDetailEvent.OnRetry) },
+            )
+            event != null -> {
+                EventDetailBody(
+                    event = event,
+                    isFavorite = state.isFavorite,
+                    onFavoriteClick = { onEvent(EventDetailEvent.OnFavoriteClick) },
+                    modifier = Modifier.weight(1f),
+                )
+                PrimaryButton(
+                    text = stringResource(Res.string.discover_back_to_events),
+                    onClick = { onEvent(EventDetailEvent.OnBackClick) },
+                    modifier = Modifier.padding(vertical = BreakUTheme.spacing.medium),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun EventDetailBody(event: UniversityEvent, onBack: () -> Unit) {
+private fun EventDetailBody(
+    event: UniversityEvent,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
     ) {
         EventImage(event, Modifier.fillMaxWidth().aspectRatio(16f / 9f), iconSize = 64.dp)
         CategoryTag(event.category)
-        Text(event.title, style = MaterialTheme.typography.headlineMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(Icons.Filled.Schedule, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
-            Text(event.time, style = MaterialTheme.typography.bodyMedium, color = BreakUTheme.colors.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(event.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            AnimatedHeart(
+                selected = isFavorite,
+                onClick = onFavoriteClick,
+                contentDescription = stringResource(Res.string.discover_favorite),
+            )
         }
-        PlaceLabel(event.place)
-        Text("Descripción", style = MaterialTheme.typography.titleMedium)
+        EventInfoRow(Icons.Filled.Schedule, event.time)
+        EventInfoRow(Icons.Filled.LocationOn, event.place)
+        Text(stringResource(Res.string.discover_description), style = MaterialTheme.typography.titleMedium)
         Text(
-            event.description.ifBlank { "Pronto tendremos más detalles de este evento." },
+            event.description.ifBlank { stringResource(Res.string.discover_no_description) },
             style = MaterialTheme.typography.bodyMedium,
         )
-        PrimaryButton(
-            text = "Volver a eventos",
-            onClick = onBack,
-            modifier = Modifier.padding(top = BreakUTheme.spacing.small, bottom = BreakUTheme.spacing.extraLarge),
+    }
+}
+
+@Composable
+fun EventInfoRow(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
+    ) {
+        Icon(icon, contentDescription = null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = BreakUTheme.colors.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

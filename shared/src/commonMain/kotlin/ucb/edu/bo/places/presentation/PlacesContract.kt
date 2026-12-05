@@ -23,5 +23,7 @@ sealed interface PlacesEvent {
 
     data class OnCategoryClick(val category: Category) : PlacesEvent
 
+    data object OnClearFilters : PlacesEvent
+
     data object OnRetry : PlacesEvent
 }

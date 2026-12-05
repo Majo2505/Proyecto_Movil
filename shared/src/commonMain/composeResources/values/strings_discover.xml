@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="discover_quote_title">Frase del día</string>
+    <string name="discover_title">Eventos en la Universidad</string>
+    <string name="discover_tab_today">Hoy</string>
+    <string name="discover_tab_week">Esta semana</string>
+    <string name="discover_tab_clubs">Clubs</string>
+    <string name="discover_view_details">Ver detalles</string>
+    <string name="discover_empty">No hay eventos en esta pestaña</string>
+    <string name="discover_error_load">No se pudieron cargar los eventos</string>
+    <string name="discover_detail_title">Detalle del evento</string>
+    <string name="discover_description">Descripción</string>
+    <string name="discover_no_description">Pronto tendremos más detalles de este evento.</string>
+    <string name="discover_back_to_events">Volver a eventos</string>
+    <string name="discover_error_detail">No se pudo cargar el evento</string>
+    <string name="discover_favorite">Marcar como favorito</string>
 </resources>

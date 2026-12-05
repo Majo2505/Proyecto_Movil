@@ -63,7 +63,7 @@ class DiscoverViewModel(
                         it.copy(
                             events = emptyList(),
                             isLoading = false,
-                            error = e.message ?: "No se pudieron cargar los eventos",
+                            error = e.message.orEmpty(),
                         )
                     }
                 }

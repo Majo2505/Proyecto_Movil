@@ -31,6 +31,7 @@ class PlacesViewModel(
             is PlacesEvent.OnCategoryClick -> _state.update {
                 it.copy(category = if (it.category == event.category) null else event.category)
             }
+            PlacesEvent.OnClearFilters -> _state.update { it.copy(query = "", category = null) }
             PlacesEvent.OnRetry -> load()
         }
     }
@@ -44,7 +45,7 @@ class PlacesViewModel(
                 }
                 .onFailure { e ->
                     _state.update {
-                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los lugares")
+                        it.copy(isLoading = false, error = e.message.orEmpty())
                     }
                 }
             syncAll()
