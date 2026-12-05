@@ -23,6 +23,8 @@ import ucb.edu.bo.signin.domain.model.SignInException
 import ucb.edu.bo.signin.domain.usecase.LoginUseCase
 import ucb.edu.bo.signin.domain.vo.Email
 import ucb.edu.bo.signin.domain.vo.Password
+import proyecto.shared.generated.resources.signin_error_invalid_credentials
+import proyecto.shared.generated.resources.signin_error_network
 
 class SignInViewModel(
     private val login: LoginUseCase,
@@ -65,9 +67,23 @@ class SignInViewModel(
 
     private suspend fun errorMessage(e: Throwable): String =
         when ((e as? SignInException)?.error) {
-            SignInError.INVALID_EMAIL -> getString(Res.string.signin_error_invalid_email)
-            SignInError.SHORT_PASSWORD -> getString(Res.string.signin_error_short_password, Password.MIN_LENGTH)
-            null -> getString(Res.string.signin_error_generic)
+            SignInError.INVALID_EMAIL ->
+                getString(Res.string.signin_error_invalid_email)
+
+            SignInError.SHORT_PASSWORD ->
+                getString(
+                    Res.string.signin_error_short_password,
+                    Password.MIN_LENGTH,
+                )
+
+            SignInError.INVALID_CREDENTIALS ->
+                getString(Res.string.signin_error_invalid_credentials)
+
+            SignInError.NO_CONNECTION ->
+                getString(Res.string.signin_error_network)
+
+            else ->
+                getString(Res.string.signin_error_generic)
         }
 
     private companion object {

@@ -26,10 +26,25 @@ import ucb.edu.bo.signin.presentation.SignInViewModel
 import ucb.edu.bo.testing.FakeSessionStorage
 
 private class SuccessfulAuthRepository : AuthRepository {
-    override suspend fun login(email: Email, password: Password): Result<UserModel> =
-        Result.success(UserModel(id = "usuario-1", email = email.value, token = "token"))
+    override suspend fun login(
+        email: Email,
+        password: Password,
+    ): Result<UserModel> =
+        Result.success(
+            UserModel(
+                id = "usuario-1",
+                email = email.value,
+                token = "token",
+            )
+        )
 
-    override suspend fun logout(): Result<Unit> = Result.success(Unit)
+    override suspend fun register(
+        email: Email,
+        password: Password,
+    ): Result<UserModel> = login(email, password)
+
+    override suspend fun logout(): Result<Unit> =
+        Result.success(Unit)
 }
 
 private class SilentPushTokenRepository : PushTokenRepository {
