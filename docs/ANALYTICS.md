@@ -27,6 +27,7 @@ FakeAnalyticsTracker permite verificar los eventos mediante pruebas unitarias si
 | login_success | Login | Al iniciar sesión con éxito | method |
 | activity_joined | Social | Al unirse con éxito a una actividad | activity_id, category |
 | activity_created | Social | Al crear una actividad con éxito | category, minutes |
+| event_opened | Detalle de evento | Al abrir un evento | event_id |
 
 ## Verificación en Android
 
