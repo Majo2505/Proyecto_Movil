@@ -17,4 +17,8 @@
     <string name="error_timeout">The request took too long</string>
     <string name="error_generic">Something went wrong</string>
     <string name="empty_default_title">Nothing here yet</string>
+    <string name="category_estudio">Study</string>
+    <string name="category_relax">Relax</string>
+    <string name="category_social">Social</string>
+    <string name="category_energia">Energy</string>
 </resources>
