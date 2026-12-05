@@ -20,7 +20,18 @@ import ucb.edu.bo.signin.domain.vo.Password
 class FirebaseAuthRepositoryImpl(
     private val auth: FirebaseAuth = Firebase.auth,
 ) : AuthRepository {
+    fun currentUser(): UserModel? {
+        val email = auth.currentUser?.email
+            ?.trim()
+            ?.lowercase()
+            ?: return null
 
+        return UserModel(
+            id = email,
+            email = email,
+            token = "",
+        )
+    }
     override suspend fun login(
         email: Email,
         password: Password,
