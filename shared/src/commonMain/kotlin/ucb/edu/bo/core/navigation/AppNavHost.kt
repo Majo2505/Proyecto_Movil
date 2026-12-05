@@ -78,7 +78,7 @@ fun AppNavHost() {
                         navController.navigate(tab.route) {
                             popUpTo(NavRoute.Home) { saveState = true }
                             launchSingleTop = true
-                            restoreState = true
+                            restoreState = tab != BottomTab.INICIO
                         }
                     },
                 )
