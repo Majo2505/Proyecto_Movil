@@ -210,6 +210,7 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | ParticipationTest | 9 | 0 |
 | PrioritizeSuggestionsUseCaseTest | 18 | 0 |
 | PushTokenRepositoryTest | 11 | 0 |
+| RegisterUseCaseTest | 7 | 0 |
 | RemoteApiTest | 4 | 0 |
 | SaveMoodUseCaseTest | 4 | 0 |
 | ScheduleCalculatorTest | 8 | 0 |
@@ -225,7 +226,7 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | SyncEngineTest | 10 | 0 |
 | TimerStateTest | 2 | 0 |
 | WelcomeMessageTest | 2 | 0 |
-| **Total** | **157** | **0** |
+| **Total** | **164** | **0** |
 
 La ejecución finalizó con `BUILD SUCCESSFUL`, sin fallos reportados en los archivos XML de resultados.
 
