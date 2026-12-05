@@ -16,6 +16,7 @@ import ucb.edu.bo.signin.presentation.SignInViewModel
 import ucb.edu.bo.social.presentation.SocialViewModel
 import ucb.edu.bo.suggestions.presentation.SuggestionsViewModel
 import ucb.edu.bo.suggestions.presentation.TimerViewModel
+import ucb.edu.bo.register.presentation.RegisterViewModel
 
 val presentationModule = module {
     singleOf(::ThemeController)
@@ -30,5 +31,6 @@ val presentationModule = module {
     viewModelOf(::EventDetailViewModel)
     viewModelOf(::ScheduleViewModel)
     viewModelOf(::SignInViewModel)
+    viewModelOf(::RegisterViewModel)
     viewModelOf(::ProfileViewModel)
 }
