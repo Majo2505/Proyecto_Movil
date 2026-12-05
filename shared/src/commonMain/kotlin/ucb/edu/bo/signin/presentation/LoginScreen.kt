@@ -1,3 +1,4 @@
+
 package ucb.edu.bo.signin.presentation
 
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.register_go_to_register
 import proyecto.shared.generated.resources.signin_email_label
 import proyecto.shared.generated.resources.signin_hide_password
 import proyecto.shared.generated.resources.signin_password_label
@@ -57,6 +60,7 @@ import ucb.edu.bo.core.designsystem.components.PrimaryButton
 @Composable
 fun LoginScreen(
     onNavigateToHome: () -> Unit,
+    onNavigateToRegister: () -> Unit,
     viewModel: SignInViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,13 +73,23 @@ fun LoginScreen(
         }
     }
 
-    LoginContent(state = state, onEvent = viewModel::emitEvent)
+    LoginContent(
+        state = state,
+        onEvent = viewModel::emitEvent,
+        onNavigateToRegister = onNavigateToRegister,
+    )
 }
 
 @Composable
-fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
+fun LoginContent(
+    state: SignInState,
+    onEvent: (SignInEvent) -> Unit,
+    onNavigateToRegister: () -> Unit = {},
+) {
     var passwordVisible by remember { mutableStateOf(false) }
+
     val focusManager = LocalFocusManager.current
+
     val submit = {
         focusManager.clearFocus()
         onEvent(SignInEvent.OnSubmit)
@@ -87,8 +101,14 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             .consumeWindowInsets(WindowInsets.navigationBars)
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = BreakUTheme.spacing.large, vertical = BreakUTheme.spacing.large),
-        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium, Alignment.CenterVertically),
+            .padding(
+                horizontal = BreakUTheme.spacing.large,
+                vertical = BreakUTheme.spacing.large,
+            ),
+        verticalArrangement = Arrangement.spacedBy(
+            BreakUTheme.spacing.medium,
+            Alignment.CenterVertically,
+        ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -97,63 +117,124 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
             color = BreakUTheme.colors.primary,
             textAlign = TextAlign.Center,
         )
+
         Text(
             stringResource(Res.string.signin_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = BreakUTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = BreakUTheme.spacing.medium),
+            modifier = Modifier.padding(
+                bottom = BreakUTheme.spacing.medium,
+            ),
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                BreakUTheme.spacing.extraSmall,
+            ),
+        ) {
             OutlinedTextField(
                 value = state.email,
-                onValueChange = { onEvent(SignInEvent.OnEmailChange(it)) },
-                label = { Text(stringResource(Res.string.signin_email_label)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                onValueChange = {
+                    onEvent(SignInEvent.OnEmailChange(it))
+                },
+                label = {
+                    Text(stringResource(Res.string.signin_email_label))
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
                 singleLine = true,
                 enabled = !state.isLoading,
                 isError = state.errorField == SignInField.EMAIL,
-                modifier = Modifier.fillMaxWidth().testTag("login_email"),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("login_email"),
             )
-            if (state.errorField == SignInField.EMAIL) LoginError(state.error)
+
+            if (state.errorField == SignInField.EMAIL) {
+                LoginError(state.error)
+            }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                BreakUTheme.spacing.extraSmall,
+            ),
+        ) {
             OutlinedTextField(
                 value = state.password,
-                onValueChange = { onEvent(SignInEvent.OnPasswordChange(it)) },
-                label = { Text(stringResource(Res.string.signin_password_label)) },
+                onValueChange = {
+                    onEvent(SignInEvent.OnPasswordChange(it))
+                },
+                label = {
+                    Text(
+                        stringResource(Res.string.signin_password_label)
+                    )
+                },
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.testTag("login_toggle_password")) {
+                    IconButton(
+                        onClick = {
+                            passwordVisible = !passwordVisible
+                        },
+                        modifier = Modifier.testTag("login_toggle_password"),
+                    ) {
                         Icon(
-                            imageVector = if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            imageVector = if (passwordVisible)
+                                Icons.Filled.VisibilityOff
+                            else
+                                Icons.Filled.Visibility,
                             contentDescription = stringResource(
-                                if (passwordVisible) Res.string.signin_hide_password else Res.string.signin_show_password,
+                                if (passwordVisible)
+                                    Res.string.signin_hide_password
+                                else
+                                    Res.string.signin_show_password,
                             ),
                         )
                     }
                 },
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
+                visualTransformation = if (passwordVisible)
+                    VisualTransformation.None
+                else
+                    PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { submit() },
+                ),
                 singleLine = true,
                 enabled = !state.isLoading,
                 isError = state.errorField == SignInField.PASSWORD,
-                modifier = Modifier.fillMaxWidth().testTag("login_password"),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("login_password"),
             )
-            if (state.errorField != SignInField.EMAIL) LoginError(state.error)
+
+            if (state.errorField != SignInField.EMAIL) {
+                LoginError(state.error)
+            }
         }
 
-        Box(Modifier.fillMaxWidth().padding(top = BreakUTheme.spacing.small)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = BreakUTheme.spacing.small),
+        ) {
             PrimaryButton(
                 text = stringResource(
-                    if (state.isLoading) Res.string.signin_submit_loading else Res.string.signin_submit_button,
+                    if (state.isLoading)
+                        Res.string.signin_submit_loading
+                    else
+                        Res.string.signin_submit_button,
                 ),
                 onClick = submit,
                 enabled = !state.isLoading,
                 modifier = Modifier.testTag("login_submit"),
             )
+
             if (state.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier
@@ -165,16 +246,33 @@ fun LoginContent(state: SignInState, onEvent: (SignInEvent) -> Unit) {
                 )
             }
         }
+
+        TextButton(
+            onClick = onNavigateToRegister,
+            enabled = !state.isLoading,
+        ) {
+            Text(
+                text = stringResource(
+                    Res.string.register_go_to_register,
+                ),
+                color = BreakUTheme.colors.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
 @Composable
 private fun LoginError(message: String?) {
     if (message == null) return
+
     Text(
         message,
         style = MaterialTheme.typography.bodySmall,
         color = BreakUTheme.colors.error,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = BreakUTheme.spacing.large).testTag("login_error"),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = BreakUTheme.spacing.large)
+            .testTag("login_error"),
     )
 }

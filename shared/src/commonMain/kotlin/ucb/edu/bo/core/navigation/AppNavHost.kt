@@ -34,7 +34,7 @@ import ucb.edu.bo.signin.presentation.LoginScreen
 import ucb.edu.bo.social.presentation.SocialScreen
 import ucb.edu.bo.suggestions.presentation.SuggestionsScreen
 import ucb.edu.bo.suggestions.presentation.TimerScreen
-
+import ucb.edu.bo.register.presentation.RegisterScreen
 private fun BottomTab.matches(destination: NavDestination?): Boolean {
     if (destination == null) return false
     if (destination.hasRoute(route::class)) return true
@@ -64,9 +64,10 @@ fun AppNavHost() {
 
     val currentTab = BottomTab.entries.firstOrNull { it.matches(destination) }
     val showBottomBar = destination != null &&
-        !destination.hasRoute(NavRoute.Mood::class) &&
-        !destination.hasRoute(NavRoute.Login::class) &&
-        !destination.hasRoute(NavRoute.Timer::class)
+            !destination.hasRoute(NavRoute.Mood::class) &&
+            !destination.hasRoute(NavRoute.Login::class) &&
+            !destination.hasRoute(NavRoute.Register::class) &&
+            !destination.hasRoute(NavRoute.Timer::class)
 
     Scaffold(
         containerColor = BreakUTheme.colors.background,
@@ -167,7 +168,27 @@ fun AppNavHost() {
                 LoginScreen(
                     onNavigateToHome = {
                         navController.navigate(NavRoute.Home) {
-                            popUpTo(NavRoute.Login) { inclusive = true }
+                            popUpTo(NavRoute.Login) {
+                                inclusive = true
+                            }
+                        }
+                    },
+                    onNavigateToRegister = {
+                        navController.navigate(NavRoute.Register)
+                    },
+                )
+            }
+
+            composable<NavRoute.Register> {
+                RegisterScreen(
+                    onNavigateToLogin = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToHome = {
+                        navController.navigate(NavRoute.Home) {
+                            popUpTo(NavRoute.Login) {
+                                inclusive = true
+                            }
                         }
                     },
                 )
