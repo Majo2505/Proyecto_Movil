@@ -96,3 +96,17 @@ Conteo mínimo de líneas con texto fijo. Hay más en otras formas de escribirlo
 |---------|-------|-------|
 | `social/data/repository/ParticipationRepositoryImpl.kt` (líneas 18 y 23) | `Expression is unused` | Ariana |
 | `push/data/provider/PushTokenProvider.android.kt` (líneas 10 y 16) | API deprecada de Firebase | Majo |
+
+## Estado de las correcciones (5 dic 2026)
+
+Revisado contra `main` después de los PR #33 a #43.
+
+| Punto | Estado | Detalle |
+|-------|--------|---------|
+| 1. Ícono deprecado | Corregido | Los 4 archivos usan `Icons.AutoMirrored.Filled.MenuBook`. |
+| 2. Espaciado | Parcial | Corregido en `Cards`, `Chips`, `EventDetailScreen` y `SocialScreen`. Pendiente en `SuggestionsScreen` (6 dp, 2 dp y ícono de 14 dp) y `HomeScreen` (2 dp), de Celeste. |
+| 3. Íconos sin descripción | Por confirmar | Cada dueña revisa los suyos. Un ícono con `null` es correcto si acompaña a un texto; si es un botón, necesita descripción. |
+| 4. Insets y teclado | Parcial | `imePadding()` agregado en `LoginScreen` y `SocialScreen`. Falta que Vale compruebe la barra inferior con gestos y con 3 botones, y comprobar el formulario de Horario con el teclado. |
+| 5. Textos para Loco | Corregido | De 11 archivos con texto fijo a ninguno con textos de interfaz. Solo quedan "BreakU" (nombre de la app) y los ejemplos de hora "08:00" y "09:30" del formulario de Horario, que no se traducen. Todo está en Loco (idioma es y en). |
+| 6. Emulador | Parcial | "See all" ahora sale como "Ver todo" y la lista usa plural ("1 persona"). El resto (saludo de Home, enlace "Elige tu mood", espacio sobre la barra, color de la hora en modo claro) se verifica en el emulador. |
+| 7. Avisos del compilador | Parcial | `PushTokenProvider` tiene `@Suppress("DEPRECATION")`: el aviso está silenciado, la API no se migró. Falta confirmar los de `ParticipationRepositoryImpl` (Ariana). |
