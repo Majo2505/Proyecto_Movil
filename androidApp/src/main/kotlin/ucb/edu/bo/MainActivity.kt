@@ -27,11 +27,9 @@ import ucb.edu.bo.core.designsystem.ThemeController
 import ucb.edu.bo.core.designsystem.resolveThemeMode
 import ucb.edu.bo.push.NotificationHelper
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import ucb.edu.bo.signin.domain.repository.SessionRepository
 class MainActivity : ComponentActivity() {
 
     private val themeController: ThemeController by inject()
-    private val sessionRepository: SessionRepository by inject()
     private val permisoNotificaciones =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -42,15 +40,6 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        var sessionReady = false
-
-        splashScreen.setKeepOnScreenCondition {
-            !sessionReady
-        }
-
-        sessionRepository.currentUser.value
-        sessionReady = true
 
         splashScreen.setOnExitAnimationListener { provider ->
             provider.view.animate()
