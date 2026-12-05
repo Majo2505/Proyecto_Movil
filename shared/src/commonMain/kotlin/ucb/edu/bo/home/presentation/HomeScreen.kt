@@ -389,7 +389,7 @@ private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
         Button(
             onClick = onCalendarClick,
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(BreakUTheme.radius.large),
             colors = ButtonDefaults.buttonColors(containerColor = BreakUTheme.colors.onPrimary, contentColor = BreakUTheme.colors.primary),
         ) {
             Text(
