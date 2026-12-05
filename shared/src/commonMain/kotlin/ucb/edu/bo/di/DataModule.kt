@@ -19,6 +19,8 @@ import ucb.edu.bo.core.database.AppDatabase
 import ucb.edu.bo.discover.data.datasource.DiscoverFirestoreDataSource
 import ucb.edu.bo.discover.data.datasource.DiscoverLocalDataSource
 import ucb.edu.bo.discover.data.repository.DiscoverRepositoryImpl
+import ucb.edu.bo.discover.data.repository.InMemoryFavoriteEventsRepository
+import ucb.edu.bo.discover.domain.repository.FavoriteEventsRepository
 import ucb.edu.bo.discover.domain.repository.DiscoverRepository
 import ucb.edu.bo.mood.data.datasource.MockMoodDataSource
 import ucb.edu.bo.mood.data.datasource.MoodDataSource
@@ -77,4 +79,5 @@ val dataModule = module {
     single<HttpClient> { createHttpClient(httpClientEngine(), get<NetworkConfig>().logRequests) }
     single<RemoteApi> { KtorRemoteApi(get()) }
     single<QuoteRepository> { QuoteRepositoryImpl(get()) }
+    single<FavoriteEventsRepository> { InMemoryFavoriteEventsRepository() }
 }

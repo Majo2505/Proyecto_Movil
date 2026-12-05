@@ -4,6 +4,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
+@Suppress("DEPRECATION")
 actual open class PushTokenProvider actual constructor() {
 
     actual open suspend fun getToken(): String? = suspendCancellableCoroutine { continuation ->

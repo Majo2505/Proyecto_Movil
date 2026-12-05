@@ -2,10 +2,10 @@ package ucb.edu.bo.discover.domain.model
 
 import ucb.edu.bo.core.domain.Category
 
-enum class EventTab(val label: String) {
-    HOY("Hoy"),
-    ESTA_SEMANA("Esta semana"),
-    CLUBS("Clubs"),
+enum class EventTab {
+    HOY,
+    ESTA_SEMANA,
+    CLUBS,
 }
 
 data class UniversityEvent(

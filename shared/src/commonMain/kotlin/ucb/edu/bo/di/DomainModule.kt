@@ -9,6 +9,8 @@ import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.discover.domain.usecase.GetDailyQuoteUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
+import ucb.edu.bo.discover.domain.usecase.ObserveFavoriteEventsUseCase
+import ucb.edu.bo.discover.domain.usecase.ToggleFavoriteEventUseCase
 import ucb.edu.bo.home.domain.usecase.GetHomeSuggestionsUseCase
 import ucb.edu.bo.mood.domain.usecase.GetLastMoodUseCase
 import ucb.edu.bo.mood.domain.usecase.GetMoodsUseCase
@@ -57,6 +59,8 @@ val domainModule = module {
     singleOf(::GetEventsUseCase)
     singleOf(::GetEventUseCase)
     singleOf(::GetDailyQuoteUseCase)
+    singleOf(::ObserveFavoriteEventsUseCase)
+    singleOf(::ToggleFavoriteEventUseCase)
     singleOf(::GetSuggestionsUseCase)
     singleOf(::GetSuggestionUseCase)
     singleOf(::ObserveScheduleUseCase)

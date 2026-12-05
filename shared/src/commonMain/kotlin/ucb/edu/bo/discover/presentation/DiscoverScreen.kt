@@ -2,16 +2,16 @@ package ucb.edu.bo.discover.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -19,19 +19,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.common_retry
+import proyecto.shared.generated.resources.discover_empty
+import proyecto.shared.generated.resources.discover_error_load
+import proyecto.shared.generated.resources.discover_tab_clubs
+import proyecto.shared.generated.resources.discover_tab_today
+import proyecto.shared.generated.resources.discover_tab_week
+import proyecto.shared.generated.resources.discover_title
+import proyecto.shared.generated.resources.discover_view_details
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.animation.SkeletonList
+import ucb.edu.bo.core.designsystem.animation.StaggeredItem
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
-import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
-import ucb.edu.bo.core.designsystem.components.PlaceLabel
 import ucb.edu.bo.core.designsystem.components.ScreenTitle
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.discover.domain.model.EventTab
@@ -57,16 +67,17 @@ fun DiscoverScreen(
 
 @Composable
 fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = BreakUTheme.spacing.large)) {
         ScreenTitle("BreakU")
         Text(
-            "Eventos en la Universidad",
+            stringResource(Res.string.discover_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().padding(bottom = BreakUTheme.spacing.medium),
         )
         if (state.isOffline) OfflineBanner()
-        DailyQuoteSection(state, onRetry = { onEvent(DiscoverEvent.OnRetryQuote) })
         PrimaryTabRow(
             selectedTabIndex = state.selectedTab.ordinal,
             containerColor = BreakUTheme.colors.background,
@@ -76,21 +87,45 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
                 Tab(
                     selected = tab == state.selectedTab,
                     onClick = { onEvent(DiscoverEvent.OnTabSelected(tab)) },
-                    text = { Text(tab.label, style = MaterialTheme.typography.labelLarge) },
+                    text = {
+                        Text(
+                            stringResource(tab.labelResource),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     unselectedContentColor = BreakUTheme.colors.onSurfaceVariant,
                 )
             }
         }
-        when {
-            state.isLoading -> LoadingView()
-            state.error != null -> ErrorView(state.error, onRetry = { onEvent(DiscoverEvent.OnRetry) })
-            state.events.isEmpty() -> EmptyView("No hay eventos en esta pestaña")
-            else -> LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(vertical = 12.dp),
-            ) {
-                items(state.events, key = { it.id }) { e ->
-                    EventCard(e, onDetails = { onEvent(DiscoverEvent.OnDetailsClick(e.id)) })
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+            contentPadding = PaddingValues(bottom = BreakUTheme.spacing.large),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(key = "quote") {
+                DailyQuoteSection(state, onRetry = { onEvent(DiscoverEvent.OnRetryQuote) })
+            }
+            when {
+                state.isLoading -> item(key = "loading") { SkeletonList(count = 3) }
+                state.hasError -> item(key = "error") {
+                    ErrorView(
+                        stringResource(Res.string.discover_error_load),
+                        onRetry = { onEvent(DiscoverEvent.OnRetry) },
+                    )
+                }
+                state.events.isEmpty() -> item(key = "empty") {
+                    EmptyView(
+                        stringResource(Res.string.discover_empty),
+                        actionText = stringResource(Res.string.common_retry),
+                        onAction = { onEvent(DiscoverEvent.OnRetry) },
+                    )
+                }
+                else -> itemsIndexed(state.events, key = { _, event -> event.id }) { index, event ->
+                    StaggeredItem(index) {
+                        EventCard(event, onDetails = { onEvent(DiscoverEvent.OnDetailsClick(event.id)) })
+                    }
                 }
             }
         }
@@ -100,17 +135,24 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
 @Composable
 private fun EventCard(event: UniversityEvent, onDetails: () -> Unit) {
     BreakUCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(event.title, style = MaterialTheme.typography.titleMedium)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = BreakUTheme.colors.onSurfaceVariant, modifier = Modifier.size(12.dp))
-                    Text(event.time, style = MaterialTheme.typography.bodySmall, color = BreakUTheme.colors.onSurfaceVariant)
-                }
-                PlaceLabel(event.place)
-                SmallButton("Ver detalles", onClick = onDetails, modifier = Modifier.padding(top = 4.dp))
-            }
-            EventImage(event, Modifier.size(96.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+            EventImage(event, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+            Text(
+                event.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            EventInfoRow(Icons.Filled.Schedule, event.time)
+            EventInfoRow(Icons.Filled.LocationOn, event.place)
+            SmallButton(stringResource(Res.string.discover_view_details), onClick = onDetails)
         }
     }
 }
+
+private val EventTab.labelResource: StringResource
+    get() = when (this) {
+        EventTab.HOY -> Res.string.discover_tab_today
+        EventTab.ESTA_SEMANA -> Res.string.discover_tab_week
+        EventTab.CLUBS -> Res.string.discover_tab_clubs
+    }

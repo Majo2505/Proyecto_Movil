@@ -31,20 +31,21 @@ class PlacesViewModel(
             is PlacesEvent.OnCategoryClick -> _state.update {
                 it.copy(category = if (it.category == event.category) null else event.category)
             }
+            PlacesEvent.OnClearFilters -> _state.update { it.copy(query = "", category = null) }
             PlacesEvent.OnRetry -> load()
         }
     }
 
     private fun load() {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true, hasError = false) }
             getPlaces()
                 .onSuccess { list ->
                     _state.update { it.copy(all = list, isLoading = false) }
                 }
-                .onFailure { e ->
+                .onFailure {
                     _state.update {
-                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los lugares")
+                        it.copy(isLoading = false, hasError = true)
                     }
                 }
             syncAll()

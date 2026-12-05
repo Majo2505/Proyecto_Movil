@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="places_search_placeholder">Search places on campus</string>
+    <string name="places_empty">No places found</string>
+    <string name="places_clear_filters">Clear filters</string>
+    <string name="places_error_load">Could not load places</string>
+</resources>
