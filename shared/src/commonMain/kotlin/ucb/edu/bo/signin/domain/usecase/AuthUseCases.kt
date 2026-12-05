@@ -1,6 +1,8 @@
 package ucb.edu.bo.signin.domain.usecase
 
 import kotlinx.coroutines.flow.StateFlow
+import ucb.edu.bo.signin.domain.model.SignInError
+import ucb.edu.bo.signin.domain.model.SignInException
 import ucb.edu.bo.signin.domain.model.UserModel
 import ucb.edu.bo.signin.domain.repository.AuthRepository
 import ucb.edu.bo.signin.domain.repository.SessionRepository
@@ -12,10 +14,8 @@ class LoginUseCase(
     private val sessionRepository: SessionRepository,
 ) {
     suspend operator fun invoke(email: Email, password: Password): Result<UserModel> {
-        if (!email.isValid()) return Result.failure(IllegalArgumentException("Correo inválido"))
-        if (!password.isValid()) {
-            return Result.failure(IllegalArgumentException("La contraseña debe tener al menos 6 caracteres"))
-        }
+        if (!email.isValid()) return Result.failure(SignInException(SignInError.INVALID_EMAIL))
+        if (!password.isValid()) return Result.failure(SignInException(SignInError.SHORT_PASSWORD))
         return authRepository.login(email, password).onSuccess { user -> sessionRepository.save(user) }
     }
 }

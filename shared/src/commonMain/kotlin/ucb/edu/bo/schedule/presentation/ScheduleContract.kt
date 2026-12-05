@@ -3,10 +3,7 @@ package ucb.edu.bo.schedule.presentation
 import ucb.edu.bo.schedule.domain.model.ClassSession
 import ucb.edu.bo.schedule.domain.model.TimelineItem
 import ucb.edu.bo.schedule.domain.model.dayTimeline
-
-val WeekDays = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
-
-val WeekDayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+import ucb.edu.bo.schedule.domain.model.parseTime
 
 data class ScheduleState(
     val classes: List<ClassSession> = emptyList(),
@@ -17,9 +14,6 @@ data class ScheduleState(
 ) {
     val timeline: List<TimelineItem>
         get() = dayTimeline(classes, selectedDay)
-
-    val selectedDayName: String
-        get() = WeekDayNames[selectedDay - 1]
 }
 
 data class ClassForm(
@@ -29,7 +23,22 @@ data class ClassForm(
     val end: String = "",
     val error: String? = null,
     val isSaving: Boolean = false,
-)
+) {
+    val errorField: ClassField?
+        get() {
+            if (error == null) return null
+            val startMinute = parseTime(start)
+            val endMinute = parseTime(end)
+            return when {
+                name.isBlank() -> ClassField.NAME
+                startMinute == null -> ClassField.START
+                endMinute == null || endMinute <= startMinute -> ClassField.END
+                else -> null
+            }
+        }
+}
+
+enum class ClassField { NAME, START, END }
 
 sealed interface ScheduleEvent {
     data class OnDaySelected(val day: Int) : ScheduleEvent

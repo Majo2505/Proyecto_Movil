@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="navigation_home">Inicio</string>
+    <string name="navigation_suggestions">Sugerencias</string>
+    <string name="navigation_discover">Descubre</string>
+    <string name="navigation_social">Social</string>
+    <string name="navigation_profile">Perfil</string>
+</resources>
