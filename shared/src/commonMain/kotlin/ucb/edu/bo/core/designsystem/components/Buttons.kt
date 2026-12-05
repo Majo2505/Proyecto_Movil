@@ -1,6 +1,9 @@
+
 package ucb.edu.bo.core.designsystem.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,11 +12,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.animation.pressScale
 
-/** Botón principal azul marino. */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -22,10 +26,16 @@ fun PrimaryButton(
     enabled: Boolean = true,
     fillWidth: Boolean = true,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier).height(48.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+            .defaultMinSize(minHeight = 48.dp)
+            .pressScale(interactionSource),
         shape = RoundedCornerShape(BreakUTheme.radius.medium),
         colors = ButtonDefaults.buttonColors(
             containerColor = BreakUTheme.colors.primary,
@@ -36,14 +46,24 @@ fun PrimaryButton(
     }
 }
 
-/** Botón pequeño tipo píldora (Start, Unirse, Ver detalles). */
 @Composable
-fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SmallButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
     Button(
         onClick = onClick,
-        modifier = modifier.height(28.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .height(28.dp)
+            .pressScale(interactionSource),
         shape = RoundedCornerShape(BreakUTheme.radius.pill),
-        contentPadding = PaddingValues(horizontal = BreakUTheme.spacing.medium),
+        contentPadding = PaddingValues(
+            horizontal = BreakUTheme.spacing.medium
+        ),
         colors = ButtonDefaults.buttonColors(
             containerColor = BreakUTheme.colors.primary,
             contentColor = BreakUTheme.colors.onPrimary,

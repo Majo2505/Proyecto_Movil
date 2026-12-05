@@ -11,6 +11,8 @@ import ucb.edu.bo.core.time.LocalMoment
 import ucb.edu.bo.core.time.LocalTimeProvider
 import ucb.edu.bo.schedule.domain.model.ClassSession
 import ucb.edu.bo.schedule.domain.model.SampleSchedule
+import ucb.edu.bo.schedule.domain.model.ScheduleError
+import ucb.edu.bo.schedule.domain.model.ScheduleException
 import ucb.edu.bo.schedule.domain.model.ScheduleStatus
 import ucb.edu.bo.schedule.domain.repository.ScheduleRepository
 import ucb.edu.bo.schedule.domain.usecase.AddClassUseCase
@@ -69,15 +71,14 @@ class ScheduleUseCasesTest {
     fun rechazaNombreVacioHorasInvalidasYCruces() {
         runSuspending { addClass("Cálculo", "", 1, "08:00", "09:30") }
 
-        assertEquals("Escribe el nombre de la materia", runSuspending { addClass(" ", "", 1, "10:00", "11:00") }.exceptionOrNull()?.message)
-        assertEquals("Hora de inicio inválida (usa HH:MM)", runSuspending { addClass("Física", "", 1, "25:00", "11:00") }.exceptionOrNull()?.message)
-        assertEquals(
-            "La hora de fin debe ser posterior a la de inicio",
-            runSuspending { addClass("Física", "", 1, "11:00", "10:00") }.exceptionOrNull()?.message,
-        )
-        assertEquals("Se cruza con otra clase de ese día", runSuspending { addClass("Física", "", 1, "09:00", "10:00") }.exceptionOrNull()?.message)
+        assertEquals(ScheduleError.EMPTY_NAME, runSuspending { addClass(" ", "", 1, "10:00", "11:00") }.scheduleError())
+        assertEquals(ScheduleError.INVALID_START, runSuspending { addClass("Física", "", 1, "25:00", "11:00") }.scheduleError())
+        assertEquals(ScheduleError.END_BEFORE_START, runSuspending { addClass("Física", "", 1, "11:00", "10:00") }.scheduleError())
+        assertEquals(ScheduleError.OVERLAP, runSuspending { addClass("Física", "", 1, "09:00", "10:00") }.scheduleError())
         assertEquals(1, repository.rows.value.size)
     }
+
+    private fun Result<*>.scheduleError() = (exceptionOrNull() as? ScheduleException)?.error
 
     @Test
     fun sinSesionNoGuardaNada() {

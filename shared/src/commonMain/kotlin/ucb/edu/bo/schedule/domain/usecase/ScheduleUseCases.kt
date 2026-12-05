@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.flowOf
 import ucb.edu.bo.core.time.LocalTimeProvider
 import ucb.edu.bo.schedule.domain.model.ClassSession
 import ucb.edu.bo.schedule.domain.model.SampleSchedule
+import ucb.edu.bo.schedule.domain.model.ScheduleError
+import ucb.edu.bo.schedule.domain.model.ScheduleException
 import ucb.edu.bo.schedule.domain.model.ScheduleStatus
 import ucb.edu.bo.schedule.domain.model.computeStatus
 import ucb.edu.bo.schedule.domain.model.overlaps
@@ -42,16 +44,14 @@ class AddClassUseCase(
         end: String,
     ): Result<Unit> {
         val userId = sessionRepository.currentUser.value?.id
-            ?: return Result.failure(IllegalStateException("Inicia sesión para guardar tu horario"))
-        if (name.isBlank()) return Result.failure(IllegalArgumentException("Escribe el nombre de la materia"))
-        if (dayOfWeek !in 1..7) return Result.failure(IllegalArgumentException("Día inválido"))
+            ?: return Result.failure(ScheduleException(ScheduleError.LOGIN_REQUIRED))
+        if (name.isBlank()) return Result.failure(ScheduleException(ScheduleError.EMPTY_NAME))
+        if (dayOfWeek !in 1..7) return Result.failure(ScheduleException(ScheduleError.INVALID_DAY))
         val startMinute = parseTime(start)
-            ?: return Result.failure(IllegalArgumentException("Hora de inicio inválida (usa HH:MM)"))
+            ?: return Result.failure(ScheduleException(ScheduleError.INVALID_START))
         val endMinute = parseTime(end)
-            ?: return Result.failure(IllegalArgumentException("Hora de fin inválida (usa HH:MM)"))
-        if (endMinute <= startMinute) {
-            return Result.failure(IllegalArgumentException("La hora de fin debe ser posterior a la de inicio"))
-        }
+            ?: return Result.failure(ScheduleException(ScheduleError.INVALID_END))
+        if (endMinute <= startMinute) return Result.failure(ScheduleException(ScheduleError.END_BEFORE_START))
         val candidate = ClassSession(
             id = 0,
             name = name.trim(),
@@ -62,7 +62,7 @@ class AddClassUseCase(
         )
         val existing = repository.getAll(userId).getOrElse { return Result.failure(it) }
         if (overlaps(candidate, existing)) {
-            return Result.failure(IllegalArgumentException("Se cruza con otra clase de ese día"))
+            return Result.failure(ScheduleException(ScheduleError.OVERLAP))
         }
         return repository.add(userId, listOf(candidate))
     }
@@ -78,7 +78,7 @@ class LoadSampleScheduleUseCase(
 ) {
     suspend operator fun invoke(): Result<Unit> {
         val userId = sessionRepository.currentUser.value?.id
-            ?: return Result.failure(IllegalStateException("Inicia sesión para guardar tu horario"))
+            ?: return Result.failure(ScheduleException(ScheduleError.LOGIN_REQUIRED))
         val existing = repository.getAll(userId).getOrElse { return Result.failure(it) }
         val missing = SampleSchedule.items.filterNot { overlaps(it, existing) }
         return repository.add(userId, missing)

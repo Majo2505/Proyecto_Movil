@@ -14,6 +14,7 @@ import ucb.edu.bo.core.analytics.AnalyticsParams
 import ucb.edu.bo.core.analytics.AnalyticsScreens
 import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.designsystem.ThemeController
+import ucb.edu.bo.core.localization.LanguageController
 import ucb.edu.bo.push.domain.usecase.IsPushEnabledUseCase
 import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
 import ucb.edu.bo.push.domain.usecase.UnregisterPushTokenUseCase
@@ -27,6 +28,7 @@ class ProfileViewModel(
     private val unregisterPushToken: UnregisterPushTokenUseCase,
     private val isPushEnabled: IsPushEnabledUseCase,
     private val themeController: ThemeController,
+    private val languageController: LanguageController,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
@@ -50,6 +52,11 @@ class ProfileViewModel(
                 _state.update { it.copy(themeMode = mode) }
             }
         }
+        viewModelScope.launch {
+            languageController.language.collect { language ->
+                _state.update { it.copy(language = language) }
+            }
+        }
     }
 
     fun emitEvent(event: ProfileEvent) {
@@ -59,6 +66,7 @@ class ProfileViewModel(
                 themeController.setMode(event.mode)
                 analytics.logEvent(AnalyticsEvents.THEME_CHANGED, mapOf(AnalyticsParams.MODE to event.mode.name))
             }
+            is ProfileEvent.OnLanguageSelected -> languageController.setLanguage(event.language)
             is ProfileEvent.OnNotificationsToggle -> toggleNotifications(event.enabled)
             ProfileEvent.OnScheduleClick -> viewModelScope.launch { _effect.send(ProfileEffect.NavigateToSchedule) }
         }

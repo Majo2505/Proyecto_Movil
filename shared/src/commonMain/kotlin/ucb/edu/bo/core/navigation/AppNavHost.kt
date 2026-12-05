@@ -1,7 +1,6 @@
 package ucb.edu.bo.core.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -90,7 +89,7 @@ fun AppNavHost() {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(padding).statusBarsPadding(),
+            modifier = Modifier.padding(padding),
 
             enterTransition = {
                 when {

@@ -2,6 +2,7 @@ package ucb.edu.bo.social.presentation
 
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.social.domain.model.SocialActivity
+import ucb.edu.bo.social.domain.usecase.CreateActivityUseCase
 
 data class SocialState(
     val activities: List<SocialActivity> = emptyList(),
@@ -19,7 +20,22 @@ data class ActivityForm(
     val category: Category = Category.SOCIAL,
     val error: String? = null,
     val isSaving: Boolean = false,
-)
+) {
+    val errorField: ActivityField?
+        get() {
+            if (error == null) return null
+            val duration = minutes.trim().toIntOrNull()
+            val range = CreateActivityUseCase.MIN_MINUTES..CreateActivityUseCase.MAX_MINUTES
+            return when {
+                title.isBlank() -> ActivityField.TITLE
+                place.isBlank() -> ActivityField.PLACE
+                duration == null || duration !in range -> ActivityField.MINUTES
+                else -> null
+            }
+        }
+}
+
+enum class ActivityField { TITLE, PLACE, MINUTES }
 
 sealed interface SocialEvent {
     data class OnJoinClick(val activityId: Int) : SocialEvent

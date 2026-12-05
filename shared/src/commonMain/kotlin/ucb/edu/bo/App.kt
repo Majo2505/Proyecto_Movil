@@ -1,6 +1,7 @@
 package ucb.edu.bo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +10,8 @@ import org.koin.compose.koinInject
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.core.designsystem.ThemeController
+import ucb.edu.bo.core.localization.LanguageController
+import ucb.edu.bo.core.localization.LocalAppLocale
 import ucb.edu.bo.core.navigation.AppNavHost
 
 @Composable
@@ -16,9 +19,13 @@ import ucb.edu.bo.core.navigation.AppNavHost
 fun App() {
     val themeController = koinInject<ThemeController>()
     val mode by themeController.mode.collectAsState()
+    val languageController = koinInject<LanguageController>()
+    val language by languageController.language.collectAsState()
     val syncAll = koinInject<SyncAllUseCase>()
     LaunchedEffect(Unit) { syncAll() }
-    BreakUTheme(mode) {
-        AppNavHost()
+    CompositionLocalProvider(LocalAppLocale provides language.tag) {
+        BreakUTheme(mode) {
+            AppNavHost()
+        }
     }
 }
