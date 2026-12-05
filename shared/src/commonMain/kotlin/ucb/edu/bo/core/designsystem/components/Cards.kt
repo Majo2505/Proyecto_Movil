@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.designsystem_duration_minutes
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.core.designsystem.BreakUTheme
 
@@ -49,7 +52,7 @@ fun BreakUCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
 fun DurationLabel(minutes: Int, category: Category, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(Icons.Filled.Timer, null, tint = category.accent, modifier = Modifier.size(16.dp))
-        Text("$minutes min", style = MaterialTheme.typography.labelLarge, color = category.accent)
+        Text(stringResource(Res.string.designsystem_duration_minutes, minutes), style = MaterialTheme.typography.labelLarge, color = category.accent)
     }
 }
 
