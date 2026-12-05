@@ -4,5 +4,4 @@
     <string name="places_empty">No se encontraron lugares</string>
     <string name="places_clear_filters">Limpiar filtros</string>
     <string name="places_error_load">No se pudieron cargar los lugares</string>
-    <string name="places_minutes">%1$d min</string>
 </resources>

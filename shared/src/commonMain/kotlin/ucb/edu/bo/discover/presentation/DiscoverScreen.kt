@@ -109,7 +109,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
             }
             when {
                 state.isLoading -> item(key = "loading") { SkeletonList(count = 3) }
-                state.error != null -> item(key = "error") {
+                state.hasError -> item(key = "error") {
                     ErrorView(
                         stringResource(Res.string.discover_error_load),
                         onRetry = { onEvent(DiscoverEvent.OnRetry) },

@@ -93,7 +93,7 @@ fun EventDetailContent(state: EventDetailState, onEvent: (EventDetailEvent) -> U
         val event = state.event
         when {
             state.isLoading -> SkeletonList(count = 3)
-            state.error != null -> ErrorView(
+            state.hasError -> ErrorView(
                 stringResource(Res.string.discover_error_detail),
                 onRetry = { onEvent(EventDetailEvent.OnRetry) },
             )

@@ -9,7 +9,7 @@ data class PlacesState(
     val category: Category? = null,
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
-    val error: String? = null,
+    val hasError: Boolean = false,
 ) {
     val visible: List<CampusPlace>
         get() = all.filter { p ->

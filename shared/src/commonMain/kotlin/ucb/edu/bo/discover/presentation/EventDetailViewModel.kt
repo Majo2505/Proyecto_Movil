@@ -52,7 +52,7 @@ class EventDetailViewModel(
         requestedId = eventId
         if (_state.value.event?.id == eventId) return
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true, hasError = false) }
             getEvent(eventId)
                 .onSuccess { event ->
                     _state.update {
@@ -60,8 +60,8 @@ class EventDetailViewModel(
                     }
                     analytics.logEvent(AnalyticsEvents.EVENT_OPENED, mapOf(AnalyticsParams.EVENT_ID to event.id.toString()))
                 }
-                .onFailure { e ->
-                    _state.update { it.copy(isLoading = false, error = e.message.orEmpty()) }
+                .onFailure {
+                    _state.update { it.copy(isLoading = false, hasError = true) }
                 }
         }
     }

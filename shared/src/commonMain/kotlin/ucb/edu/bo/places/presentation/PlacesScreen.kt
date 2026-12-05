@@ -33,10 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import proyecto.shared.generated.resources.Res
+import proyecto.shared.generated.resources.designsystem_duration_minutes
 import proyecto.shared.generated.resources.places_clear_filters
 import proyecto.shared.generated.resources.places_empty
 import proyecto.shared.generated.resources.places_error_load
-import proyecto.shared.generated.resources.places_minutes
 import proyecto.shared.generated.resources.places_search_placeholder
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.animation.SkeletonList
@@ -85,7 +85,7 @@ fun PlacesContent(state: PlacesState, onEvent: (PlacesEvent) -> Unit) {
         val visible = state.visible
         when {
             state.isLoading -> SkeletonList(count = 4)
-            state.error != null -> ErrorView(
+            state.hasError -> ErrorView(
                 stringResource(Res.string.places_error_load),
                 onRetry = { onEvent(PlacesEvent.OnRetry) },
             )
@@ -124,7 +124,7 @@ private fun PlaceCard(place: CampusPlace) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
                 Text(place.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 PlaceDetail(Icons.Filled.LocationOn, place.place)
-                PlaceDetail(Icons.Filled.Timer, stringResource(Res.string.places_minutes, place.minutes))
+                PlaceDetail(Icons.Filled.Timer, stringResource(Res.string.designsystem_duration_minutes, place.minutes))
             }
         }
     }

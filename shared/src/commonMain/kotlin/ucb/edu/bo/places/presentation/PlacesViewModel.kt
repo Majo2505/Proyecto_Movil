@@ -38,14 +38,14 @@ class PlacesViewModel(
 
     private fun load() {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true, hasError = false) }
             getPlaces()
                 .onSuccess { list ->
                     _state.update { it.copy(all = list, isLoading = false) }
                 }
-                .onFailure { e ->
+                .onFailure {
                     _state.update {
-                        it.copy(isLoading = false, error = e.message.orEmpty())
+                        it.copy(isLoading = false, hasError = true)
                     }
                 }
             syncAll()

@@ -10,7 +10,7 @@ data class DiscoverState(
     val events: List<UniversityEvent> = emptyList(),
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
-    val error: String? = null,
+    val hasError: Boolean = false,
     val quote: DailyQuote? = null,
     val isQuoteLoading: Boolean = true,
     val quoteError: AppError? = null,

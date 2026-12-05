@@ -6,7 +6,7 @@ data class EventDetailState(
     val event: UniversityEvent? = null,
     val isFavorite: Boolean = false,
     val isLoading: Boolean = true,
-    val error: String? = null,
+    val hasError: Boolean = false,
 )
 
 sealed interface EventDetailEvent {

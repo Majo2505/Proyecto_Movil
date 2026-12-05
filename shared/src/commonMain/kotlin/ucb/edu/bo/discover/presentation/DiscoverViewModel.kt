@@ -53,17 +53,17 @@ class DiscoverViewModel(
     private fun loadEvents(tab: EventTab) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _state.update { it.copy(selectedTab = tab, isLoading = true, error = null) }
+            _state.update { it.copy(selectedTab = tab, isLoading = true, hasError = false) }
             getEvents(tab)
                 .onSuccess { list ->
                     _state.update { it.copy(events = list, isLoading = false) }
                 }
-                .onFailure { e ->
+                .onFailure {
                     _state.update {
                         it.copy(
                             events = emptyList(),
                             isLoading = false,
-                            error = e.message.orEmpty(),
+                            hasError = true,
                         )
                     }
                 }
