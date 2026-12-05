@@ -42,21 +42,21 @@ class PrioritizeSuggestionsUseCaseTest {
     }
 
     @Test
-    fun moodEnergeticoPriorizaSocial() {
+    fun moodEnergeticoPriorizaEnergia() {
         val result = prioritize(sampleSuggestions, Mood.ENERGETICO)
-        assertEquals(Category.SOCIAL, result[0].category)
-        assertEquals(Category.SOCIAL, result[1].category)
-        assertEquals(5, result[0].id)
-        assertEquals(6, result[1].id)
-    }
-
-    @Test
-    fun moodSocialPriorizaEnergia() {
-        val result = prioritize(sampleSuggestions, Mood.SOCIAL)
         assertEquals(Category.ENERGIA, result[0].category)
         assertEquals(Category.ENERGIA, result[1].category)
         assertEquals(7, result[0].id)
         assertEquals(8, result[1].id)
+    }
+
+    @Test
+    fun moodSocialPriorizaSocial() {
+        val result = prioritize(sampleSuggestions, Mood.SOCIAL)
+        assertEquals(Category.SOCIAL, result[0].category)
+        assertEquals(Category.SOCIAL, result[1].category)
+        assertEquals(5, result[0].id)
+        assertEquals(6, result[1].id)
     }
 
     @Test
@@ -124,7 +124,7 @@ class PrioritizeSuggestionsUseCaseTest {
     @Test
     fun respetaFiltrosCombinadosCategoriaYDuracion() {
         val filtered = sampleSuggestions.filter { it.category == Category.SOCIAL && it.minutes <= 20 }
-        val result = prioritize(filtered, Mood.ENERGETICO)
+        val result = prioritize(filtered, Mood.SOCIAL)
         assertEquals(1, result.size)
         assertEquals(5, result[0].id)
     }
