@@ -14,6 +14,9 @@ import proyecto.shared.generated.resources.Res
 import proyecto.shared.generated.resources.signin_error_generic
 import proyecto.shared.generated.resources.signin_error_invalid_email
 import proyecto.shared.generated.resources.signin_error_short_password
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.push.domain.usecase.RegisterPushTokenUseCase
 import ucb.edu.bo.signin.domain.model.SignInError
 import ucb.edu.bo.signin.domain.model.SignInException
@@ -24,6 +27,7 @@ import ucb.edu.bo.signin.domain.vo.Password
 class SignInViewModel(
     private val login: LoginUseCase,
     private val registerPushToken: RegisterPushTokenUseCase,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SignInState())
@@ -47,6 +51,7 @@ class SignInViewModel(
             _state.update { it.copy(isLoading = true, error = null) }
             login(Email(current.email.trim()), Password(current.password))
                 .onSuccess { user ->
+                    analytics.logEvent(AnalyticsEvents.LOGIN_SUCCESS, mapOf(AnalyticsParams.METHOD to LOGIN_METHOD_EMAIL))
                     registerPushToken(user.id, user.email)
                     _state.update { it.copy(isLoading = false, password = "") }
                     _effect.send(SignInEffect.NavigateToHome)
@@ -64,4 +69,8 @@ class SignInViewModel(
             SignInError.SHORT_PASSWORD -> getString(Res.string.signin_error_short_password, Password.MIN_LENGTH)
             null -> getString(Res.string.signin_error_generic)
         }
+
+    private companion object {
+        const val LOGIN_METHOD_EMAIL = "email"
+    }
 }

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,6 +62,7 @@ import proyecto.shared.generated.resources.social_saving_button
 import proyecto.shared.generated.resources.social_title_label
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.animation.StaggeredItem
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.CategoryTag
@@ -124,8 +125,10 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
                             onAction = { onEvent(SocialEvent.OnCreateClick) },
                         )
                     }
-                    else -> items(state.activities, key = { it.id }) { a ->
-                        ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
+                    else -> itemsIndexed(state.activities, key = { _, a -> a.id }) { index, a ->
+                        StaggeredItem(index) {
+                            ActivityCard(a, onJoin = { onEvent(SocialEvent.OnJoinClick(a.id)) })
+                        }
                     }
                 }
             }

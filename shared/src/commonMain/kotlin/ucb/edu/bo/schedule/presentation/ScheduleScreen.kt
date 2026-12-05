@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -91,6 +90,7 @@ import proyecto.shared.generated.resources.schedule_start_label
 import proyecto.shared.generated.resources.schedule_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
+import ucb.edu.bo.core.designsystem.animation.StaggeredItem
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.CategoryChip
 import ucb.edu.bo.core.designsystem.components.EmptyView
@@ -192,15 +192,17 @@ fun ScheduleContent(state: ScheduleState, onEvent: (ScheduleEvent) -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
                             contentPadding = PaddingValues(bottom = FabClearance),
                         ) {
-                            items(timeline) { item ->
-                                when (item) {
-                                    is TimelineItem.Lesson -> LessonCard(
-                                        item.session,
-                                        stacked = stacked,
-                                        cardWidth = cardWidth,
-                                        onDelete = { onEvent(ScheduleEvent.OnDeleteClick(item.session.id)) },
-                                    )
-                                    is TimelineItem.Free -> FreeGapRow(item, stacked = stacked)
+                            itemsIndexed(timeline, key = { _, item -> item.listKey() }) { index, item ->
+                                StaggeredItem(index) {
+                                    when (item) {
+                                        is TimelineItem.Lesson -> LessonCard(
+                                            item.session,
+                                            stacked = stacked,
+                                            cardWidth = cardWidth,
+                                            onDelete = { onEvent(ScheduleEvent.OnDeleteClick(item.session.id)) },
+                                        )
+                                        is TimelineItem.Free -> FreeGapRow(item, stacked = stacked)
+                                    }
                                 }
                             }
                         }
@@ -245,6 +247,11 @@ private val WeekDayNames = listOf(
 )
 
 private val FabClearance = 88.dp
+
+private fun TimelineItem.listKey(): String = when (this) {
+    is TimelineItem.Lesson -> "lesson_${session.id}"
+    is TimelineItem.Free -> "free_$startMinute"
+}
 
 private val DeleteButtonSize = 48.dp
 

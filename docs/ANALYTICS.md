@@ -24,6 +24,9 @@ FakeAnalyticsTracker permite verificar los eventos mediante pruebas unitarias si
 | timer_completed | Temporizador | Al llegar a cero o presionar Terminar ahora | category |
 | theme_changed | Perfil | Al cambiar el tema | mode |
 | logout | Perfil | Al cerrar sesión | Ninguno |
+| login_success | Login | Al iniciar sesión con éxito | method |
+| activity_joined | Social | Al unirse con éxito a una actividad | activity_id, category |
+| activity_created | Social | Al crear una actividad con éxito | category, minutes |
 
 ## Verificación en Android
 
@@ -47,8 +50,13 @@ adb shell setprop debug.firebase.analytics.app ucb.edu.bo.dev
 | timer_completed | Correcto - RELAX, finalización manual |
 | theme_changed | Correcto - LIGHT y DARK |
 | logout | Correcto |
+| login_success | Correcto - method=email |
+| activity_joined | Correcto - activity_id=1, category=ESTUDIO |
+| activity_created | Correcto - category=RELAX, minutes=20 |
 
-Se verificaron los seis tipos de eventos mediante Logcat.
+Se verificaron nueve tipos de eventos mediante Logcat.
+
+login_success, activity_joined y activity_created se comprobaron el 5 de diciembre de 2026 en el emulador Pixel 9, con la etiqueta FA-SVC de Logcat. No se verificaron en DebugView.
 
 La compilación del APK y la ejecución de las pruebas unitarias de Mood finalizaron con BUILD SUCCESSFUL.
 

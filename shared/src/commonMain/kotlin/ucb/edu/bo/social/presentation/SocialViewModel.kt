@@ -18,6 +18,9 @@ import proyecto.shared.generated.resources.social_error_leave
 import proyecto.shared.generated.resources.social_error_load
 import proyecto.shared.generated.resources.social_error_login_to_create
 import proyecto.shared.generated.resources.social_error_login_to_join
+import ucb.edu.bo.core.analytics.AnalyticsEvents
+import ucb.edu.bo.core.analytics.AnalyticsParams
+import ucb.edu.bo.core.analytics.AnalyticsTracker
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
 import ucb.edu.bo.signin.domain.usecase.ObserveCurrentUserUseCase
@@ -41,6 +44,7 @@ class SocialViewModel(
     private val observeCurrentUser: ObserveCurrentUserUseCase,
     private val syncAll: SyncAllUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SocialState())
@@ -129,7 +133,14 @@ class SocialViewModel(
         viewModelScope.launch {
             _state.update { it.copy(form = form.copy(isSaving = true, error = null)) }
             createActivity(form.title, form.description, form.place, form.minutes, form.category, userId)
-                .onSuccess {
+                .onSuccess { created ->
+                    analytics.logEvent(
+                        AnalyticsEvents.ACTIVITY_CREATED,
+                        mapOf(
+                            AnalyticsParams.CATEGORY to created.category.name,
+                            AnalyticsParams.MINUTES to created.minutes.toString(),
+                        ),
+                    )
                     _state.update { it.copy(form = null) }
                     reloadActivities()
                 }
@@ -161,11 +172,15 @@ class SocialViewModel(
             }
             return
         }
-        val alreadyJoined = _state.value.activities.firstOrNull { it.id == activityId }?.joined == true
+        val activity = _state.value.activities.firstOrNull { it.id == activityId }
+        val alreadyJoined = activity?.joined == true
         viewModelScope.launch {
             val result = if (alreadyJoined) leaveActivity(activityId, userId) else joinActivity(activityId, userId)
             result
-                .onSuccess { _state.update { it.copy(error = null) } }
+                .onSuccess {
+                    if (!alreadyJoined && activity != null) logJoined(activity)
+                    _state.update { it.copy(error = null) }
+                }
                 .onFailure {
                     val message = getString(
                         if (alreadyJoined) Res.string.social_error_leave else Res.string.social_error_join,
@@ -173,5 +188,15 @@ class SocialViewModel(
                     _state.update { it.copy(error = message) }
                 }
         }
+    }
+
+    private fun logJoined(activity: SocialActivity) {
+        analytics.logEvent(
+            AnalyticsEvents.ACTIVITY_JOINED,
+            mapOf(
+                AnalyticsParams.ACTIVITY_ID to activity.id.toString(),
+                AnalyticsParams.CATEGORY to activity.category.name,
+            ),
+        )
     }
 }
