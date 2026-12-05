@@ -2,4 +2,5 @@
 <resources>
     <string name="designsystem_offline_banner">Offline: showing saved data</string>
     <string name="designsystem_favorite">Favorite</string>
+    <string name="designsystem_duration_minutes">%1$d min</string>
 </resources>

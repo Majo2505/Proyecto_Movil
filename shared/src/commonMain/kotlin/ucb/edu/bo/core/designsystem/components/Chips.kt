@@ -39,7 +39,7 @@ fun CategoryChip(
             .background(category.container)
             .border(if (selected) BorderStroke(1.5.dp, category.accent) else BorderStroke(1.dp, category.border), shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }
 
@@ -53,6 +53,6 @@ fun CategoryTag(category: Category, modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(RoundedCornerShape(BreakUTheme.radius.small))
             .background(category.container)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
