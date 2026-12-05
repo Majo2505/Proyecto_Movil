@@ -5,7 +5,7 @@ App de Kotlin Multiplatform (Android + iOS, Compose Multiplatform) que ayuda a l
 eventos de la universidad.
 
 
-> **Estado actual:** aplicación móvil en desarrollo (proyecto de clase). Incluye inicio de sesión con persistencia, Design System con modos claro, oscuro y alto contraste, notificaciones push mediante Firebase Cloud Messaging y sincronización offline-first entre Room y Firestore. La sección Social incorpora Realtime Database para actualizar participantes en tiempo real. La aplicación no incluye un mapa integrado.
+> **Estado actual:** aplicación móvil en desarrollo (proyecto de clase). Incluye inicio de sesión con persistencia, Design System con modos claro, oscuro y alto contraste, textos en español e inglés con Loco (el idioma se cambia desde Perfil), notificaciones push mediante Firebase Cloud Messaging y sincronización offline-first entre Room y Firestore. La sección Social incorpora Realtime Database para actualizar participantes en tiempo real. La aplicación no incluye un mapa integrado.
 
 ## Documentación
 
@@ -39,7 +39,7 @@ Barra inferior con 5 tabs: **Inicio, Sugerencias, Descubre, Social, Perfil**.
 | Social | Actividades con "Unirse" en vivo (Realtime Database); "+" crea una actividad nueva |
 | Descubre | Eventos con tabs Hoy / Esta semana / Clubs e imágenes con Coil |
 | Detalle de evento | Imagen, fecha, lugar y descripción del evento |
-| Perfil | Datos del usuario, acceso a Mi horario, notificaciones on/off, tema y cerrar sesión |
+| Perfil | Datos del usuario, acceso a Mi horario, notificaciones on/off, tema, idioma (Sistema, Español o English) y cerrar sesión |
 
 Todas las listas muestran estado de carga, vacío, error con "Reintentar" y un aviso cuando no hay conexión (los
 datos guardados en Room se siguen mostrando y al volver la red se sincroniza solo).
@@ -60,9 +60,9 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
     navigation/     NavRoute (sealed, @Serializable), AppNavHost, barra inferior
     database/       AppDatabase (Room3, expect/actual por plataforma)
     sync/           SyncEngine y almacenes local/remoto (Room, Firestore)
-  di/               DataModule, DomainModule, PresentationModule, SharedModules, KoinInit
-    network/        ConnectivityObserver (Android: ConnectivityManager, iOS: stub)
+    network/        ConnectivityObserver, cliente Ktor (`RemoteApi`) y errores de red
     time/           LocalTimeProvider (día y minuto local por plataforma)
+  di/               DataModule, DomainModule, PresentationModule, SharedModules, KoinInit
   <feature>/        home, schedule, mood, suggestions, places, social, discover, profile
     data/           entity, dao, datasource (Room y Firestore), mapper, seed y repository impl
     domain/         model, repository (interfaz), usecase (operator fun invoke)
@@ -76,9 +76,9 @@ shared/src/commonMain/kotlin/ucb/edu/bo/
 - **Koin**: `single<Interfaz> { Impl }` en data, `singleOf` en domain, `viewModelOf` en presentation. Cada ViewModel se
   obtiene con `koinViewModel()`.
 - **Datos**: Sugerencias, Lugares, Descubre y Social leen de Room y se sincronizan con Firestore. El horario del
-  usuario vive solo en Room (tabla `class_sessions`, filtrada por `userId`). Mood sigue con datasource mock.
-- **Base de datos**: `AppDatabase` versión 2 con `AutoMigration(1 → 2)`: agrega la tabla `class_sessions` y las
-  columnas `description` e `imageUrl` en `events`. El esquema exportado está en `shared/schemas/`.
+  usuario vive solo en Room (tabla `class_sessions`, filtrada por `userId`). El historial de Mood se guarda en Room y se sincroniza con Firestore.
+- **Base de datos**: `AppDatabase` versión 3 con `AutoMigration` (1 → 2 y 2 → 3). La versión 2 agrega la tabla `class_sessions` y las
+  columnas `description` e `imageUrl` en `events`. La versión 3 agrega la tabla `mood_entries` (historial de Mood). El esquema exportado está en `shared/schemas/`.
 - **Inicialización de Koin**: `initKoinAndroid()` en `MainApplication.onCreate()` e `initKoinIos()` dentro de
   `MainViewController()` antes de crear la UI.
 
@@ -115,9 +115,9 @@ Estrategia offline-first. Cada registro tiene un `id` único y un `updatedAt` (e
 | Categoría | Claro | Principal | Tinte |
 |---|---|---|---|
 | Estudio | #E6EBF5 | #1B3A78 | #C5D2EC |
-| Relax | #E3F1FB | #3F8FD2 | #BFDDF4 |
+| Relax | #E3F1FB | #1F6FB0 | #BFDDF4 |
 | Social | #FFF6D9 | #F2B705 | #FDE6A0 |
-| Energía | #E4F5EA | #1E9E6A | #BFE8D2 |
+| Energía | #E4F5EA | #147A52 | #BFE8D2 |
 
 El azul marino `#1B3A78` es el color de marca.
 
@@ -243,28 +243,11 @@ Las declaraciones `expect` de `getPlatform()` y `platformModule()` cuentan con s
 
 La versión Android fue compilada y ejecutada correctamente en un emulador Pixel 8.
 
-## Revisión de seguridad de Firebase
+## Seguridad de Firebase
 
-Se revisaron las reglas configuradas en el proyecto Firebase `breaku-ucb`.
+Las reglas de Firestore y Realtime Database viven en la carpeta `firebase/` y se publican a mano en Firebase Console. Limitan el acceso por ruta, forma y tamaño de los datos. El detalle de cada regla, y por qué se exige o no `request.auth`, está en [docs/FIREBASE_RULES.md](./docs/FIREBASE_RULES.md).
 
-| Servicio | Configuración observada | Evaluación |
-|---|---|---|
-| Cloud Firestore | `allow read, write: if true;` | Acceso público de lectura y escritura |
-| Realtime Database | `".read": true`, `".write": true` | Acceso público de lectura y escritura |
-
-Ninguna de las configuraciones revisadas contiene una fecha de vencimiento explícita.
-
-**Riesgo identificado:** las reglas actuales permiten operaciones sin autenticación y no son adecuadas para producción.
-
-**Acción pendiente:** definir e implementar reglas de seguridad restrictivas compatibles con la autenticación de la aplicación, previa coordinación con el equipo.
-
-Durante esta revisión no se modificaron ni publicaron reglas.
-
-### Seguridad de Firebase
-
-Durante la revisión de T10 se verificó que Firestore y Realtime Database permiten actualmente lectura y escritura públicas para facilitar las pruebas del proyecto.
-
-Esta configuración no es adecuada para producción. Queda pendiente implementar reglas de acceso más restrictivas, en coordinación con el equipo, antes de publicar la aplicación.
+El aviso de reglas públicas que muestra Firebase Console es esperado mientras el inicio de sesión no use Firebase Authentication. Ese archivo es el que se actualiza cuando cambien las reglas.
 
 ## Equipo y responsabilidades
 
