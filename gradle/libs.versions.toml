@@ -27,6 +27,7 @@ sqlite = "2.7.1"
 firebaseDatabase = "2.7.0"
 firebaseConfig = "2.7.0"
 firebaseFirestore = "2.7.0"
+firebaseAuth = "2.7.0"
 googleServices = "4.4.2"
 
 [libraries]
@@ -75,6 +76,7 @@ androidx-room3-sqlite-wrapper = { module = "androidx.room3:room3-sqlite-wrapper"
 firebase-database = { module = "dev.gitlive:firebase-database", version.ref = "firebaseDatabase" }
 firebase-config = { module = "dev.gitlive:firebase-config", version.ref = "firebaseConfig" }
 firebase-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "firebaseFirestore" }
+firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebaseAuth" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

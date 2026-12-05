@@ -39,6 +39,7 @@ import ucb.edu.bo.social.domain.usecase.ObserveActivityParticipantsUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionUseCase
 import ucb.edu.bo.suggestions.domain.usecase.GetSuggestionsUseCase
 import ucb.edu.bo.suggestions.domain.usecase.PrioritizeSuggestionsUseCase
+import ucb.edu.bo.register.domain.usecase.RegisterUseCase
 
 val domainModule = module {
     singleOf(::GetHomeSuggestionsUseCase)
@@ -70,6 +71,7 @@ val domainModule = module {
     singleOf(::DeleteClassUseCase)
     singleOf(::LoadSampleScheduleUseCase)
     singleOf(::LoginUseCase)
+    singleOf(::RegisterUseCase)
     singleOf(::LogoutUseCase)
     singleOf(::ObserveCurrentUserUseCase)
     singleOf(::SyncAllUseCase)

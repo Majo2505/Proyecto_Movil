@@ -10,4 +10,6 @@
     <string name="signin_error_generic">Could not sign in</string>
     <string name="signin_error_invalid_email">Invalid email</string>
     <string name="signin_error_short_password">Password must be at least %1$d characters</string>
+    <string name="signin_error_invalid_credentials">Incorrect email or password</string>
+    <string name="signin_error_network">No internet connection</string>
 </resources>

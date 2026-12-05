@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="register_subtitle">Create your account</string>
+    <string name="register_confirm_password">Confirm password</string>
+    <string name="register_submit_button">Create account</string>
+    <string name="register_submit_loading">Creating account...</string>
+    <string name="register_go_to_login">Already have an account? Sign in</string>
+    <string name="register_go_to_register">Don\'t have an account? Sign up</string>
+    <string name="register_error_password_mismatch">Passwords do not match</string>
+    <string name="register_error_email_exists">Email is already registered</string>
+    <string name="register_error_weak_password">Password is too weak</string>
+    <string name="register_error_network">No internet connection</string>
+    <string name="register_error_generic">Could not create account</string>
+</resources>

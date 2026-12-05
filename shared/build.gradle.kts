@@ -84,6 +84,7 @@ kotlin {
             implementation(libs.firebase.database)
             implementation(libs.firebase.config)
             implementation(libs.firebase.firestore)
+            implementation(libs.firebase.auth)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -122,8 +123,9 @@ detekt {
 val locoApiKey = providers.gradleProperty("LOCO_API_KEY").orElse("")
 
 val locoFeatures = listOf(
-    "common", "navigation", "designsystem", "signin", "home", "mood", "suggestions",
-    "places", "social", "discover", "profile", "schedule", "push", "network", "config"
+    "common", "navigation", "designsystem", "signin", "register",
+    "home", "mood", "suggestions", "places", "social",
+    "discover", "profile", "schedule", "push", "network", "config"
 )
 
 val locoLocales = mapOf("es-BO" to "values", "en" to "values-en")
