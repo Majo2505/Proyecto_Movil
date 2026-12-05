@@ -28,7 +28,7 @@ DiscoverScreen -> DiscoverViewModel -> GetDailyQuoteUseCase
 | Otro código HTTP | `Server(code)` | `network_error_server` |
 | Cualquier otro | `Unknown` | `error_generic` |
 
-La pantalla muestra el error con `ErrorView` y su botón Reintentar. Los eventos siguen saliendo de Room.
+Como solo falla la frase, el error se muestra en una tarjeta pequeña (`BreakUCard`) con el mensaje y un botón Reintentar, en lugar de `ErrorView`, que ocupa casi toda la pantalla. Los eventos siguen saliendo de Room.
 
 ## Dependencias
 
