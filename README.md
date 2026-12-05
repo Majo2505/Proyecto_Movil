@@ -203,6 +203,7 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | DesignSystemTest | 14 | 0 |
 | EventDetailViewModelTest | 2 | 0 |
 | FirestoreDocumentsTest | 7 | 0 |
+| HomeMoodIntegrationTest | 11 | 0 |
 | HomeSuggestionsTest | 2 | 0 |
 | LanguageControllerTest | 6 | 0 |
 | MoodAnalyticsTest | 2 | 0 |
@@ -222,11 +223,12 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | SocialAnalyticsTest | 3 | 0 |
 | SocialRepositoryTest | 3 | 0 |
 | SuggestionLocalizationTest | 5 | 0 |
+| SuggestionsMoodIntegrationTest | 6 | 0 |
 | SuggestionsStateTest | 6 | 0 |
 | SyncEngineTest | 10 | 0 |
 | TimerStateTest | 2 | 0 |
 | WelcomeMessageTest | 2 | 0 |
-| **Total** | **164** | **0** |
+| **Total** | **181** | **0** |
 
 La ejecución finalizó con `BUILD SUCCESSFUL`, sin fallos reportados en los archivos XML de resultados.
 
