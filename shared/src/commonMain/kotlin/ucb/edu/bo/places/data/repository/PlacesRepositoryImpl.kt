@@ -18,7 +18,7 @@ class PlacesRepositoryImpl(
     private val engine = SyncEngine(local, remote, PlacesSeed.entities)
 
     override suspend fun getPlaces(): Result<List<CampusPlace>> =
-        safeCall { engine.readAll().map { it.toModel() } }
+        safeCall { engine.readAll().map { it.toModel() }.distinctBy { it.copy(id = 0) } }
 
     override suspend fun sync(): Result<Unit> = engine.sync()
 }
