@@ -202,6 +202,7 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | CreateActivityTest | 3 | 0 |
 | DesignSystemTest | 14 | 0 |
 | EventDetailViewModelTest | 2 | 0 |
+| EventLocalizationTest | 2 | 0 |
 | FirestoreDocumentsTest | 7 | 0 |
 | HomeMoodIntegrationTest | 11 | 0 |
 | HomeSuggestionsTest | 2 | 0 |
@@ -209,6 +210,8 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | MoodAnalyticsTest | 2 | 0 |
 | MoodEntryMapperTest | 3 | 0 |
 | ParticipationTest | 9 | 0 |
+| PlaceLocalizationTest | 2 | 0 |
+| PlacesDuplicatesTest | 2 | 0 |
 | PrioritizeSuggestionsUseCaseTest | 18 | 0 |
 | PushTokenRepositoryTest | 11 | 0 |
 | RegisterUseCaseTest | 7 | 0 |
@@ -228,7 +231,7 @@ Se ejecutaron las pruebas del módulo compartido desde Windows mediante:
 | SyncEngineTest | 10 | 0 |
 | TimerStateTest | 2 | 0 |
 | WelcomeMessageTest | 2 | 0 |
-| **Total** | **181** | **0** |
+| **Total** | **187** | **0** |
 
 La ejecución finalizó con `BUILD SUCCESSFUL`, sin fallos reportados en los archivos XML de resultados.
 
