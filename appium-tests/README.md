@@ -22,7 +22,10 @@ La app expone sus elementos con `testTag` de Compose y `testTagsAsResourceId` (s
 - Android SDK con `ANDROID_HOME` y `adb` en el PATH.
 - Appium 3.9 con el driver `uiautomator2` 8.7 (`appium driver list --installed`).
 - Un emulador Android (el proyecto usa el AVD `Pixel_9`) con la app de desarrollo instalada (`ucb.edu.bo.dev`).
-- Internet en el emulador: la app lee Firestore y Realtime Database.
+- Internet en el emulador, con resolución de nombres (DNS): la app inicia sesión con Firebase Auth y lee Firestore y Realtime Database.
+- Idioma del sistema del emulador en español (es-BO): las pruebas comparan textos en español.
+- Las cuentas de prueba `estudiante@ucb.edu.bo` y `estudiante.b@ucb.edu.bo` deben existir en Firebase Auth, con la misma contraseña.
+- La variable de entorno `TEST_PASSWORD` con esa contraseña. No tiene valor por defecto: sin ella, las pruebas fallan al arrancar con un mensaje claro. No la escribas en archivos del repositorio.
 
 `ffmpeg`, `bundletool` y `gstreamer` no hacen falta.
 
@@ -58,6 +61,7 @@ Terminal 2, desde `appium-tests`:
 
 ```powershell
 $env:UDID = "emulator-5554"
+$env:TEST_PASSWORD = "<contraseña de las cuentas de prueba>"
 python -m pytest tests/ -v -m "not datos_remotos"
 ```
 
@@ -74,6 +78,9 @@ Siempre hay que fijar el `UDID` si hay más de un dispositivo conectado (por def
 | `demo` | Recorrido con capturas por paso y video |
 | `push` | Prueba opcional del panel de notificaciones (no corre por defecto) |
 | `images` | Prueba opcional que compara capturas con el plugin `images` (no corre por defecto) |
+| `dos_dispositivos` | Prueba opcional con dos dispositivos; necesita `UDID_B` (no corre por defecto) |
+| `demo_visual` | Demo con pausas para el video: sin internet y girar la pantalla (no corre por defecto) |
+| `accesibilidad` | Ajustes de accesibilidad del sistema: modo oscuro, letra grande y contraste (no corre por defecto) |
 
 Ejemplos:
 
@@ -102,7 +109,10 @@ Todas tienen valor por defecto.
 | `EXPLICIT_WAIT` | `15` | Segundos de espera explícita |
 | `ADB_TIMEOUT` | `30` | Límite de los comandos `adb` de preparación |
 | `NETWORK_WAIT` | `45` | Espera al apagar o encender la red |
-| `TEST_EMAIL`, `TEST_PASSWORD` | usuario de prueba | El login de la app es simulado |
+| `TEST_EMAIL` | `estudiante@ucb.edu.bo` | Cuenta de prueba (debe existir en Firebase Auth) |
+| `TEST_EMAIL_B` | `estudiante.b@ucb.edu.bo` | Segunda cuenta, para la prueba con dos dispositivos |
+| `TEST_PASSWORD` | ninguno (obligatoria) | Contraseña de las cuentas de prueba |
+| `UDID_B` | ninguno | Segundo dispositivo, solo para `dos_dispositivos` |
 | `REPORTS_DIR` | `reports` | Carpeta de salida |
 
 ### Prueba de humo
@@ -213,7 +223,8 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 |---|---|---|
 | `test_01_login_usuario.py` | Login válido llega a Inicio | Encontrar elementos, escribir, tocar, esperas explícitas |
 | | Login inválido, 7 casos con `parametrize` (correo mal escrito, vacío, sin dominio, solo espacios; clave corta, vacía, de cinco espacios) | Pruebas parametrizadas con `ids` legibles |
-| | Espacios que la app acepta (correo con espacios alrededor, clave de seis espacios) llegan a Inicio | Verificar el comportamiento real de la app |
+| | Credenciales incorrectas, 3 casos (clave incorrecta, clave de seis espacios, correo sin cuenta) muestran "Correo o contraseña incorrectos" | Verificar el mensaje real de Firebase Auth |
+| | Correo con espacios alrededor llega a Inicio | Verificar el comportamiento real de la app |
 | `test_02_login_interfaz.py` | El botón de ojo muestra y oculta la clave | Estado de un elemento |
 | `test_03_navegacion.py` | Navegación por las cinco pestañas | Navegación y estado seleccionado |
 | `test_04_social.py` | Unirse pasa a Unido y suma un participante | Cambio de texto y contador |
@@ -234,6 +245,8 @@ Todo queda en `appium-tests\reports\` (no se versiona).
 | `test_13_gestos_avanzados.py` | Fling lleva la lista de Sugerencias al final y de vuelta | `mobile: flingGesture` |
 | | Arrastre con pausas mueve la lista de Sugerencias | W3C Actions (`PointerInput` táctil: apoyar, mover, pausar, soltar) |
 | `test_14_imagenes.py` | Las capturas del tema claro y oscuro se distinguen con `getSimilarity` (`images`) | Plugin `images`: comparación de imágenes |
+
+En total hay 42 pruebas: 30 corren por defecto (29 si se excluye `datos_remotos`) y 12 son opcionales (`test_11`, `test_14`, `test_16`, `test_17`, `test_18`, `test_19` y `test_20`), que se saltan salvo que actives su marcador o su variable.
 
 Los gestos `mobile:` y los W3C Actions hacen lo mismo con ideas distintas. Un `mobile: scrollGesture`, `swipeGesture` o `flingGesture` es una sola orden de alto nivel propia de UiAutomator2 (solo Android): el dispositivo calcula el movimiento. Un gesto W3C Actions es el estándar de WebDriver: se describe el dedo paso a paso (apoyar, mover por tramos, pausar, soltar), sirve también en iOS y da control total de la trayectoria y el tiempo, pero hay que armarlo a mano (ver `drag` en `pages/base_page.py`).
 
@@ -313,6 +326,14 @@ adb -s emulator-5554 shell settings put system user_rotation 0
 
 **No se encuentra `login_email` o un `testTag`.** El APK instalado es viejo. Vuelve a compilar e instalar la app (ver Instalación).
 
+**El login dice "No hay conexión a internet" aunque el emulador tiene red.** El emulador llega a internet por IP pero no resuelve nombres. Compruébalo con `adb -s emulator-5554 shell ping -c1 www.googleapis.com`. Si falla con `unknown host`, arranca el emulador con DNS explícito:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_9 -dns-server 8.8.8.8,8.8.4.4
+```
+
+**Las pruebas fallan con los textos en inglés.** El idioma del sistema del emulador no es el español: cámbialo en Ajustes, Sistema, Idiomas, y deja Español (Bolivia) primero. Elegir el idioma solo para la app no sirve, porque `pm clear` lo borra en cada prueba.
+
 **Firestore es compartido.** La prueba "crear actividad" escribe una actividad en el Firestore del equipo y la app no permite borrarla. Por eso lleva el marcador `datos_remotos` y se excluye con `-m "not datos_remotos"`. Si la corres, borra después en la consola de Firebase (proyecto `breaku-ucb`, colección de actividades de Social) las que tengan título `[Appium] ...`.
 
 Lo que sí escriben las pruebas en Realtime Database, y cómo lo dejan:
@@ -322,6 +343,6 @@ Lo que sí escriben las pruebas en Realtime Database, y cómo lo dejan:
 
 Las demás pruebas, incluidas gestos, rotación, red y notificaciones, no escriben en servicios compartidos.
 
-**El login tolera algunos espacios.** La app recorta el correo antes de validarlo, pero no recorta la clave. Por eso un correo con espacios alrededor sí inicia sesión, y una clave de seis espacios también (cuenta como válida porque tiene 6 caracteres). Una clave de cinco espacios sí da error. Las pruebas reflejan ese comportamiento real.
+**El login recorta el correo, no la clave.** Un correo con espacios alrededor sí inicia sesión. Una clave de cinco espacios da "La contraseña debe tener al menos 6 caracteres", y una de seis espacios pasa esa validación pero Firebase Auth la rechaza con "Correo o contraseña incorrectos". Las pruebas reflejan ese comportamiento real.
 
 **Las pruebas dependen de los datos de la base.** Sugerencias ordena las tarjetas por duración y los gestos buscan la primera, "Respiración guiada", y la última, "Partido improvisado", que vienen de la semilla de Sugerencias. Si alguien cambia esos datos en Firestore, hay que actualizar `pages/suggestions_page.py`.
