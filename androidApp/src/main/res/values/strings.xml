@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">BreakU</string>
+    <string name="app_name" translatable="false">BreakU</string>
+    <string name="notification_channel_name">Notificaciones generales</string>
 </resources>

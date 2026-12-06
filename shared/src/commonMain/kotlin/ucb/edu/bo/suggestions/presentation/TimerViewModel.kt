@@ -66,8 +66,8 @@ class TimerViewModel(
                     }
                     start()
                 }
-                .onFailure { e ->
-                    _state.update { it.copy(isLoading = false, error = e.message ?: "No se pudo iniciar la actividad") }
+                .onFailure {
+                    _state.update { it.copy(isLoading = false, error = "ERROR_START_ACTIVITY") }
                 }
         }
     }

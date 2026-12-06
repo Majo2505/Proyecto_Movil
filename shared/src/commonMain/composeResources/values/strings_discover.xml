@@ -4,7 +4,7 @@
     <string name="discover_title">Eventos en la Universidad</string>
     <string name="discover_tab_today">Hoy</string>
     <string name="discover_tab_week">Esta semana</string>
-    <string name="discover_tab_clubs">Clubs</string>
+    <string name="discover_tab_clubs">Clubes</string>
     <string name="discover_view_details">Ver detalles</string>
     <string name="discover_empty">No hay eventos en esta pestaña</string>
     <string name="discover_error_load">No se pudieron cargar los eventos</string>
