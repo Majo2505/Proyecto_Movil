@@ -90,6 +90,9 @@ class SocialPage(BasePage):
     def activity_id_by_title(self, title):
         def read():
             element = self.reveal_text(title)
-            return element.get_attribute("resource-id").rsplit("_", 1)[-1]
+            resource_id = element.get_attribute("resource-id")
+            if not resource_id or not resource_id.startswith("social_title_"):
+                raise NoSuchElementException(f"la tarjeta de {title} todavía no expone su identificador")
+            return resource_id.rsplit("_", 1)[-1]
 
-        return self.with_retries(read)
+        return self.with_retries(read, attempts=5)
