@@ -4,4 +4,15 @@
     <string name="places_empty">No places found</string>
     <string name="places_clear_filters">Clear filters</string>
     <string name="places_error_load">Could not load places</string>
+    <string name="places_seed_coffee">Coffee break</string>
+    <string name="places_seed_study_session">Study session</string>
+    <string name="places_seed_walk">Walk</string>
+    <string name="places_seed_nap">Short nap</string>
+    <string name="places_seed_read">Reading in the courtyard</string>
+    <string name="places_seed_cafeteria">Cafeteria</string>
+    <string name="places_seed_library">Library</string>
+    <string name="places_seed_gardens">Gardens</string>
+    <string name="places_seed_study_room">Study room</string>
+    <string name="places_seed_rest_room">Rest room</string>
+    <string name="places_seed_courtyard">Main courtyard</string>
 </resources>

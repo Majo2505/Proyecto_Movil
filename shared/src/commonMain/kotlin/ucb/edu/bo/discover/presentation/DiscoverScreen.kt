@@ -124,7 +124,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
                 }
                 else -> itemsIndexed(state.events, key = { _, event -> event.id }) { index, event ->
                     StaggeredItem(index) {
-                        EventCard(event, onDetails = { onEvent(DiscoverEvent.OnDetailsClick(event.id)) })
+                        EventCard(event.localized(), onDetails = { onEvent(DiscoverEvent.OnDetailsClick(event.id)) })
                     }
                 }
             }

@@ -82,7 +82,7 @@ fun PlacesContent(state: PlacesState, onEvent: (PlacesEvent) -> Unit) {
             }
         }
 
-        val visible = state.visible
+        val visible = state.copy(all = state.all.map { it.localized() }).visible
         when {
             state.isLoading -> SkeletonList(count = 4)
             state.hasError -> ErrorView(

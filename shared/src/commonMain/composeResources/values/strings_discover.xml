@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="discover_quote_title">Frase del día</string>
+    <string name="discover_quote_title">Frase del día (en inglés)</string>
     <string name="discover_title">Eventos en la Universidad</string>
     <string name="discover_tab_today">Hoy</string>
     <string name="discover_tab_week">Esta semana</string>
@@ -14,4 +14,28 @@
     <string name="discover_back_to_events">Volver a eventos</string>
     <string name="discover_error_detail">No se pudo cargar el evento</string>
     <string name="discover_favorite">Marcar como favorito</string>
+    <string name="discover_event_photo_title">Exposición de fotografía</string>
+    <string name="discover_event_photo_description">Muestra de fotografías de estudiantes sobre la vida en el campus. Entrada libre.</string>
+    <string name="discover_event_volleyball_title">Partido de voleibol UCB vs UPB</string>
+    <string name="discover_event_volleyball_description">Ven a alentar a la selección de la universidad en el clásico de voleibol.</string>
+    <string name="discover_event_fair_title">Feria de emprendimientos</string>
+    <string name="discover_event_fair_description">Estudiantes presentan sus proyectos y emprendimientos. Habrá comida y premios.</string>
+    <string name="discover_event_talk_title">Charla de innovación</string>
+    <string name="discover_event_talk_description">Profesionales de la industria cuentan cómo innovar desde la universidad.</string>
+    <string name="discover_event_talk_time">Miércoles 10:00</string>
+    <string name="discover_event_chess_title">Torneo de ajedrez</string>
+    <string name="discover_event_chess_description">Torneo relámpago abierto a todos los niveles. Inscripción en la sala de juegos.</string>
+    <string name="discover_event_chess_time">Jueves 15:00</string>
+    <string name="discover_event_reading_title">Club de lectura</string>
+    <string name="discover_event_reading_description">Cada semana comentamos un libro distinto. Trae tu almuerzo y tus ideas.</string>
+    <string name="discover_event_reading_time">Martes 12:30</string>
+    <string name="discover_event_robotics_title">Club de robótica</string>
+    <string name="discover_event_robotics_description">Construimos y programamos robots para competencias nacionales.</string>
+    <string name="discover_event_robotics_time">Viernes 16:00</string>
+    <string name="discover_event_place_hall">Hall de la Universidad</string>
+    <string name="discover_event_place_courts">Canchas Tapuraya 1</string>
+    <string name="discover_event_place_auditorium">Auditorio</string>
+    <string name="discover_event_place_games_room">Sala de juegos</string>
+    <string name="discover_event_place_library">Biblioteca</string>
+    <string name="discover_event_place_lab">Laboratorio 2</string>
 </resources>
