@@ -29,7 +29,7 @@ Barra inferior con 5 tabs: **Inicio, Sugerencias, Descubre, Social, Perfil**.
 
 | Pantalla | Descripción |
 |---|---|
-| Login | Inicio de sesión simulado (correo válido y clave de 6+ caracteres) |
+| Login | Inicio de sesión y registro con Firebase Authentication |
 | Inicio | Brecha real calculada con el horario del usuario y la hora actual, sugerencias que entran en la brecha |
 | Mi horario | Calendario semanal: clases por día, brechas libres entre clases, agregar/eliminar clases y horario de ejemplo |
 | Mood | Cuadrícula 2x2 para elegir cómo te sientes |
