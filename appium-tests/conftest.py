@@ -53,7 +53,6 @@ def build_options(package, activity, udid=None, system_port=None):
 OPCIONALES = {
     "push": "RUN_PUSH",
     "images": "RUN_IMAGES",
-    "demo_fallo": "RUN_DEMO_FALLO",
     "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
     "demo_visual": "RUN_DEMO_VISUAL",
     "accesibilidad": "RUN_ACCESIBILIDAD",
