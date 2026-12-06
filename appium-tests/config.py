@@ -15,7 +15,6 @@ COMMAND_TIMEOUT = int(os.getenv("COMMAND_TIMEOUT", "120"))
 ADB_TIMEOUT = int(os.getenv("ADB_TIMEOUT", "30"))
 
 TEST_EMAIL = os.getenv("TEST_EMAIL", "estudiante@ucb.edu.bo")
-TEST_PASSWORD = os.getenv("TEST_PASSWORD", "prueba123")
 TEST_EMAIL_B = os.getenv("TEST_EMAIL_B", "estudiante.b@ucb.edu.bo")
 
 REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(Path(__file__).parent / "reports")))
@@ -38,3 +37,15 @@ def adb_path():
         if root and (Path(root) / "platform-tools" / exe).exists():
             return str(Path(root) / "platform-tools" / exe)
     return "adb"
+
+
+def __getattr__(name):
+    if name == "TEST_PASSWORD":
+        value = os.getenv("TEST_PASSWORD")
+        if not value:
+            raise RuntimeError(
+                "Falta la variable de entorno TEST_PASSWORD: define la contraseña de las cuentas de prueba "
+                "antes de correr las pruebas, por ejemplo $env:TEST_PASSWORD = '<contraseña>'"
+            )
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
