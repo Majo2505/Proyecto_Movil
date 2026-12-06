@@ -90,7 +90,7 @@ fun EventDetailContent(state: EventDetailState, onEvent: (EventDetailEvent) -> U
             )
         }
 
-        val event = state.event
+        val event = state.event?.localized()
         when {
             state.isLoading -> SkeletonList(count = 3)
             state.hasError -> ErrorView(
