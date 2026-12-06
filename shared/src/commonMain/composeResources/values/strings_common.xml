@@ -18,7 +18,7 @@
     <string name="error_generic">Algo salió mal</string>
     <string name="empty_default_title">Aún no hay nada por aquí</string>
     <string name="category_estudio">Estudio</string>
-    <string name="category_relax">Relax</string>
+    <string name="category_relax">Relajación</string>
     <string name="category_social">Social</string>
     <string name="category_energia">Energía</string>
 </resources>

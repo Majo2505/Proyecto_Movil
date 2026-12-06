@@ -73,8 +73,8 @@ class HomeViewModel(
         scheduleJob = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
             observeSchedule()
-                .catch { e ->
-                    _state.update { it.copy(isLoading = false, error = e.message ?: "No se pudo cargar tu horario") }
+                .catch {
+                    _state.update { it.copy(isLoading = false, error = "ERROR_LOAD_SCHEDULE") }
                 }
                 .collect { list ->
                     classes = list
@@ -130,9 +130,9 @@ class HomeViewModel(
                 val prioritized = prioritizeSuggestions(list, mood)
                 _state.update { it.copy(status = status, suggestions = prioritized, isLoading = false, error = null) }
             }
-            .onFailure { e ->
+            .onFailure {
                 _state.update {
-                    it.copy(status = status, isLoading = false, error = e.message ?: "No se pudo cargar la información")
+                    it.copy(status = status, isLoading = false, error = "ERROR_LOAD_INFO")
                 }
             }
     }

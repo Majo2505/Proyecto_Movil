@@ -55,9 +55,9 @@ class MoodViewModel(
                 .onSuccess { moods ->
                     _state.update { it.copy(moods = moods, isLoading = false) }
                 }
-                .onFailure { e ->
+                .onFailure {
                     _state.update {
-                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar los estados de ánimo")
+                        it.copy(isLoading = false, error = "ERROR_LOAD_MOODS")
                     }
                 }
         }

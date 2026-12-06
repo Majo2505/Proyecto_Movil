@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import ucb.edu.bo.MainActivity
+import ucb.edu.bo.R
 
 object NotificationHelper {
 
@@ -17,7 +18,7 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val canal = NotificationChannel(
                 CHANNEL_ID,
-                "Notificaciones generales",
+                context.getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_HIGH,
             )
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)

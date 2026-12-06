@@ -72,9 +72,9 @@ class SuggestionsViewModel(
                 .onSuccess { list ->
                     _state.update { it.copy(all = list, isLoading = false) }
                 }
-                .onFailure { e ->
+                .onFailure {
                     _state.update {
-                        it.copy(isLoading = false, error = e.message ?: "No se pudieron cargar las sugerencias")
+                        it.copy(isLoading = false, error = "ERROR_LOAD_SUGGESTIONS")
                     }
                 }
             syncAll()
