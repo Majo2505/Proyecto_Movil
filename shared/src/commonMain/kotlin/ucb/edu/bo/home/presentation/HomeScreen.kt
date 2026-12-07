@@ -15,16 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,18 +38,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import proyecto.shared.generated.resources.Res
-import proyecto.shared.generated.resources.home_add_classes_description
-import proyecto.shared.generated.resources.home_add_schedule
 import proyecto.shared.generated.resources.home_choose_mood
-import proyecto.shared.generated.resources.home_class_ends
-import proyecto.shared.generated.resources.home_current_gap
-import proyecto.shared.generated.resources.home_day_finished
 import proyecto.shared.generated.resources.home_empty_suggestions
-import proyecto.shared.generated.resources.home_enjoy_free_time
 import proyecto.shared.generated.resources.home_error_load_info
 import proyecto.shared.generated.resources.home_error_load_schedule
-import proyecto.shared.generated.resources.home_free_minutes
-import proyecto.shared.generated.resources.home_in_class
 import proyecto.shared.generated.resources.home_mood_change
 import proyecto.shared.generated.resources.home_mood_msg_energetic
 import proyecto.shared.generated.resources.home_mood_msg_focused
@@ -61,15 +49,10 @@ import proyecto.shared.generated.resources.home_mood_msg_social
 import proyecto.shared.generated.resources.home_mood_msg_tired
 import proyecto.shared.generated.resources.home_mood_recommended_title
 import proyecto.shared.generated.resources.home_mood_title
-import proyecto.shared.generated.resources.home_next_class
-import proyecto.shared.generated.resources.home_no_classes
 import proyecto.shared.generated.resources.home_promo_description
 import proyecto.shared.generated.resources.home_promo_title
-import proyecto.shared.generated.resources.home_schedule
 import proyecto.shared.generated.resources.home_see_all
 import proyecto.shared.generated.resources.home_suggestions_title
-import proyecto.shared.generated.resources.home_today
-import proyecto.shared.generated.resources.home_view_schedule
 import proyecto.shared.generated.resources.home_welcome_message
 import proyecto.shared.generated.resources.mood_energetic
 import proyecto.shared.generated.resources.mood_focused
@@ -78,11 +61,11 @@ import proyecto.shared.generated.resources.mood_tired
 import ucb.edu.bo.core.config.domain.model.AppConfig
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
-import ucb.edu.bo.core.designsystem.components.ActivityRow
 import ucb.edu.bo.core.designsystem.components.BrandCard
 import ucb.edu.bo.core.designsystem.components.BreakUCard
-import ucb.edu.bo.core.designsystem.components.CategoryChip
-import ucb.edu.bo.core.designsystem.components.CircularPercent
+import ucb.edu.bo.core.designsystem.components.BreakUFilterChip
+import ucb.edu.bo.core.designsystem.components.icon
+import ucb.edu.bo.core.designsystem.components.label
 import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
@@ -194,15 +177,14 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 
                 Text(stringResource(Res.string.home_mood_title), style = MaterialTheme.typography.titleMedium)
                 val destacada = state.appConfig.categoryDestacadaEnum
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
                     Category.entries.forEach { category ->
-                        CategoryChip(
-                            category = category,
+                        BreakUFilterChip(
+                            label = category.label,
                             selected = destacada == category,
                             onClick = { onEvent(HomeEvent.OnCategoryClick(category)) },
+                            icon = category.icon,
+                            category = category,
                         )
                     }
                 }
@@ -248,7 +230,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                         )
                         recommended.forEach { raw ->
                             val s = raw.localized()
-                            ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                            HomeSuggestionRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
                         }
                     }
 
@@ -260,7 +242,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
                         )
                         others.forEach { raw ->
                             val s = raw.localized()
-                            ActivityRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
+                            HomeSuggestionRow(title = s.title, place = s.place, minutes = s.minutes, category = s.category)
                         }
                     }
                 }
@@ -345,57 +327,3 @@ private fun PromoCard() {
     }
 }
 
-@Composable
-private fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
-    val (label, title, detail) = when (status) {
-        is ScheduleStatus.Gap -> Triple(
-            stringResource(Res.string.home_current_gap),
-            stringResource(Res.string.home_free_minutes, status.freeMinutes),
-            stringResource(Res.string.home_next_class, status.nextClass, status.nextClassTime),
-        )
-        is ScheduleStatus.InClass -> Triple(
-            stringResource(Res.string.home_in_class),
-            status.className,
-            stringResource(Res.string.home_class_ends, status.endsAt, status.minutesLeft),
-        )
-        ScheduleStatus.DayFinished -> Triple(
-            stringResource(Res.string.home_today),
-            stringResource(Res.string.home_day_finished),
-            stringResource(Res.string.home_enjoy_free_time),
-        )
-        ScheduleStatus.NoClasses -> Triple(
-            stringResource(Res.string.home_schedule),
-            stringResource(Res.string.home_no_classes),
-            stringResource(Res.string.home_add_classes_description),
-        )
-    }
-    val muted = BreakUTheme.colors.onPrimary.copy(alpha = 0.8f)
-
-    BrandCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(label, style = MaterialTheme.typography.bodySmall, color = muted)
-                Text(title, style = if (status is ScheduleStatus.Gap) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge, color = BreakUTheme.colors.onPrimary, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Filled.Schedule, null, tint = muted, modifier = Modifier.size(16.dp))
-                    Text(detail, style = MaterialTheme.typography.bodySmall, color = muted)
-                }
-            }
-            if (status is ScheduleStatus.Gap) {
-                CircularPercent(progress = status.progress)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = onCalendarClick,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(BreakUTheme.radius.large),
-            colors = ButtonDefaults.buttonColors(containerColor = BreakUTheme.colors.onPrimary, contentColor = BreakUTheme.colors.primary),
-        ) {
-            Text(
-                if (status == ScheduleStatus.NoClasses) stringResource(Res.string.home_add_schedule) else stringResource(Res.string.home_view_schedule),
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-    }
-}
