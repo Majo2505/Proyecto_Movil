@@ -162,7 +162,7 @@ tasks.register("downloadLocaliseTranslations") {
                 val destination = File(targetDir, "$folder/strings_$feature.xml")
                 if (body.contains("<string ")) {
                     destination.parentFile.mkdirs()
-                    destination.writeText(body)
+                    destination.writeText(body.replace("\\'", "'"))
                     println("Descargado $feature ($locale) -> ${destination.name}")
                 } else {
                     println("Sin textos para $feature ($locale), se omite")
