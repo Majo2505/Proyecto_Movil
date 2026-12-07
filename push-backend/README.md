@@ -135,7 +135,11 @@ Dispara uno de los dos casos contra el servidor ya levantado:
 ```powershell
 npm run demo -- brecha
 npm run demo -- actividad ana@ucb.edu.bo
+npm run demo -- salida ana@ucb.edu.bo
+npm run demo -- nueva
 ```
+
+Los casos `actividad`, `salida` y `nueva` envían los mismos textos que los avisos automáticos de Social, para poder probarlos desde la terminal sin crear actividades.
 
 Sin segundo argumento se envía a todos los dispositivos; con `userId`, solo a ese usuario.
 
