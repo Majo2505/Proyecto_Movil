@@ -134,7 +134,10 @@ internal fun StatusCard(status: ScheduleStatus, onCalendarClick: () -> Unit) {
             Modifier.padding(BreakUTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+            ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall)) {
                     Text(label, style = MaterialTheme.typography.bodySmall)
                     Text(

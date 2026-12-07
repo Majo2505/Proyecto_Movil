@@ -177,7 +177,10 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 
                 Text(stringResource(Res.string.home_mood_title), style = MaterialTheme.typography.titleMedium)
                 val destacada = state.appConfig.categoryDestacadaEnum
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                    verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
+                ) {
                     Category.entries.forEach { category ->
                         BreakUFilterChip(
                             label = category.label,
