@@ -29,11 +29,9 @@ const places = [
   { id: 1, name: "Tomar un café", place: "Cafetería", minutes: 15, category: "SOCIAL" },
   { id: 2, name: "Study Session", place: "Biblioteca", minutes: 25, category: "ESTUDIO" },
   { id: 3, name: "Caminata", place: "Jardines", minutes: 15, category: "ENERGIA" },
-  { id: 4, name: "Tomar un café", place: "Cafetería", minutes: 15, category: "SOCIAL" },
   { id: 5, name: "Study Session", place: "Sala de estudio", minutes: 25, category: "ESTUDIO" },
   { id: 6, name: "Siesta corta", place: "Sala de descanso", minutes: 20, category: "RELAX" },
   { id: 7, name: "Leer en el patio", place: "Patio central", minutes: 20, category: "RELAX" },
-  { id: 8, name: "Caminata", place: "Jardines", minutes: 15, category: "ENERGIA" },
 ];
 
 const events = [
