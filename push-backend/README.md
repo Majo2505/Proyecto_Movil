@@ -107,6 +107,15 @@ Mientras el servidor está levantado, vigila `activities_live`. Cuando alguien s
 - Solo funciona mientras `npm start` esté corriendo.
 - Cada envío se registra en la terminal con el resultado (`enviados`, `fallidos`, `eliminados`).
 
+## Aviso automático de actividad nueva
+
+Mientras el servidor está levantado, también vigila la colección `activities` de Firestore. Cuando se crea una actividad nueva, envía "Nueva actividad en Social" con el título de la actividad a todos los dispositivos registrados.
+
+- Al arrancar ignora las actividades que ya existen.
+- Ignora las actividades precargadas (versión 1); solo avisa de las creadas por usuarios.
+- El creador no se guarda en la actividad, así que el aviso también le llega a quien la creó.
+- Las actividades de las pruebas automáticas de Appium también generan el aviso mientras el servidor esté corriendo.
+
 ## Datos iniciales de Firestore (seed)
 
 Crea en Firestore los documentos de Sugerencias, Lugares, Descubre y Social con los mismos ids que usa la app (`suggestions`, `places`, `events`, `activities`). Cada colección tiene una versión (`updatedAt`): solo se escriben los documentos que faltan o que tienen una versión más vieja, así que se puede correr varias veces. Los eventos van en la versión 2 (con `description` e `imageUrl`).

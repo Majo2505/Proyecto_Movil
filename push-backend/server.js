@@ -4,6 +4,8 @@ const express = require("express");
 const { initializeApp, cert, applicationDefault } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getFirestore } = require("firebase-admin/firestore");
+const { newActivityTitles } = require("./activity-watcher");
 const { participantsByActivity, findNewJoins, findLeaves, userIdFromKey } = require("./join-watcher");
 
 const KEY_PATH = path.join(__dirname, "serviceAccountKey.json");
@@ -18,6 +20,10 @@ const JOIN_NOTIFICATION = {
 const LEAVE_NOTIFICATION = {
   titulo: "Alguien salió de tu actividad",
   contenido: "Una persona dejó tu actividad social",
+  icono: "ic_dialog_info",
+};
+const NEW_ACTIVITY_NOTIFICATION = {
+  titulo: "Nueva actividad en Social",
   icono: "ic_dialog_info",
 };
 const INVALID_TOKEN_CODES = [
@@ -164,8 +170,39 @@ function watchActivityJoins() {
   );
 }
 
+function watchNewActivities() {
+  let initialLoad = true;
+  getFirestore()
+    .collection("activities")
+    .onSnapshot(
+      async (snapshot) => {
+        if (initialLoad) {
+          initialLoad = false;
+          return;
+        }
+        const changes = snapshot.docChanges().map((change) => ({ type: change.type, data: change.doc.data() }));
+        for (const title of newActivityTitles(changes)) {
+          try {
+            const tokens = await readTokens();
+            if (tokens.length > 0) {
+              const result = await deliver(tokens, {
+                ...NEW_ACTIVITY_NOTIFICATION,
+                contenido: title || "Hay una actividad nueva",
+              });
+              console.log("Nueva actividad -> todos: " + JSON.stringify(result));
+            }
+          } catch (error) {
+            console.error(error.message);
+          }
+        }
+      },
+      (error) => console.error(error.message),
+    );
+}
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("Backend de push escuchando en http://localhost:" + PORT);
   watchActivityJoins();
+  watchNewActivities();
 });
