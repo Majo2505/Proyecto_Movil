@@ -20,6 +20,19 @@ function findNewJoins(previous, current) {
   return joins;
 }
 
+function findLeaves(previous, current) {
+  const leaves = [];
+  previous.forEach((before, activityId) => {
+    const now = current.get(activityId) || new Set();
+    before.forEach((key) => {
+      if (!now.has(key) && now.size > 0) {
+        leaves.push({ activityId, leaver: key, recipients: [...now] });
+      }
+    });
+  });
+  return leaves;
+}
+
 function userIdFromKey(key) {
   try {
     return decodeURIComponent(key);
@@ -28,4 +41,4 @@ function userIdFromKey(key) {
   }
 }
 
-module.exports = { participantsByActivity, findNewJoins, userIdFromKey };
+module.exports = { participantsByActivity, findNewJoins, findLeaves, userIdFromKey };

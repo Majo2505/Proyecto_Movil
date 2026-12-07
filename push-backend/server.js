@@ -4,7 +4,7 @@ const express = require("express");
 const { initializeApp, cert, applicationDefault } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
-const { participantsByActivity, findNewJoins, userIdFromKey } = require("./join-watcher");
+const { participantsByActivity, findNewJoins, findLeaves, userIdFromKey } = require("./join-watcher");
 
 const KEY_PATH = path.join(__dirname, "serviceAccountKey.json");
 const DATABASE_URL =
@@ -13,6 +13,11 @@ const CHANNEL_ID = "notificaciones_generales";
 const JOIN_NOTIFICATION = {
   titulo: "Nueva persona en tu actividad",
   contenido: "Alguien se unió a tu actividad social",
+  icono: "ic_dialog_info",
+};
+const LEAVE_NOTIFICATION = {
+  titulo: "Alguien salió de tu actividad",
+  contenido: "Una persona dejó tu actividad social",
   icono: "ic_dialog_info",
 };
 const INVALID_TOKEN_CODES = [
@@ -119,7 +124,7 @@ app.post("/send-to-user", async (req, res) => {
   }
 });
 
-async function notifyRecipient(activityId, key) {
+async function notifyRecipient(activityId, key, notification) {
   const userId = userIdFromKey(key);
   if (!userId) {
     return;
@@ -128,7 +133,7 @@ async function notifyRecipient(activityId, key) {
   if (tokens.length === 0) {
     return;
   }
-  const result = await deliver(tokens, JOIN_NOTIFICATION);
+  const result = await deliver(tokens, notification);
   console.log("Actividad " + activityId + " -> " + userId + ": " + JSON.stringify(result));
 }
 
@@ -138,12 +143,17 @@ function watchActivityJoins() {
     "value",
     async (snapshot) => {
       const current = participantsByActivity(snapshot.val());
-      const joins = previous ? findNewJoins(previous, current) : [];
+      const events = previous
+        ? [
+            ...findNewJoins(previous, current).map((join) => ({ ...join, notification: JOIN_NOTIFICATION })),
+            ...findLeaves(previous, current).map((leave) => ({ ...leave, notification: LEAVE_NOTIFICATION })),
+          ]
+        : [];
       previous = current;
-      for (const { activityId, recipients } of joins) {
+      for (const { activityId, recipients, notification } of events) {
         for (const key of recipients) {
           try {
-            await notifyRecipient(activityId, key);
+            await notifyRecipient(activityId, key, notification);
           } catch (error) {
             console.error(error.message);
           }

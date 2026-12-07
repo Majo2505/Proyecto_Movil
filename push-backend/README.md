@@ -98,10 +98,11 @@ Alguien se unió a una actividad social:
 
 ## Aviso automático al unirse a una actividad
 
-Mientras el servidor está levantado, vigila `activities_live`. Cuando alguien se une a una actividad, el backend envía "Nueva persona en tu actividad" a las personas que ya estaban en esa actividad, nunca a quien se acaba de unir.
+Mientras el servidor está levantado, vigila `activities_live`. Cuando alguien se une a una actividad, el backend envía "Nueva persona en tu actividad" a las personas que ya estaban en esa actividad, nunca a quien se acaba de unir. Cuando alguien sale, envía "Alguien salió de tu actividad" a quienes se quedan en ella.
 
 - Al arrancar solo lee el estado actual; no envía nada por los participantes que ya existían.
 - Una actividad recién creada no notifica a nadie, porque solo tiene a su creador.
+- Si la última persona sale de una actividad, no se envía nada, porque no queda nadie a quien avisar.
 - Si el usuario no tiene dispositivos en `device_tokens`, no se envía nada.
 - Solo funciona mientras `npm start` esté corriendo.
 - Cada envío se registra en la terminal con el resultado (`enviados`, `fallidos`, `eliminados`).
