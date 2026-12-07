@@ -27,6 +27,8 @@ Cada archivo lo completa su responsable al terminar su tarea.
 
 Barra inferior con 5 tabs: **Inicio, Sugerencias, Descubre, Social, Perfil**.
 
+Figma (mockups): https://www.figma.com/design/dgSL4OC635xDxfrLcaIsSr/BreakU---Ariana-Pita?node-id=0-1
+
 | Pantalla | Descripción |
 |---|---|
 | Login | Inicio de sesión y registro con Firebase Authentication |
