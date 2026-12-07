@@ -1,4 +1,6 @@
-from pages.base_page import BasePage
+from selenium.webdriver.support import expected_conditions as EC
+
+from pages.base_page import BasePage, by_tag
 
 
 class LoginPage(BasePage):
@@ -18,7 +20,7 @@ class LoginPage(BasePage):
 
     def submit(self):
         self.hide_keyboard()
-        self.tap("login_submit")
+        self.wait.until(EC.element_to_be_clickable(by_tag("login_submit"))).click()
 
     def login(self, email, password):
         self.enter_email(email)
