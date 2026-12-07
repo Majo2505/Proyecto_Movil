@@ -10,6 +10,22 @@
 | `core/network/NetworkError.kt` | Convierte las excepciones de Ktor en `AppError` |
 | `core/network/RemoteApi.kt` | `GET https://dummyjson.com/quotes/random`, sin clave |
 
+## Cuándo se usa la API y cuándo la lista local
+
+La tarjeta **Frase del día** de Descubre depende del idioma que muestra la app (Perfil → Idioma, o el del sistema).
+
+| Idioma de la app | Situación | Qué se muestra |
+|---|---|---|
+| Inglés | La API responde | Frase de `dummyjson.com` |
+| Inglés | La petición está en curso | Frase local en inglés, que se reemplaza al llegar la respuesta |
+| Inglés | Sin internet, timeout o error HTTP | Frase local en inglés |
+| Cualquier otro (la app se ve en español) | Siempre | Frase local en español; no se llama a la API |
+
+- La frase local se elige según el día del año entre las 15 de `strings_discover.xml` (`discover/presentation/DailyQuotes.kt`).
+- La frase de la API es aleatoria, no fija por día. Se pide una vez y se conserva mientras viva `DiscoverViewModel`.
+- Si la petición falló y vuelve la conexión con la app abierta, se pide de nuevo.
+- El respaldo es silencioso: la tarjeta no tiene estado de carga, mensaje de error ni botón de reintento.
+
 ## Flujo
 
 ```
@@ -17,18 +33,22 @@ DiscoverScreen -> DiscoverViewModel -> GetDailyQuoteUseCase
   -> QuoteRepository -> RemoteApi -> Ktor
 ```
 
+`DiscoverScreen` avisa el idioma con `DiscoverEvent.OnLanguageShown`; el ViewModel solo pide la frase si es inglés.
+
 ## Errores
 
-| Situación | `AppError` | Texto |
-|---|---|---|
-| Sin red | `NoConnection` | `error_no_connection` |
-| Tarda más de 8 s | `Timeout` | `error_timeout` |
-| 401 o 403 | `Unauthorized` | `network_error_unauthorized` |
-| 404 | `NotFound` | `network_error_not_found` |
-| Otro código HTTP | `Server(code)` | `network_error_server` |
-| Cualquier otro | `Unknown` | `error_generic` |
+`QuoteRepositoryImpl` devuelve `Result<DailyQuote>` con el error ya convertido:
 
-Como solo falla la frase, el error se muestra en una tarjeta pequeña (`BreakUCard`) con el mensaje y un botón Reintentar, en lugar de `ErrorView`, que ocupa casi toda la pantalla. Los eventos siguen saliendo de Room.
+| Situación | `AppError` |
+|---|---|
+| Sin red | `NoConnection` |
+| Tarda más de 8 s | `Timeout` |
+| 401 o 403 | `Unauthorized` |
+| 404 | `NotFound` |
+| Otro código HTTP | `Server(code)` |
+| Cualquier otro | `Unknown` |
+
+Hoy ninguna pantalla muestra estos errores. Los textos `error_no_connection`, `error_timeout`, `error_generic` y `network_error_*` siguen en los XML, sin uso.
 
 ## Dependencias
 

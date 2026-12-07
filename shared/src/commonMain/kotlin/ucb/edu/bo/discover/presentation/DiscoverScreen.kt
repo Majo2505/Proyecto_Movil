@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +43,7 @@ import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
@@ -67,8 +68,11 @@ fun DiscoverScreen(
 
 @Composable
 fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
+    val isEnglish = Locale.current.language == "en"
+    LaunchedEffect(isEnglish) { onEvent(DiscoverEvent.OnLanguageShown(isEnglish)) }
+
     Column(Modifier.fillMaxSize().padding(horizontal = BreakUTheme.spacing.large)) {
-        ScreenTitle("BreakU")
+        BrandHeader()
         Text(
             stringResource(Res.string.discover_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -105,7 +109,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "quote") {
-                DailyQuoteSection(state, onRetry = { onEvent(DiscoverEvent.OnRetryQuote) })
+                DailyQuoteSection(state.quoteDay, state.remoteQuote.takeIf { isEnglish })
             }
             when {
                 state.isLoading -> item(key = "loading") { SkeletonList(count = 3) }

@@ -29,4 +29,5 @@
     <string name="home_mood_msg_focused">Make the most of your focus with study activities.</string>
     <string name="home_mood_msg_energetic">Make the most of your energy with active and physical activities.</string>
     <string name="home_mood_msg_social">Connect and share activities with your classmates.</string>
+    <string name="home_progress_used">used</string>
 </resources>

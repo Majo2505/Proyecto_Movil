@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="discover_quote_title">Frase del día (en inglés)</string>
+    <string name="discover_quote_title">Frase del día</string>
     <string name="discover_title">Eventos en la Universidad</string>
     <string name="discover_tab_today">Hoy</string>
     <string name="discover_tab_week">Esta semana</string>
@@ -38,4 +38,34 @@
     <string name="discover_event_place_games_room">Sala de juegos</string>
     <string name="discover_event_place_library">Biblioteca</string>
     <string name="discover_event_place_lab">Laboratorio 2</string>
+    <string name="discover_quote_01_text">No es que tengamos poco tiempo, sino que perdemos mucho.</string>
+    <string name="discover_quote_01_author">Séneca</string>
+    <string name="discover_quote_02_text">Tómate un respiro: la tierra que descansa da mejor cosecha.</string>
+    <string name="discover_quote_02_author">Ovidio</string>
+    <string name="discover_quote_03_text">Un viaje de mil millas empieza con un solo paso.</string>
+    <string name="discover_quote_03_author">Lao-Tsé</string>
+    <string name="discover_quote_04_text">Aprender sin pensar es inútil; pensar sin aprender, peligroso.</string>
+    <string name="discover_quote_04_author">Confucio</string>
+    <string name="discover_quote_05_text">Lo que hay que saber hacer se aprende haciéndolo.</string>
+    <string name="discover_quote_05_author">Aristóteles</string>
+    <string name="discover_quote_06_text">Caminante, no hay camino, se hace camino al andar.</string>
+    <string name="discover_quote_06_author">Antonio Machado</string>
+    <string name="discover_quote_07_text">El que lee mucho y anda mucho, ve mucho y sabe mucho.</string>
+    <string name="discover_quote_07_author">Miguel de Cervantes</string>
+    <string name="discover_quote_08_text">Quien enseña, aprende.</string>
+    <string name="discover_quote_08_author">Séneca</string>
+    <string name="discover_quote_09_text">Más vale hacerlo bien que decirlo bien.</string>
+    <string name="discover_quote_09_author">Benjamin Franklin</string>
+    <string name="discover_quote_10_text">Si no está bien, no lo hagas; si no es verdad, no lo digas.</string>
+    <string name="discover_quote_10_author">Marco Aurelio</string>
+    <string name="discover_quote_11_text">Nada grande se hace de un día para otro.</string>
+    <string name="discover_quote_11_author">Epicteto</string>
+    <string name="discover_quote_12_text">La suerte solo favorece a las mentes preparadas.</string>
+    <string name="discover_quote_12_author">Louis Pasteur</string>
+    <string name="discover_quote_13_text">Si he visto más lejos, es porque iba a hombros de gigantes.</string>
+    <string name="discover_quote_13_author">Isaac Newton</string>
+    <string name="discover_quote_14_text">Nada grande se ha logrado sin entusiasmo.</string>
+    <string name="discover_quote_14_author">Ralph Waldo Emerson</string>
+    <string name="discover_quote_15_text">Ser culto es el único modo de ser libre.</string>
+    <string name="discover_quote_15_author">José Martí</string>
 </resources>

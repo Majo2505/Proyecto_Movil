@@ -1,17 +1,14 @@
 
 package ucb.edu.bo.register.presentation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
@@ -26,8 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +41,7 @@ import ucb.edu.bo.core.designsystem.components.PrimaryButton
 import ucb.edu.bo.register.domain.RegisterValidationError
 import ucb.edu.bo.register.domain.validateRegistration
 import ucb.edu.bo.signin.domain.vo.Password
+import ucb.edu.bo.signin.presentation.AuthScaffold
 
 @Composable
 fun RegisterScreen(
@@ -85,38 +84,7 @@ fun RegisterScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = BreakUTheme.spacing.large,
-                vertical = BreakUTheme.spacing.large,
-            ),
-        verticalArrangement = Arrangement.spacedBy(
-            BreakUTheme.spacing.medium,
-            Alignment.CenterVertically,
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "BreakU",
-            style = MaterialTheme.typography.headlineLarge,
-            color = BreakUTheme.colors.primary,
-            textAlign = TextAlign.Center,
-        )
-
-        Text(
-            text = stringResource(Res.string.register_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = BreakUTheme.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(
-                bottom = BreakUTheme.spacing.medium,
-            ),
-        )
-
+    AuthScaffold(tagline = stringResource(Res.string.register_subtitle)) { style ->
         OutlinedTextField(
             value = state.email,
             onValueChange = {
@@ -125,6 +93,9 @@ fun RegisterScreen(
             },
             label = {
                 Text(stringResource(Res.string.signin_email_label))
+            },
+            leadingIcon = {
+                Icon(Icons.Filled.Email, contentDescription = null)
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email,
@@ -145,6 +116,9 @@ fun RegisterScreen(
             },
             label = {
                 Text(stringResource(Res.string.signin_password_label))
+            },
+            leadingIcon = {
+                Icon(Icons.Filled.Lock, contentDescription = null)
             },
             trailingIcon = {
                 IconButton(
@@ -196,6 +170,9 @@ fun RegisterScreen(
                         Res.string.register_confirm_password
                     )
                 )
+            },
+            leadingIcon = {
+                Icon(Icons.Filled.Lock, contentDescription = null)
             },
             trailingIcon = {
                 IconButton(
@@ -277,7 +254,12 @@ fun RegisterScreen(
             ),
             onClick = submit,
             enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .padding(top = BreakUTheme.spacing.small)
+                .shadow(
+                    if (state.isLoading) 0.dp else style.buttonElevation,
+                    RoundedCornerShape(BreakUTheme.radius.medium),
+                ),
         )
 
         TextButton(

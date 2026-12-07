@@ -27,7 +27,7 @@ import proyecto.shared.generated.resources.profile_account
 import proyecto.shared.generated.resources.profile_logout_confirm_title
 import proyecto.shared.generated.resources.profile_logout_confirm_message
 import ucb.edu.bo.core.designsystem.components.SectionHeader
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,6 +87,18 @@ import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.localization.AppLanguage
+import ucb.edu.bo.core.designsystem.HighContrastBreakUColors
+import ucb.edu.bo.core.designsystem.palette
+import ucb.edu.bo.core.domain.Category
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+
+private const val LargeFontScale = 1.3f
 
 @Composable
 fun ProfileScreen(
@@ -120,7 +132,14 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
             .padding(bottom = BreakUTheme.spacing.extraLarge),
         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
     ) {
-        ScreenTitle(stringResource(Res.string.profile_title))
+        BrandHeader()
+
+        Text(
+            stringResource(Res.string.profile_title),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         ProfileIdentityCard(state)
 
@@ -136,11 +155,7 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
             ) {
-                Icon(
-                    Icons.Filled.CalendarMonth,
-                    contentDescription = null,
-                    tint = BreakUTheme.colors.primary,
-                )
+                RowIcon(Icons.Filled.CalendarMonth, Category.ESTUDIO)
 
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -171,13 +186,9 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+                horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
             ) {
-                Icon(
-                    Icons.Filled.Notifications,
-                    contentDescription = null,
-                    tint = BreakUTheme.colors.primary,
-                )
+                RowIcon(Icons.Filled.Notifications, Category.SOCIAL)
 
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -239,6 +250,12 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
 
         SectionHeader(stringResource(Res.string.profile_account))
 
+        val logoutColor = if (BreakUTheme.colors == HighContrastBreakUColors) {
+            BreakUTheme.colors.onBackground
+        } else {
+            BreakUTheme.colors.error
+        }
+
         OutlinedButton(
             onClick = { showLogoutDialog = true },
             enabled = !state.isLoading,
@@ -247,9 +264,9 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
                 .heightIn(min = 48.dp)
                 .testTag("profile_logout"),
             shape = RoundedCornerShape(BreakUTheme.radius.medium),
-            border = BorderStroke(1.dp, BreakUTheme.colors.error),
+            border = BorderStroke(1.dp, logoutColor),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = BreakUTheme.colors.error,
+                contentColor = logoutColor,
             ),
         ) {
             Text(
@@ -317,9 +334,17 @@ private fun ProfileIdentityCard(state: ProfileState) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
         ) {
+            val ringColor = if (BreakUTheme.colors == HighContrastBreakUColors) {
+                BreakUTheme.colors.onBackground
+            } else {
+                Category.SOCIAL.palette.accent
+            }
+
             Box(
                 modifier = Modifier
-                    .size(80.dp)
+                    .size(88.dp)
+                    .border(3.dp, ringColor, CircleShape)
+                    .padding(BreakUTheme.spacing.extraSmall + 2.dp)
                     .clip(CircleShape)
                     .background(BreakUTheme.colors.primaryContainer),
                 contentAlignment = Alignment.Center,
@@ -358,13 +383,61 @@ private fun ProfileIdentityCard(state: ProfileState) {
             }
 
             if (state.email != null) {
-                Text(
-                    stringResource(Res.string.profile_signed_in),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = BreakUTheme.colors.primary,
-                )
+                SignedInStatus()
             }
         }
+    }
+}
+
+private data class AccentColors(
+    val container: Color,
+    val content: Color,
+    val border: Color,
+)
+
+@Composable
+private fun accentColors(category: Category): AccentColors {
+    val colors = BreakUTheme.colors
+    val palette = category.palette
+    return if (colors == HighContrastBreakUColors) {
+        AccentColors(colors.background, colors.onBackground, colors.outline)
+    } else {
+        AccentColors(palette.iconContainer, palette.onContainer, Color.Transparent)
+    }
+}
+
+@Composable
+private fun RowIcon(icon: ImageVector, category: Category) {
+    val colors = accentColors(category)
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .background(colors.container, CircleShape)
+            .border(1.dp, colors.border, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.content, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun SignedInStatus() {
+    val colors = accentColors(Category.ENERGIA)
+    val shape = RoundedCornerShape(BreakUTheme.radius.pill)
+    Row(
+        modifier = Modifier
+            .background(colors.container, shape)
+            .border(1.dp, colors.border, shape)
+            .padding(horizontal = BreakUTheme.spacing.medium, vertical = BreakUTheme.spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
+    ) {
+        Box(Modifier.size(8.dp).background(colors.content, CircleShape))
+        Text(
+            stringResource(Res.string.profile_signed_in),
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.content,
+        )
     }
 }
 
@@ -382,9 +455,11 @@ private fun ThemeSelector(
             style = MaterialTheme.typography.titleMedium,
         )
 
-        DsThemeMode.entries.chunked(2).forEach { modes ->
+        val perRow = if (LocalDensity.current.fontScale > LargeFontScale) 2 else DsThemeMode.entries.size
+
+        DsThemeMode.entries.chunked(perRow).forEach { modes ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
             ) {
                 modes.forEach { mode ->
@@ -394,7 +469,7 @@ private fun ThemeSelector(
                         onClick = {
                             if (mode != selected) onSelect(mode)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
@@ -442,7 +517,7 @@ private fun ThemeOption(
         ),
     ) {
         Column(
-            modifier = Modifier.padding(BreakUTheme.spacing.small),
+            modifier = Modifier.padding(horizontal = BreakUTheme.spacing.extraSmall, vertical = BreakUTheme.spacing.small),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
         ) {
@@ -458,7 +533,7 @@ private fun ThemeOption(
 
             Text(
                 mode.label(),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (selected)
                     BreakUTheme.colors.onPrimaryContainer
                 else

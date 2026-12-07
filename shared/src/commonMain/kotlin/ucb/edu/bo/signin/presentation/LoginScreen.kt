@@ -4,19 +4,15 @@ package ucb.edu.bo.signin.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
@@ -53,7 +50,8 @@ import proyecto.shared.generated.resources.signin_password_label
 import proyecto.shared.generated.resources.signin_show_password
 import proyecto.shared.generated.resources.signin_submit_button
 import proyecto.shared.generated.resources.signin_submit_loading
-import proyecto.shared.generated.resources.signin_subtitle
+import proyecto.shared.generated.resources.signin_tagline
+import proyecto.shared.generated.resources.signin_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
@@ -95,37 +93,12 @@ fun LoginContent(
         onEvent(SignInEvent.OnSubmit)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .consumeWindowInsets(WindowInsets.navigationBars)
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = BreakUTheme.spacing.large,
-                vertical = BreakUTheme.spacing.large,
-            ),
-        verticalArrangement = Arrangement.spacedBy(
-            BreakUTheme.spacing.medium,
-            Alignment.CenterVertically,
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    AuthScaffold(tagline = stringResource(Res.string.signin_tagline)) { style ->
         Text(
-            "BreakU",
-            style = MaterialTheme.typography.headlineLarge,
-            color = BreakUTheme.colors.primary,
-            textAlign = TextAlign.Center,
-        )
-
-        Text(
-            stringResource(Res.string.signin_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = BreakUTheme.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(
-                bottom = BreakUTheme.spacing.medium,
-            ),
+            stringResource(Res.string.signin_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = BreakUTheme.colors.onSurface,
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Column(
@@ -140,6 +113,9 @@ fun LoginContent(
                 },
                 label = {
                     Text(stringResource(Res.string.signin_email_label))
+                },
+                leadingIcon = {
+                    Icon(Icons.Filled.Email, contentDescription = null)
                 },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
@@ -172,6 +148,9 @@ fun LoginContent(
                     Text(
                         stringResource(Res.string.signin_password_label)
                     )
+                },
+                leadingIcon = {
+                    Icon(Icons.Filled.Lock, contentDescription = null)
                 },
                 trailingIcon = {
                     IconButton(
@@ -232,7 +211,12 @@ fun LoginContent(
                 ),
                 onClick = submit,
                 enabled = !state.isLoading,
-                modifier = Modifier.testTag("login_submit"),
+                modifier = Modifier
+                    .testTag("login_submit")
+                    .shadow(
+                        if (state.isLoading) 0.dp else style.buttonElevation,
+                        RoundedCornerShape(BreakUTheme.radius.medium),
+                    ),
             )
 
             if (state.isLoading) {

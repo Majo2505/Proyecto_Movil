@@ -7,6 +7,6 @@ class AndroidLocalTimeProvider : LocalTimeProvider {
         val calendar = Calendar.getInstance()
         val dayOfWeek = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1
         val minuteOfDay = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
-        return LocalMoment(dayOfWeek, minuteOfDay)
+        return LocalMoment(dayOfWeek, minuteOfDay, calendar.get(Calendar.DAY_OF_YEAR))
     }
 }
