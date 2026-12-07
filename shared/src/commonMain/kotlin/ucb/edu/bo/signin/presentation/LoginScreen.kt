@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +46,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
@@ -67,8 +75,11 @@ import proyecto.shared.generated.resources.signin_submit_button
 import proyecto.shared.generated.resources.signin_submit_loading
 import proyecto.shared.generated.resources.signin_tagline
 import proyecto.shared.generated.resources.signin_title
+import ucb.edu.bo.core.designsystem.BreakUColors
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.DarkBreakUColors
 import ucb.edu.bo.core.designsystem.DsThemeMode
+import ucb.edu.bo.core.designsystem.HighContrastBreakUColors
 import ucb.edu.bo.core.designsystem.components.BreakULogo
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
@@ -105,6 +116,8 @@ fun LoginContent(
 
     val focusManager = LocalFocusManager.current
 
+    val style = loginStyle(BreakUTheme.colors)
+
     val submit = {
         focusManager.clearFocus()
         onEvent(SignInEvent.OnSubmit)
@@ -125,13 +138,15 @@ fun LoginContent(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(-SheetOverlap),
         ) {
-            BrandBand(minHeight = bandHeight)
+            BrandBand(style = style, minHeight = bandHeight)
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = sheetHeight)
+                    .shadow(style.sheetElevation, SheetShape)
                     .background(BreakUTheme.colors.surface, SheetShape)
+                    .outline(style.border, SheetShape)
                     .padding(BreakUTheme.spacing.extraLarge),
                 verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -253,7 +268,12 @@ fun LoginContent(
                         ),
                         onClick = submit,
                         enabled = !state.isLoading,
-                        modifier = Modifier.testTag("login_submit"),
+                        modifier = Modifier
+                            .testTag("login_submit")
+                            .shadow(
+                                if (state.isLoading) 0.dp else style.buttonElevation,
+                                RoundedCornerShape(BreakUTheme.radius.medium),
+                            ),
                     )
 
                     if (state.isLoading) {
@@ -285,18 +305,68 @@ fun LoginContent(
     }
 }
 
-@Composable
-private fun BrandBand(minHeight: Dp) {
-    val bandColor = BreakUTheme.colors.primary
+private data class LoginStyle(
+    val band: Color,
+    val bandMode: DsThemeMode,
+    val decoration: Color?,
+    val border: Color?,
+    val sheetElevation: Dp,
+    val buttonElevation: Dp,
+)
 
+private fun loginStyle(colors: BreakUColors): LoginStyle = when (colors) {
+    HighContrastBreakUColors -> LoginStyle(
+        band = colors.background,
+        bandMode = DsThemeMode.HIGH_CONTRAST,
+        decoration = null,
+        border = colors.outline,
+        sheetElevation = 0.dp,
+        buttonElevation = 0.dp,
+    )
+    DarkBreakUColors -> LoginStyle(
+        band = colors.onPrimary,
+        bandMode = DsThemeMode.DARK,
+        decoration = colors.social.accent,
+        border = null,
+        sheetElevation = 0.dp,
+        buttonElevation = 0.dp,
+    )
+    else -> LoginStyle(
+        band = colors.primary,
+        bandMode = DsThemeMode.DARK,
+        decoration = colors.social.accent,
+        border = null,
+        sheetElevation = 12.dp,
+        buttonElevation = 6.dp,
+    )
+}
+
+private fun Modifier.outline(color: Color?, shape: Shape): Modifier =
+    if (color == null) this else border(1.dp, color, shape)
+
+private fun Modifier.decorationCircles(color: Color?): Modifier =
+    if (color == null) {
+        this
+    } else {
+        clipToBounds().drawBehind {
+            val soft = color.copy(alpha = DecorationAlpha)
+            drawCircle(soft, radius = 72.dp.toPx(), center = Offset(size.width, 0f))
+            drawCircle(soft, radius = 56.dp.toPx(), center = Offset(0f, size.height - SheetOverlap.toPx()))
+        }
+    }
+
+@Composable
+private fun BrandBand(style: LoginStyle, minHeight: Dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = minHeight)
-            .background(bandColor),
+            .background(style.band)
+            .decorationCircles(style.decoration)
+            .outline(style.border, RectangleShape),
         contentAlignment = Alignment.Center,
     ) {
-        BreakUTheme(DsThemeMode.DARK) {
+        BreakUTheme(style.bandMode) {
             LoginHeader()
         }
     }
@@ -334,6 +404,8 @@ private fun LoginHeader() {
 private const val HeaderEnterMillis = 450
 
 private const val BandFraction = 0.37f
+
+private const val DecorationAlpha = 0.16f
 
 private val HeaderMarkSize = 64.dp
 
