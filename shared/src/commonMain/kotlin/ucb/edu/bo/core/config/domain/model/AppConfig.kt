@@ -2,18 +2,12 @@ package ucb.edu.bo.core.config.domain.model
 
 import ucb.edu.bo.core.domain.Category
 
-/**
- * Modelo de configuración remota para personalizar la experiencia en BreakU.
- */
 data class AppConfig(
     val mensajeBienvenida: String = DEFAULT_MENSAJE_BIENVENIDA,
     val mostrarPromo: Boolean = DEFAULT_MOSTRAR_PROMO,
     val maxSugerenciasHome: Int = DEFAULT_MAX_SUGERENCIAS_HOME,
     val categoriaDestacada: String = DEFAULT_CATEGORIA_DESTACADA,
 ) {
-    /**
-     * Devuelve la categoría validada existente en la app o null si no existe.
-     */
     val categoryDestacadaEnum: Category?
         get() = Category.entries.firstOrNull { it.name.equals(categoriaDestacada, ignoreCase = true) }
 
@@ -35,7 +29,7 @@ data class AppConfig(
             val promo = mostrarPromo ?: DEFAULT_MOSTRAR_PROMO
             val maxSugerencias = when {
                 maxSugerenciasHome == null || maxSugerenciasHome <= 0 -> DEFAULT_MAX_SUGERENCIAS_HOME
-                maxSugerenciasHome > 20 -> 20 // Límite superior razonable
+                maxSugerenciasHome > 20 -> 20
                 else -> maxSugerenciasHome
             }
             val catClean = categoriaDestacada?.trim()?.uppercase()
