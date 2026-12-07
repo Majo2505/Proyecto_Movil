@@ -6,18 +6,22 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
@@ -58,8 +63,10 @@ import proyecto.shared.generated.resources.signin_password_label
 import proyecto.shared.generated.resources.signin_show_password
 import proyecto.shared.generated.resources.signin_submit_button
 import proyecto.shared.generated.resources.signin_submit_loading
-import proyecto.shared.generated.resources.signin_subtitle
+import proyecto.shared.generated.resources.signin_tagline
+import proyecto.shared.generated.resources.signin_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.components.BreakULogo
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
@@ -101,154 +108,188 @@ fun LoginContent(
         onEvent(SignInEvent.OnSubmit)
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .consumeWindowInsets(WindowInsets.navigationBars)
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = BreakUTheme.spacing.large,
-                vertical = BreakUTheme.spacing.large,
-            ),
-        verticalArrangement = Arrangement.spacedBy(
-            BreakUTheme.spacing.medium,
-            Alignment.CenterVertically,
-        ),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .imePadding(),
     ) {
-        LoginHeader()
+        val bandHeight = maxHeight * BandFraction
+        val sheetHeight = maxHeight - bandHeight + SheetOverlap
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(
-                BreakUTheme.spacing.extraSmall,
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(-SheetOverlap),
         ) {
-            OutlinedTextField(
-                value = state.email,
-                onValueChange = {
-                    onEvent(SignInEvent.OnEmailChange(it))
-                },
-                label = {
-                    Text(stringResource(Res.string.signin_email_label))
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next,
-                ),
-                singleLine = true,
-                enabled = !state.isLoading,
-                isError = state.errorField == SignInField.EMAIL,
+            BrandBand(minHeight = bandHeight)
+
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("login_email"),
-            )
+                    .heightIn(min = sheetHeight)
+                    .background(BreakUTheme.colors.surface, SheetShape)
+                    .padding(BreakUTheme.spacing.extraLarge),
+                verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(Res.string.signin_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = BreakUTheme.colors.onSurface,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-            if (state.errorField == SignInField.EMAIL) {
-                LoginError(state.error)
-            }
-        }
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(
-                BreakUTheme.spacing.extraSmall,
-            ),
-        ) {
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = {
-                    onEvent(SignInEvent.OnPasswordChange(it))
-                },
-                label = {
-                    Text(
-                        stringResource(Res.string.signin_password_label)
-                    )
-                },
-                trailingIcon = {
-                    IconButton(
-                        onClick = {
-                            passwordVisible = !passwordVisible
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(
+                        BreakUTheme.spacing.extraSmall,
+                    ),
+                ) {
+                    OutlinedTextField(
+                        value = state.email,
+                        onValueChange = {
+                            onEvent(SignInEvent.OnEmailChange(it))
                         },
-                        modifier = Modifier.testTag("login_toggle_password"),
-                    ) {
-                        Icon(
-                            imageVector = if (passwordVisible)
-                                Icons.Filled.VisibilityOff
+                        label = {
+                            Text(stringResource(Res.string.signin_email_label))
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next,
+                        ),
+                        singleLine = true,
+                        enabled = !state.isLoading,
+                        isError = state.errorField == SignInField.EMAIL,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("login_email"),
+                    )
+
+                    if (state.errorField == SignInField.EMAIL) {
+                        LoginError(state.error)
+                    }
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(
+                        BreakUTheme.spacing.extraSmall,
+                    ),
+                ) {
+                    OutlinedTextField(
+                        value = state.password,
+                        onValueChange = {
+                            onEvent(SignInEvent.OnPasswordChange(it))
+                        },
+                        label = {
+                            Text(
+                                stringResource(Res.string.signin_password_label)
+                            )
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    passwordVisible = !passwordVisible
+                                },
+                                modifier = Modifier.testTag("login_toggle_password"),
+                            ) {
+                                Icon(
+                                    imageVector = if (passwordVisible)
+                                        Icons.Filled.VisibilityOff
+                                    else
+                                        Icons.Filled.Visibility,
+                                    contentDescription = stringResource(
+                                        if (passwordVisible)
+                                            Res.string.signin_hide_password
+                                        else
+                                            Res.string.signin_show_password,
+                                    ),
+                                )
+                            }
+                        },
+                        visualTransformation = if (passwordVisible)
+                            VisualTransformation.None
+                        else
+                            PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { submit() },
+                        ),
+                        singleLine = true,
+                        enabled = !state.isLoading,
+                        isError = state.errorField == SignInField.PASSWORD,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("login_password"),
+                    )
+
+                    if (state.errorField != SignInField.EMAIL) {
+                        LoginError(state.error)
+                    }
+                }
+
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = BreakUTheme.spacing.small),
+                ) {
+                    PrimaryButton(
+                        text = stringResource(
+                            if (state.isLoading)
+                                Res.string.signin_submit_loading
                             else
-                                Icons.Filled.Visibility,
-                            contentDescription = stringResource(
-                                if (passwordVisible)
-                                    Res.string.signin_hide_password
-                                else
-                                    Res.string.signin_show_password,
-                            ),
+                                Res.string.signin_submit_button,
+                        ),
+                        onClick = submit,
+                        enabled = !state.isLoading,
+                        modifier = Modifier.testTag("login_submit"),
+                    )
+
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .padding(start = BreakUTheme.spacing.large)
+                                .size(20.dp),
+                            color = BreakUTheme.colors.primary,
+                            strokeWidth = 2.dp,
                         )
                     }
-                },
-                visualTransformation = if (passwordVisible)
-                    VisualTransformation.None
-                else
-                    PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { submit() },
-                ),
-                singleLine = true,
-                enabled = !state.isLoading,
-                isError = state.errorField == SignInField.PASSWORD,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("login_password"),
-            )
+                }
 
-            if (state.errorField != SignInField.EMAIL) {
-                LoginError(state.error)
+                TextButton(
+                    onClick = onNavigateToRegister,
+                    enabled = !state.isLoading,
+                ) {
+                    Text(
+                        text = stringResource(
+                            Res.string.register_go_to_register,
+                        ),
+                        color = BreakUTheme.colors.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
+    }
+}
 
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(top = BreakUTheme.spacing.small),
-        ) {
-            PrimaryButton(
-                text = stringResource(
-                    if (state.isLoading)
-                        Res.string.signin_submit_loading
-                    else
-                        Res.string.signin_submit_button,
-                ),
-                onClick = submit,
-                enabled = !state.isLoading,
-                modifier = Modifier.testTag("login_submit"),
-            )
+@Composable
+private fun BrandBand(minHeight: Dp) {
+    val bandColor = BreakUTheme.colors.primary
 
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = BreakUTheme.spacing.large)
-                        .size(20.dp),
-                    color = BreakUTheme.colors.primary,
-                    strokeWidth = 2.dp,
-                )
-            }
-        }
-
-        TextButton(
-            onClick = onNavigateToRegister,
-            enabled = !state.isLoading,
-        ) {
-            Text(
-                text = stringResource(
-                    Res.string.register_go_to_register,
-                ),
-                color = BreakUTheme.colors.primary,
-                textAlign = TextAlign.Center,
-            )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = minHeight)
+            .background(bandColor),
+        contentAlignment = Alignment.Center,
+    ) {
+        BreakUTheme(DsThemeMode.DARK) {
+            LoginHeader()
         }
     }
 }
@@ -265,16 +306,17 @@ private fun LoginHeader() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = BreakUTheme.spacing.extraLarge),
-            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.large),
+                .padding(BreakUTheme.spacing.extraLarge)
+                .padding(bottom = SheetOverlap),
+            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BreakULogo(modifier = Modifier.fillMaxWidth(), markSize = HeaderMarkSize)
 
             Text(
-                stringResource(Res.string.signin_subtitle),
+                stringResource(Res.string.signin_tagline),
                 style = MaterialTheme.typography.bodyLarge,
-                color = BreakUTheme.colors.onSurfaceVariant,
+                color = BreakUTheme.colors.onBackground,
                 textAlign = TextAlign.Center,
             )
         }
@@ -283,7 +325,13 @@ private fun LoginHeader() {
 
 private const val HeaderEnterMillis = 450
 
+private const val BandFraction = 0.37f
+
 private val HeaderMarkSize = 64.dp
+
+private val SheetOverlap = 26.dp
+
+private val SheetShape = RoundedCornerShape(topStart = SheetOverlap, topEnd = SheetOverlap)
 
 @Composable
 private fun LoginError(message: String?) {
