@@ -47,4 +47,6 @@
     <string name="suggestions_other_section">Other activities</string>
     <string name="suggestions_recommended_badge">Recommended</string>
     <string name="suggestions_mood_card_title">Recommendations based on your mood (%1$s)</string>
+    <string name="suggestions_time_label">Available time</string>
+    <string name="suggestions_category_label">What do you feel like</string>
 </resources>

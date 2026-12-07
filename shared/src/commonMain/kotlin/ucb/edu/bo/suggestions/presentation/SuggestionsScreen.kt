@@ -50,7 +50,9 @@ import proyecto.shared.generated.resources.mood_energetic
 import proyecto.shared.generated.resources.mood_focused
 import proyecto.shared.generated.resources.mood_social
 import proyecto.shared.generated.resources.mood_tired
-import proyecto.shared.generated.resources.suggestions_duration_filter
+import proyecto.shared.generated.resources.designsystem_duration_minutes
+import proyecto.shared.generated.resources.suggestions_category_label
+import proyecto.shared.generated.resources.suggestions_time_label
 import proyecto.shared.generated.resources.suggestions_empty
 import proyecto.shared.generated.resources.suggestions_error_load
 import proyecto.shared.generated.resources.suggestions_mood_card_title
@@ -65,7 +67,9 @@ import proyecto.shared.generated.resources.suggestions_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.components.BreakUCard
-import ucb.edu.bo.core.designsystem.components.CategoryChip
+import ucb.edu.bo.core.designsystem.components.BreakUFilterChip
+import ucb.edu.bo.core.designsystem.components.icon
+import ucb.edu.bo.core.designsystem.components.label
 import ucb.edu.bo.core.designsystem.components.CategoryIcon
 import ucb.edu.bo.core.designsystem.components.CategoryTag
 import ucb.edu.bo.core.designsystem.components.DurationLabel
@@ -124,7 +128,76 @@ fun SuggestionsScreen(
 
 @Composable
 fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    val visible = state.visible
+    val hasMoodPersonalization = state.currentMood != null && state.category == null
+    val targetCategory = state.currentMood?.category
+    val recommended = if (hasMoodPersonalization && targetCategory != null) {
+        visible.filter { it.category == targetCategory }
+    } else {
+        emptyList()
+    }
+    val others = if (hasMoodPersonalization && targetCategory != null) {
+        visible.filter { it.category != targetCategory }
+    } else {
+        visible
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.large),
+        contentPadding = PaddingValues(
+            start = BreakUTheme.spacing.large,
+            end = BreakUTheme.spacing.large,
+            bottom = BreakUTheme.spacing.extraLarge,
+        ),
+    ) {
+        item(key = "header") {
+            SuggestionsHeader(state, onEvent)
+        }
+        when {
+            state.isLoading -> item { LoadingView() }
+            state.error != null -> item {
+                val errorMessage = when (state.error) {
+                    "ERROR_LOAD_SUGGESTIONS", "No se pudieron cargar las sugerencias" -> stringResource(Res.string.suggestions_error_load)
+                    else -> state.error
+                }
+                ErrorView(errorMessage, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
+            }
+            state.all.isEmpty() -> item {
+                EmptyView(stringResource(Res.string.suggestions_empty), actionText = stringResource(Res.string.suggestions_refresh)) {
+                    onEvent(SuggestionsEvent.OnRetry)
+                }
+            }
+            visible.isEmpty() -> item { EmptyView(stringResource(Res.string.suggestions_no_results)) }
+            else -> {
+                if (recommended.isNotEmpty()) {
+                    item {
+                        SectionHeader(stringResource(Res.string.suggestions_recommended_section))
+                    }
+                    items(recommended, key = { "rec_${it.id}" }) { s ->
+                        SuggestionCard(s.localized(), isRecommended = true, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
+                    }
+                }
+
+                if (others.isNotEmpty()) {
+                    if (recommended.isNotEmpty()) {
+                        item {
+                            SectionHeader(stringResource(Res.string.suggestions_other_section))
+                        }
+                    }
+                    items(others, key = { "other_${it.id}" }) { s ->
+                        val isRec = state.currentMood != null && s.category == targetCategory
+                        SuggestionCard(s.localized(), isRecommended = isRec, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionsHeader(state: SuggestionsState, onEvent: (SuggestionsEvent) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             BrandHeader()
             IconButton(onClick = { onEvent(SuggestionsEvent.OnSearchClick) }, modifier = Modifier.align(Alignment.CenterEnd)) {
@@ -135,92 +208,47 @@ fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> U
             stringResource(Res.string.suggestions_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = BreakUTheme.spacing.medium),
         )
         if (state.isOffline) OfflineBanner()
 
         if (state.currentMood != null) {
             SuggestionsMoodCard(mood = state.currentMood)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(BreakUTheme.spacing.small))
         }
 
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterLabel(stringResource(Res.string.suggestions_time_label))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
             items(DurationFilters) { minutes ->
-                CategoryChip(
-                    category = Category.ESTUDIO,
+                BreakUFilterChip(
+                    label = stringResource(Res.string.designsystem_duration_minutes, minutes),
                     selected = state.maxMinutes == minutes,
                     onClick = { onEvent(SuggestionsEvent.OnDurationClick(minutes)) },
-                    label = stringResource(Res.string.suggestions_duration_filter, minutes),
                 )
             }
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        FilterLabel(stringResource(Res.string.suggestions_category_label))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
             items(Category.entries) { category ->
-                CategoryChip(
-                    category = category,
+                BreakUFilterChip(
+                    label = category.label,
                     selected = state.category == category,
                     onClick = { onEvent(SuggestionsEvent.OnCategoryClick(category)) },
+                    icon = category.icon,
+                    category = category,
                 )
-            }
-        }
-
-        val visible = state.visible
-        when {
-            state.isLoading -> LoadingView()
-            state.error != null -> {
-                val errorMessage = when (state.error) {
-                    "ERROR_LOAD_SUGGESTIONS", "No se pudieron cargar las sugerencias" -> stringResource(Res.string.suggestions_error_load)
-                    else -> state.error
-                }
-                ErrorView(errorMessage, onRetry = { onEvent(SuggestionsEvent.OnRetry) })
-            }
-            state.all.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_empty), actionText = stringResource(Res.string.suggestions_refresh)) {
-                onEvent(SuggestionsEvent.OnRetry)
-            }
-            visible.isEmpty() -> EmptyView(stringResource(Res.string.suggestions_no_results))
-            else -> {
-                val hasMoodPersonalization = state.currentMood != null && state.category == null
-                val targetCategory = state.currentMood?.category
-                val recommended = if (hasMoodPersonalization && targetCategory != null) {
-                    visible.filter { it.category == targetCategory }
-                } else {
-                    emptyList()
-                }
-                val others = if (hasMoodPersonalization && targetCategory != null) {
-                    visible.filter { it.category != targetCategory }
-                } else {
-                    visible
-                }
-
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                ) {
-                    if (recommended.isNotEmpty()) {
-                        item {
-                            SectionHeader(stringResource(Res.string.suggestions_recommended_section))
-                        }
-                        items(recommended, key = { "rec_${it.id}" }) { s ->
-                            SuggestionCard(s.localized(), isRecommended = true, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
-                        }
-                    }
-
-                    if (others.isNotEmpty()) {
-                        if (recommended.isNotEmpty()) {
-                            item {
-                                SectionHeader(stringResource(Res.string.suggestions_other_section))
-                            }
-                        }
-                        items(others, key = { "other_${it.id}" }) { s ->
-                            val isRec = state.currentMood != null && s.category == targetCategory
-                            SuggestionCard(s.localized(), isRecommended = isRec, onStart = { onEvent(SuggestionsEvent.OnStartClick(s.id)) })
-                        }
-                    }
-                }
             }
         }
     }
+}
+
+@Composable
+private fun FilterLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = BreakUTheme.spacing.small, bottom = BreakUTheme.spacing.extraSmall),
+    )
 }
 
 @Composable
