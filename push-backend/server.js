@@ -4,11 +4,17 @@ const express = require("express");
 const { initializeApp, cert, applicationDefault } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
+const { participantsByActivity, findNewJoins, userIdFromKey } = require("./join-watcher");
 
 const KEY_PATH = path.join(__dirname, "serviceAccountKey.json");
 const DATABASE_URL =
   process.env.DATABASE_URL || "https://breaku-ucb-default-rtdb.firebaseio.com";
 const CHANNEL_ID = "notificaciones_generales";
+const JOIN_NOTIFICATION = {
+  titulo: "Nueva persona en tu actividad",
+  contenido: "Alguien se unió a tu actividad social",
+  icono: "ic_dialog_info",
+};
 const INVALID_TOKEN_CODES = [
   "messaging/registration-token-not-registered",
   "messaging/invalid-registration-token",
@@ -113,7 +119,43 @@ app.post("/send-to-user", async (req, res) => {
   }
 });
 
+async function notifyRecipient(activityId, key) {
+  const userId = userIdFromKey(key);
+  if (!userId) {
+    return;
+  }
+  const tokens = await readTokens(userId);
+  if (tokens.length === 0) {
+    return;
+  }
+  const result = await deliver(tokens, JOIN_NOTIFICATION);
+  console.log("Actividad " + activityId + " -> " + userId + ": " + JSON.stringify(result));
+}
+
+function watchActivityJoins() {
+  let previous = null;
+  db.ref("activities_live").on(
+    "value",
+    async (snapshot) => {
+      const current = participantsByActivity(snapshot.val());
+      const joins = previous ? findNewJoins(previous, current) : [];
+      previous = current;
+      for (const { activityId, recipients } of joins) {
+        for (const key of recipients) {
+          try {
+            await notifyRecipient(activityId, key);
+          } catch (error) {
+            console.error(error.message);
+          }
+        }
+      }
+    },
+    (error) => console.error(error.message),
+  );
+}
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("Backend de push escuchando en http://localhost:" + PORT);
+  watchActivityJoins();
 });

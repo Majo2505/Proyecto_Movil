@@ -96,6 +96,16 @@ Alguien se unió a una actividad social:
 }
 ```
 
+## Aviso automático al unirse a una actividad
+
+Mientras el servidor está levantado, vigila `activities_live`. Cuando alguien se une a una actividad, el backend envía "Nueva persona en tu actividad" a las personas que ya estaban en esa actividad, nunca a quien se acaba de unir.
+
+- Al arrancar solo lee el estado actual; no envía nada por los participantes que ya existían.
+- Una actividad recién creada no notifica a nadie, porque solo tiene a su creador.
+- Si el usuario no tiene dispositivos en `device_tokens`, no se envía nada.
+- Solo funciona mientras `npm start` esté corriendo.
+- Cada envío se registra en la terminal con el resultado (`enviados`, `fallidos`, `eliminados`).
+
 ## Datos iniciales de Firestore (seed)
 
 Crea en Firestore los documentos de Sugerencias, Lugares, Descubre y Social con los mismos ids que usa la app (`suggestions`, `places`, `events`, `activities`). Cada colección tiene una versión (`updatedAt`): solo se escriben los documentos que faltan o que tienen una versión más vieja, así que se puede correr varias veces. Los eventos van en la versión 2 (con `description` e `imageUrl`).
