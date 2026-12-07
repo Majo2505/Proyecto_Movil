@@ -26,6 +26,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -154,6 +156,9 @@ fun LoginContent(
                         label = {
                             Text(stringResource(Res.string.signin_email_label))
                         },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Email, contentDescription = null)
+                        },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next,
@@ -185,6 +190,9 @@ fun LoginContent(
                             Text(
                                 stringResource(Res.string.signin_password_label)
                             )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Filled.Lock, contentDescription = null)
                         },
                         trailingIcon = {
                             IconButton(
