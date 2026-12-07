@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -67,6 +68,9 @@ fun DiscoverScreen(
 
 @Composable
 fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
+    val isEnglish = Locale.current.language == "en"
+    LaunchedEffect(isEnglish) { onEvent(DiscoverEvent.OnLanguageShown(isEnglish)) }
+
     Column(Modifier.fillMaxSize().padding(horizontal = BreakUTheme.spacing.large)) {
         BrandHeader()
         Text(
@@ -105,7 +109,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "quote") {
-                DailyQuoteSection(state.quoteDay)
+                DailyQuoteSection(state.quoteDay, state.remoteQuote.takeIf { isEnglish })
             }
             when {
                 state.isLoading -> item(key = "loading") { SkeletonList(count = 3) }

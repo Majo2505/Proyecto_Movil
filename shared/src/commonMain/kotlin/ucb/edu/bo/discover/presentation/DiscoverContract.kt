@@ -1,5 +1,6 @@
 package ucb.edu.bo.discover.presentation
 
+import ucb.edu.bo.discover.domain.model.DailyQuote
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
 
@@ -10,6 +11,7 @@ data class DiscoverState(
     val isOffline: Boolean = false,
     val hasError: Boolean = false,
     val quoteDay: Int = 1,
+    val remoteQuote: DailyQuote? = null,
 )
 
 sealed interface DiscoverEvent {
@@ -18,6 +20,8 @@ sealed interface DiscoverEvent {
     data class OnDetailsClick(val eventId: Int) : DiscoverEvent
 
     data object OnRetry : DiscoverEvent
+
+    data class OnLanguageShown(val isEnglish: Boolean) : DiscoverEvent
 }
 
 sealed interface DiscoverEffect {

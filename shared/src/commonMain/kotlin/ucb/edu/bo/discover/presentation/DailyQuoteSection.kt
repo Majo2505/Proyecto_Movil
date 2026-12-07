@@ -13,9 +13,10 @@ import proyecto.shared.generated.resources.Res
 import proyecto.shared.generated.resources.discover_quote_title
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.components.BreakUCard
+import ucb.edu.bo.discover.domain.model.DailyQuote
 
 @Composable
-fun DailyQuoteSection(dayOfYear: Int, modifier: Modifier = Modifier) {
+fun DailyQuoteSection(dayOfYear: Int, remoteQuote: DailyQuote?, modifier: Modifier = Modifier) {
     val quote = quoteForDay(dayOfYear)
     Column(modifier.padding(top = BreakUTheme.spacing.medium)) {
         BreakUCard {
@@ -26,13 +27,13 @@ fun DailyQuoteSection(dayOfYear: Int, modifier: Modifier = Modifier) {
                     color = BreakUTheme.colors.primary,
                 )
                 Text(
-                    stringResource(quote.text),
+                    remoteQuote?.text ?: stringResource(quote.text),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    stringResource(quote.author),
+                    remoteQuote?.author ?: stringResource(quote.author),
                     style = MaterialTheme.typography.bodySmall,
                     color = BreakUTheme.colors.onSurfaceVariant,
                     maxLines = 1,
