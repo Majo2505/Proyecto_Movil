@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -48,11 +50,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
@@ -80,6 +86,7 @@ import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.DarkBreakUColors
 import ucb.edu.bo.core.designsystem.DsThemeMode
 import ucb.edu.bo.core.designsystem.HighContrastBreakUColors
+import ucb.edu.bo.core.designsystem.LightBreakUColors
 import ucb.edu.bo.core.designsystem.components.BreakULogo
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
@@ -118,6 +125,12 @@ fun LoginContent(
 
     val style = loginStyle(BreakUTheme.colors)
 
+    val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
+
+    val scrollState = rememberScrollState()
+
+    LightStatusBarIcons(darkIconsOnExit = BreakUTheme.colors == LightBreakUColors)
+
     val submit = {
         focusManager.clearFocus()
         onEvent(SignInEvent.OnSubmit)
@@ -125,7 +138,14 @@ fun LoginContent(
 
     BoxWithConstraints(
         modifier = Modifier
+            .extendUpwards(statusBarHeight)
             .fillMaxSize()
+            .drawWithContent {
+                drawContent()
+                if (scrollState.value > 0) {
+                    drawRect(style.band, size = Size(size.width, statusBarHeight.toFloat()))
+                }
+            }
             .consumeWindowInsets(WindowInsets.navigationBars)
             .imePadding(),
     ) {
@@ -135,7 +155,7 @@ fun LoginContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(-SheetOverlap),
         ) {
             BrandBand(style = style, minHeight = bandHeight)
@@ -341,6 +361,14 @@ private fun loginStyle(colors: BreakUColors): LoginStyle = when (colors) {
     )
 }
 
+private fun Modifier.extendUpwards(height: Int): Modifier = layout { measurable, constraints ->
+    val extended = constraints.maxHeight + height
+    val placeable = measurable.measure(constraints.copy(minHeight = extended, maxHeight = extended))
+    layout(placeable.width, constraints.maxHeight) {
+        placeable.place(0, -height)
+    }
+}
+
 private fun Modifier.outline(color: Color?, shape: Shape): Modifier =
     if (color == null) this else border(1.dp, color, shape)
 
@@ -367,7 +395,9 @@ private fun BrandBand(style: LoginStyle, minHeight: Dp) {
         contentAlignment = Alignment.Center,
     ) {
         BreakUTheme(style.bandMode) {
-            LoginHeader()
+            Box(Modifier.statusBarsPadding()) {
+                LoginHeader()
+            }
         }
     }
 }
