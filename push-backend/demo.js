@@ -11,6 +11,16 @@ const CASES = {
     contenido: "Alguien se unió a tu actividad social",
     icono: "ic_dialog_info",
   },
+  salida: {
+    titulo: "Alguien salió de tu actividad",
+    contenido: "Una persona dejó tu actividad social",
+    icono: "ic_dialog_info",
+  },
+  nueva: {
+    titulo: "Nueva actividad en Social",
+    contenido: "Convivencia",
+    icono: "ic_dialog_info",
+  },
 };
 
 async function main() {
