@@ -4,51 +4,28 @@ Las reglas de seguridad se mantienen en la carpeta `firebase/` del repositorio y
 
 ## Estado de las reglas publicadas
 
-Revisión realizada el 5 de diciembre de 2026 en Firebase Console, proyecto `breaku-ucb`.
+Revisión y publicación realizadas el 7 de diciembre de 2026 en Firebase Console, proyecto `breaku-ucb`.
 
-### Cloud Firestore
+Hasta el 5 de diciembre las reglas publicadas estaban abiertas (`allow read, write: if true` en Cloud Firestore y `.read` y `.write` en `true` en Realtime Database). El 7 de diciembre se publicaron las reglas guardadas en el repositorio:
 
-Las reglas publicadas actualmente son:
+| Servicio | Archivo publicado |
+|---|---|
+| Cloud Firestore | `firebase/firestore.rules` |
+| Realtime Database | `firebase/database.rules.json` |
 
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}
-```
-
-Esto permite lectura y escritura públicas en todos los documentos, sin exigir autenticación.
-
-### Realtime Database
-
-Las reglas publicadas actualmente son:
-
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-```
-
-Esto permite lectura y escritura públicas en toda la base de datos, sin exigir autenticación.
+Si fuera necesario, las reglas anteriores se pueden restaurar desde el historial de reglas de la consola.
 
 ## Firebase Authentication
 
 El inicio de sesión y el registro ya utilizan Firebase Authentication. La autenticación permite identificar a los usuarios que han iniciado sesión.
 
-Sin embargo, las reglas actualmente publicadas de Firestore y Realtime Database no utilizan `request.auth` ni exigen una sesión autenticada para acceder a los datos.
+Sin embargo, las reglas publicadas de Firestore y Realtime Database no utilizan `request.auth` ni exigen una sesión autenticada para acceder a los datos. La aplicación sí exige iniciar sesión para entrar a sus pantallas, pero esa protección está en la app y no en la base de datos.
 
 Por tanto, tener Firebase Authentication implementado no significa que las bases de datos estén protegidas mediante autenticación.
 
 ## Reglas guardadas en el repositorio
 
-Los archivos locales contienen reglas más restrictivas que las publicadas actualmente.
+Los archivos locales son las reglas que están publicadas actualmente.
 
 | Servicio | Archivo | Configuración guardada |
 |---|---|---|
@@ -78,21 +55,17 @@ El archivo `firebase/database.rules.json` establece:
 
 El backend de notificaciones utiliza Firebase Admin SDK para acceder a `device_tokens`, sin depender de las reglas de acceso del cliente.
 
-## Diferencias y riesgos pendientes
+## Riesgos pendientes
 
-Las reglas publicadas actualmente no coinciden con las reglas guardadas en el repositorio.
+Las reglas publicadas coinciden con las del repositorio. Validan campos, tipos, tamaños y categorías, y no permiten eliminar documentos. No identifican quién escribe, por lo que siguen pendientes estos puntos:
 
-La configuración publicada es más permisiva y permite operaciones sin autenticación.
+- Cualquier cliente puede crear o actualizar documentos con el formato válido, sin haber iniciado sesión.
+- La colección `moods` tiene lectura pública, y un usuario puede modificar el documento de otro. Restringir la lectura requiere cambiar el código para consultar solo los documentos del usuario, porque hoy la app descarga la colección y filtra en el dispositivo.
+- En `activities_live` cualquiera puede agregar o quitar a cualquier participante.
+- En `device_tokens` cualquiera puede registrar un token con cualquier `userId` o `email`.
+- El backend de push no tiene autenticación en sus endpoints y está pensado para ejecutarse solo en una computadora local.
 
-Riesgos identificados:
-
-- Cualquier persona puede leer y modificar los documentos de Firestore.
-- Cualquier persona puede leer y modificar los datos de Realtime Database.
-- Los datos de usuarios y participantes pueden quedar expuestos o ser modificados por terceros.
-
-La implementación de Firebase Authentication no elimina estos riesgos mientras las reglas publicadas no exijan autenticación.
-
-**Acción pendiente:** coordinar con el equipo la publicación de reglas restrictivas compatibles con la autenticación de la aplicación. Esta modificación no forma parte de la actualización documental actual.
+**Mejora pendiente:** reglas que usen `request.auth` en Firestore, que comparen el correo de la sesión con `userId` en `moods` y con la clave del participante en `activities_live`.
 
 ## Secretos
 
@@ -108,15 +81,28 @@ git log --all --diff-filter=A --name-only | Select-String "adminsdk|serviceAccou
 
 La única coincidencia esperada es `docs/LOCO.md`. Si aparece un archivo de clave, se debe revocar en Firebase Console y generar otra.
 
-## Cómo comprobar después de publicar reglas coordinadas
+## Comprobación realizada
 
-Antes de publicar cambios, comparar las reglas locales con las publicadas y obtener la aprobación del equipo.
+El 7 de diciembre de 2026 se comprobó:
 
-Una vez aprobadas y publicadas:
+| Prueba | Resultado |
+|---|---|
+| Simulador de Firestore: creación válida en `places`, `suggestions`, `events`, `activities` y `moods` | Permitida |
+| Simulador de Firestore: campo desconocido, `id` distinto del documento, categoría o minutos inválidos | Rechazada |
+| Simulador de Realtime Database: `device_tokens` y `participants` con datos válidos | Permitida |
+| Simulador de Realtime Database: token sin `platform`, `platform` inválido, participante en `false`, ruta no contemplada, lectura de `device_tokens` | Rechazada |
+| Aplicación: Descubre, Social y Sugerencias cargan con internet | Correcto |
+| Aplicación: unirse a una actividad y ver el cambio en `activities_live` | Correcto |
+| Aplicación: crear una actividad y ver el documento en `activities` | Correcto |
+| Aplicación: elegir un ánimo y ver el documento en `moods` | Correcto |
+| Aplicación: activar las notificaciones y ver el token en `device_tokens` | Correcto |
+| Backend de push con Admin SDK: envío a un usuario y a todos los dispositivos | Correcto |
+
+Para repetir la comprobación después de cambiar las reglas:
 
 1. Abrir Descubre, Social y Sugerencias con internet y confirmar que cargan.
 2. Unirse a una actividad y comprobar `activities_live` en Firebase Console.
 3. Activar las notificaciones en Perfil y comprobar el token en `device_tokens`.
 4. Elegir un ánimo y comprobar el documento correspondiente en `moods`.
 
-No publicar las reglas locales sin verificar previamente su compatibilidad con la aplicación.
+Si una regla bloquea una función de la app, restaurar las reglas anteriores desde el historial de reglas de la consola y corregir el archivo del repositorio antes de volver a publicar.
