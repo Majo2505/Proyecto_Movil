@@ -29,8 +29,12 @@ firebaseConfig = "2.7.0"
 firebaseFirestore = "2.7.0"
 firebaseAuth = "2.7.0"
 googleServices = "4.4.2"
+robolectric = "4.18.1"
 
 [libraries]
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
+compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "composeMultiplatform" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinBom" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
