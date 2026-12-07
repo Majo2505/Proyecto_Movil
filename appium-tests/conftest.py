@@ -53,7 +53,6 @@ def build_options(package, activity, udid=None, system_port=None):
 OPCIONALES = {
     "push": "RUN_PUSH",
     "images": "RUN_IMAGES",
-    "demo_fallo": "RUN_DEMO_FALLO",
     "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
     "demo_visual": "RUN_DEMO_VISUAL",
     "accesibilidad": "RUN_ACCESIBILIDAD",
@@ -79,14 +78,15 @@ def pytest_html_report_title(report):
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    if report.when != "call" or not report.failed:
+    if report.when not in ("setup", "call") or not report.failed:
         return
     session = item.funcargs.get("driver")
     if session is None:
         return
     png = session.get_screenshot_as_png()
     config.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
-    (config.SCREENSHOTS_DIR / f"{item.name}.png").write_bytes(png)
+    suffix = "_inicio" if report.when == "setup" else ""
+    (config.SCREENSHOTS_DIR / f"{item.name}{suffix}.png").write_bytes(png)
     report.extras = getattr(report, "extras", []) + [extras.png(base64.b64encode(png).decode())]
 
 

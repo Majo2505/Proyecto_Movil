@@ -13,8 +13,9 @@ Cada paso dice qué archivo crear o modificar (con su ruta), muestra el código 
 | `[yourTestTag]` | El `testTag` de un elemento que solo existe cuando la pantalla que esperas ya cargó (por ejemplo, un botón de la pantalla de inicio). | `conftest.py`, pruebas |
 | `[yourEmailError]` | Texto exacto que tu app muestra cuando el correo es inválido. | prueba de login |
 | `[yourPasswordError]` | Texto exacto que tu app muestra cuando la contraseña es corta. | prueba de login |
+| `[yourCredentialsError]` | Texto exacto que tu app muestra cuando el correo o la contraseña no coinciden con ninguna cuenta (en BreakU: `Correo o contraseña incorrectos`). | prueba de login |
 | `[yourUDID_B]` | El UDID de tu segundo dispositivo, el que muestra `adb devices` (paso 1.6). | receta 8.14 |
-| `[yourLoginButtonText]` | El texto del botón de la pantalla de login, un texto que crece con la letra grande (en BreakU: `Iniciar sesión`). | receta 8.16 |
+| `[yourLoginButtonText]` | El texto del botón de la pantalla de login, un texto que crece con la letra grande (en BreakU: `Iniciar sesión`). | receta 8.15 |
 
 Los `testTag` `login_email`, `login_password`, `login_submit`, `login_error` y `login_toggle_password` son los de BreakU. Úsalos tal cual si pones esos mismos nombres en tu pantalla de login, o cámbialos por los tuyos en `pages/login_page.py` (paso 5). Las pantallas de BreakU (Social, Horario, Perfil, Sugerencias) aparecen solo como ejemplo.
 
@@ -40,9 +41,8 @@ appium-tests/
 │   └── pixels.py                (receta 8.10)
 └── tests/
     ├── test_01_login_usuario.py
-    ├── test_15_demo_fallo.py        (receta 8.15)
     ├── test_16_dos_dispositivos.py  (receta 8.14)
-    └── test_18_accesibilidad.py     (receta 8.16)
+    └── test_18_accesibilidad.py     (receta 8.15)
 ```
 
 ## Entorno con el que se probó
@@ -73,7 +73,7 @@ Appium controla la app desde fuera, como lo haría una persona: toca, escribe, d
 
 | Capacidad | Para qué sirve | Cómo se aplicó en BreakU | Receta |
 |---|---|---|---|
-| Pruebas a nivel de usuario (login) | Recorrer un flujo completo como lo haría una persona | Login con casos válidos e inválidos: correo vacío, contraseña corta, contraseña con espacios | Paso 7 |
+| Pruebas a nivel de usuario (login) | Recorrer un flujo completo como lo haría una persona | Login con casos válidos, inválidos y con credenciales incorrectas: correo vacío, contraseña corta, clave que la cuenta rechaza | Paso 7 |
 | Pruebas a nivel de interfaz | Comprobar que un botón cambia o que aparece una lista o tabla | Botón de mostrar/ocultar contraseña, mensajes de error, listas de cada pantalla | Pasos 5.6 y 7 |
 | Scroll | Recorrer listas largas hasta encontrar un elemento | Búsqueda de elementos fuera de pantalla en las listas | 8.1 |
 | Swipe | Deslizar horizontal o verticalmente | Gestos sobre pantallas y tarjetas | 8.2 |
@@ -89,8 +89,7 @@ Appium controla la app desde fuera, como lo haría una persona: toca, escribe, d
 | Reporte HTML | Resultado legible de toda la corrida | `reports/report.html` con pytest-html | 8.12 |
 | Marcadores de pytest | Correr solo un grupo de pruebas | `usuario`, `interfaz`, `dispositivo`, `demo` y otros | 8.13 |
 | Dos dispositivos a la vez | Comprobar que lo que hace una persona en un dispositivo se ve en vivo en otro | Un emulador y un celular físico: uno se une a una actividad de Social y el contador del otro sube y baja | 8.14 |
-| Prueba que falla a propósito, con captura en el reporte | Confirmar que la suite sabe detectar errores y que el reporte los muestra | Una prueba de login que espera un texto que no existe | 8.15 |
-| Accesibilidad del sistema: modo oscuro, tamaño de letra y alto contraste | Comprobar que la app responde a los ajustes de accesibilidad de Android | Modo noche del sistema con el tema "Sistema", altura del texto con letra 1.0 y 1.5, y captura con alto contraste | 8.16 |
+| Accesibilidad del sistema: modo oscuro, tamaño de letra y alto contraste | Comprobar que la app responde a los ajustes de accesibilidad de Android | Modo noche del sistema con el tema "Sistema", altura del texto con letra 1.0 y 1.5, y captura con alto contraste | 8.15 |
 | Appium Inspector | Ver el árbol de elementos y sus `testTag` | Explorar la app y comprobar los `testTag` | Paso 9 |
 
 Cada receta del paso 8 es independiente: copia solo las que necesites.
@@ -464,7 +463,6 @@ COMMAND_TIMEOUT = int(os.getenv("COMMAND_TIMEOUT", "120"))
 ADB_TIMEOUT = int(os.getenv("ADB_TIMEOUT", "30"))
 
 TEST_EMAIL = os.getenv("TEST_EMAIL", "estudiante@ucb.edu.bo")
-TEST_PASSWORD = os.getenv("TEST_PASSWORD", "prueba123")
 
 REPORTS_DIR = Path(os.getenv("REPORTS_DIR", str(Path(__file__).parent / "reports")))
 SCREENSHOTS_DIR = REPORTS_DIR / "screenshots"
@@ -485,13 +483,26 @@ def adb_path():
         if root and (Path(root) / "platform-tools" / exe).exists():
             return str(Path(root) / "platform-tools" / exe)
     return "adb"
+
+
+def __getattr__(name):
+    if name == "TEST_PASSWORD":
+        value = os.getenv("TEST_PASSWORD")
+        if not value:
+            raise RuntimeError(
+                "Falta la variable de entorno TEST_PASSWORD: define la contraseña de las cuentas de prueba "
+                "antes de correr las pruebas, por ejemplo $env:TEST_PASSWORD = '<contraseña>'"
+            )
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 ```
 
 Qué cambiar:
 
 - `[yourpackageid]` y `[yourMainActivity]` (ver la tabla del inicio).
 - `UDID`: el nombre que mostró `adb devices` (déjalo en `emulator-5554` si coincide).
-- `TEST_EMAIL` y `TEST_PASSWORD`: una cuenta de prueba que exista en tu app. No uses la cuenta real de nadie.
+- `TEST_EMAIL`: una cuenta de prueba que exista en tu app (en BreakU, en Firebase Auth). No uses la cuenta real de nadie.
+- `TEST_PASSWORD`: no tiene valor por defecto ni se escribe en el archivo. Se lee de la variable de entorno del mismo nombre cuando una prueba la necesita, y si falta, las pruebas fallan al arrancar con un mensaje claro. Defínela antes de correr: `$env:TEST_PASSWORD = "<contraseña de la cuenta de prueba>"`. Nunca la guardes en el repositorio.
 
 **Cómo saber que funcionó:**
 
@@ -516,7 +527,6 @@ markers =
     demo: recorrido corto con capturas por paso y video
     push: prueba opcional del panel de notificaciones, fuera de la corrida por defecto
     images: prueba opcional que compara capturas con el plugin images, fuera de la corrida por defecto
-    demo_fallo: prueba que falla a proposito para mostrar la captura en el reporte, fuera de la corrida por defecto
     dos_dispositivos: prueba opcional con dos dispositivos a la vez, fuera de la corrida por defecto
     accesibilidad: ajustes de accesibilidad del sistema en el emulador (modo oscuro, letra, contraste), fuera de la corrida por defecto
 ```
@@ -824,6 +834,7 @@ class BasePage:
         try:
             if self.driver.is_keyboard_shown():
                 self.driver.hide_keyboard()
+                self.until(lambda: not self.driver.is_keyboard_shown(), "el teclado sigue visible", timeout=5)
         except Exception:
             pass
 ```
@@ -855,7 +866,7 @@ class LoginPage(BasePage):
 
     def submit(self):
         self.hide_keyboard()
-        self.tap("login_submit")
+        self.wait.until(EC.element_to_be_clickable(by_tag("login_submit"))).click()
 
     def login(self, email, password):
         self.enter_email(email)
@@ -937,7 +948,6 @@ def build_options(package, activity):
 OPCIONALES = {
     "push": "RUN_PUSH",
     "images": "RUN_IMAGES",
-    "demo_fallo": "RUN_DEMO_FALLO",
     "dos_dispositivos": "RUN_DOS_DISPOSITIVOS",
     "accesibilidad": "RUN_ACCESIBILIDAD",
 }
@@ -962,14 +972,15 @@ def pytest_html_report_title(report):
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    if report.when != "call" or not report.failed:
+    if report.when not in ("setup", "call") or not report.failed:
         return
     session = item.funcargs.get("driver")
     if session is None:
         return
     png = session.get_screenshot_as_png()
     config.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
-    (config.SCREENSHOTS_DIR / f"{item.name}.png").write_bytes(png)
+    suffix = "_inicio" if report.when == "setup" else ""
+    (config.SCREENSHOTS_DIR / f"{item.name}{suffix}.png").write_bytes(png)
     report.extras = getattr(report, "extras", []) + [extras.png(base64.b64encode(png).decode())]
 
 
@@ -1047,6 +1058,7 @@ from pages.login_page import LoginPage
 
 ERROR_CORREO = "[yourEmailError]"
 ERROR_CLAVE = "[yourPasswordError]"
+ERROR_CREDENCIALES = "[yourCredentialsError]"
 
 
 @pytest.mark.usuario
@@ -1090,11 +1102,42 @@ def test_login_invalido_muestra_error_y_no_llega_a_inicio(driver, correo, clave,
     assert login.error_text() == error
     assert login.present("login_submit")
     assert not login.present("[yourTestTag]")
+
+
+@pytest.mark.usuario
+@pytest.mark.parametrize(
+    "correo, clave",
+    [
+        (config.TEST_EMAIL, "clave-incorrecta"),
+        (config.TEST_EMAIL, "      "),
+        ("no.existe@ucb.edu.bo", config.TEST_PASSWORD),
+    ],
+    ids=["clave_incorrecta", "clave_de_seis_espacios", "correo_sin_cuenta"],
+)
+def test_login_con_credenciales_incorrectas_muestra_error_y_no_llega_a_inicio(driver, correo, clave):
+    login = LoginPage(driver).wait_loaded()
+
+    login.login(correo, clave)
+
+    assert login.error_text() == ERROR_CREDENCIALES
+    assert login.present("login_submit")
+    assert not login.present("[yourTestTag]")
+
+
+@pytest.mark.usuario
+def test_login_con_espacios_alrededor_del_correo_llega_a_inicio(driver):
+    login = LoginPage(driver).wait_loaded()
+
+    login.login(f"  {config.TEST_EMAIL}  ", config.TEST_PASSWORD)
+
+    home = BasePage(driver)
+    home.visible("[yourTestTag]")
+    assert not home.present("login_error")
 ```
 
 Cada prueba recibe `driver` como parámetro: pytest lo toma de `conftest.py`, abre la sesión y la cierra solo.
 
-Los casos con solo espacios (`correo_solo_espacios` y `clave_de_cinco_espacios`) dependen de las reglas de tu app: si tu app los acepta, quítalos o cambia el resultado esperado.
+Los casos con solo espacios (`correo_solo_espacios` y `clave_de_cinco_espacios`) dependen de las reglas de tu app: si tu app los acepta, quítalos o cambia el resultado esperado. Con un inicio de sesión real, una clave que pasa la validación local pero la cuenta no acepta (por ejemplo, seis espacios) no llega al inicio: devuelve el error de credenciales, que cubre la segunda prueba.
 
 **Cómo saber que funcionó:** la carpeta queda como la del esquema del inicio.
 
@@ -1158,7 +1201,7 @@ python -m pytest tests/ -v -m "not datos_remotos"
 tests/test_01_login_usuario.py::test_login_valido_llega_a_inicio PASSED
 tests/test_01_login_usuario.py::test_login_invalido_muestra_error_y_no_llega_a_inicio[correo_mal_escrito] PASSED
 ...
-======== 8 passed in ... ========
+======== 12 passed in ... ========
 ```
 
 En el emulador se ve cómo la app se abre sola, escribe en los campos y pulsa el botón. Al terminar queda el reporte en `reports/report.html` (paso 8.12).
@@ -1506,7 +1549,7 @@ python -m pytest tests/ -m "interfaz and not dispositivo"
 python -m pytest tests/ -m "not datos_remotos"
 ```
 
-Los marcadores `push`, `images`, `demo_fallo`, `dos_dispositivos` y `accesibilidad` son opcionales: el hook `OPCIONALES` de `conftest.py` (paso 5.8) los salta salvo que pidas `-m push`, `-m images`, `-m demo_fallo`, `-m dos_dispositivos` o `-m accesibilidad` (o pongas `RUN_PUSH=1`, `RUN_IMAGES=1`, `RUN_DEMO_FALLO=1`, `RUN_DOS_DISPOSITIVOS=1` o `RUN_ACCESIBILIDAD=1`). Para añadir uno propio basta con declararlo en `pytest.ini` y agregarlo al diccionario `OPCIONALES`.
+Los marcadores `push`, `images`, `dos_dispositivos` y `accesibilidad` son opcionales: el hook `OPCIONALES` de `conftest.py` (paso 5.8) los salta salvo que pidas `-m push`, `-m images`, `-m dos_dispositivos` o `-m accesibilidad` (o pongas `RUN_PUSH=1`, `RUN_IMAGES=1`, `RUN_DOS_DISPOSITIVOS=1` o `RUN_ACCESIBILIDAD=1`). Para añadir uno propio basta con declararlo en `pytest.ini` y agregarlo al diccionario `OPCIONALES`.
 
 Hay una receta más, la del panel de notificaciones (`@pytest.mark.push`), que publica una notificación con `adb` y la busca en el panel. Es un ejemplo de gesto del sistema; en BreakU está en `tests/test_11_notificaciones.py` y se corre con `-m push`.
 
@@ -1524,7 +1567,7 @@ Antes de empezar:
 
 #### 8.14.1 Agregar a `appium-tests/config.py`
 
-Después de la línea de `TEST_PASSWORD`, agrega el segundo correo de prueba:
+Después de la línea de `TEST_EMAIL`, agrega el segundo correo de prueba (debe existir también en tu proveedor de cuentas, con la misma contraseña):
 
 ```python
 TEST_EMAIL_B = os.getenv("TEST_EMAIL_B", "estudiante.b@ucb.edu.bo")
@@ -1908,50 +1951,7 @@ Notas:
 - Como escribe en el servicio de tiempo real, lleva el marcador `datos_remotos`. Se excluye de la corrida normal con `-m "not datos_remotos"`.
 - Conviene correrla con poca carga en el emulador: si el sistema responde lento, aumenta `ADB_TIMEOUT` o reinicia el emulador (paso 10).
 
-### 8.15 Comprobar que una prueba detecta un error
-
-Esta prueba falla a propósito: abre la pantalla de login y espera un texto que no existe. Por eso no entra en la corrida normal (el hook `OPCIONALES` de `conftest.py`, paso 5.8, la salta salvo que pidas `-m demo_fallo` o `RUN_DEMO_FALLO=1`), y sirve para confirmar que la suite sí puede detectar errores y que el reporte los muestra con su captura.
-
-`demo_fallo` ya está declarado en `pytest.ini` (paso 5.2) y en el diccionario `OPCIONALES` de `conftest.py` (paso 5.8): no hay nada más que cambiar en esos archivos. La captura en el reporte la hace el hook `pytest_runtest_makereport` del mismo `conftest.py`.
-
-Crea `appium-tests/tests/test_15_demo_fallo.py`:
-
-```python
-import pytest
-
-from pages.login_page import LoginPage
-
-TEXTO_INCORRECTO = "Bienvenido de vuelta"
-
-
-@pytest.mark.demo_fallo
-@pytest.mark.usuario
-def test_demo_fallo_login_con_un_texto_que_no_existe(driver):
-    login = LoginPage(driver).wait_loaded()
-
-    assert login.present_text(TEXTO_INCORRECTO), (
-        f"fallo a proposito: se esperaba ver '{TEXTO_INCORRECTO}' en la pantalla de login, "
-        "pero esa pantalla no tiene ese texto"
-    )
-```
-
-Cambia `TEXTO_INCORRECTO` por cualquier texto que tu pantalla de login no tenga.
-
-Córrela sola:
-
-```powershell
-python -m pytest tests/ -v -m demo_fallo
-```
-
-**Qué debe verse:** la prueba termina en `FAILED` (es lo esperado: `1 failed`) y en `reports/report.html` aparece la fila de esa prueba en rojo. Al expandirla se ve:
-
-- **El mensaje del assert:** `AssertionError: fallo a proposito: se esperaba ver 'Bienvenido de vuelta' en la pantalla de login, pero esa pantalla no tiene ese texto`, seguido de `assert False`.
-- **La línea que falla:** `tests\test_15_demo_fallo.py:13: AssertionError`, la del `assert`.
-- **La captura de pantalla:** una imagen incrustada con la pantalla de login tal como estaba cuando falló. También se guarda como archivo en `reports/screenshots/test_demo_fallo_login_con_un_texto_que_no_existe.png`.
-
-Si la fila sale en rojo con su mensaje y su captura, el reporte funciona. Si en una corrida normal (`-m "not datos_remotos"`) esta prueba se ejecutara, el hook de `OPCIONALES` está mal configurado: debe aparecer como `SKIPPED`.
-
-### 8.16 Accesibilidad: modo oscuro, tamaño de letra y alto contraste
+### 8.15 Accesibilidad: modo oscuro, tamaño de letra y alto contraste
 
 **Qué comprueba:** tres ajustes de accesibilidad del sistema Android, cambiados con `adb` mientras la app está abierta.
 
@@ -1967,7 +1967,7 @@ Si la fila sale en rojo con su mensaje y su captura, el reporte funciona. Si en 
 
 Antes de empezar: `bottom_bar.py` y `profile_page.py` salen de la receta 8.14 (paso 8.14.4) y `utils/pixels.py` de la receta 8.10. Son las páginas de BreakU: si tu app tiene otras, cambia `BottomBar(...).open("perfil")`, `ProfilePage` y `select_theme("system")` por las equivalentes de la tuya (en `profile_page.py`, `select_theme` busca el `testTag` `profile_theme_<modo>`). Agrega también el marcador `accesibilidad` a `pytest.ini` (paso 5.2) y a `OPCIONALES` (paso 5.8), como en 8.15, y reemplaza `[yourLoginButtonText]` por el texto del botón de tu pantalla de login.
 
-#### 8.16.1 Agregar a `appium-tests/utils/adb.py`
+#### 8.15.1 Agregar a `appium-tests/utils/adb.py`
 
 Al final del archivo, sin tocar las funciones que ya tiene. Cada ajuste tiene su lectura y su escritura, para poder restaurar el valor original. `None` significa "el ajuste no estaba definido" (`settings get` responde `null`): en ese caso se borra en vez de poner un valor.
 
@@ -2009,7 +2009,7 @@ def set_high_text_contrast(valor):
 - `night_mode()` lee `adb shell cmd uimode night`, que responde `Night mode: no`, `Night mode: yes` o `Night mode: auto`, y devuelve solo la última palabra.
 - `font_scale()` y `high_text_contrast()` leen con `settings get`; el primero está en el espacio `system` y el segundo en `secure`.
 
-#### 8.16.2 Crear `appium-tests/tests/test_18_accesibilidad.py`
+#### 8.15.2 Crear `appium-tests/tests/test_18_accesibilidad.py`
 
 ```python
 """Ajustes de accesibilidad del sistema (solo emulador): modo oscuro, tamano de letra y alto contraste.
@@ -2155,7 +2155,7 @@ Cómo funciona:
 - En la de alto contraste, `diferencia_de_pixeles` cuenta los píxeles cuya luminosidad cambió en más de 8 niveles entre las dos capturas. Si son 0, la prueba se salta con un mensaje que explica que la app no reacciona a ese ajuste. Así no asume que tiene efecto.
 - Cada estado deja una captura con `media.save_screenshot` (paso 5.5).
 
-#### 8.16.3 Correr la prueba
+#### 8.15.3 Correr la prueba
 
 Solo en el emulador, con el servidor Appium corriendo (paso 6):
 
@@ -2323,7 +2323,7 @@ adb -s emulator-5554 shell svc wifi enable
 adb -s emulator-5554 shell svc data enable
 ```
 
-**La letra o el modo oscuro del emulador quedó cambiado.** Si una ejecución de la receta 8.16 se corta a la fuerza, el emulador puede quedar con la letra grande, en modo noche o con alto contraste. Restáuralo (el valor original de `high_text_contrast_enabled` suele ser `null`, es decir, sin definir):
+**La letra o el modo oscuro del emulador quedó cambiado.** Si una ejecución de la receta 8.15 se corta a la fuerza, el emulador puede quedar con la letra grande, en modo noche o con alto contraste. Restáuralo (el valor original de `high_text_contrast_enabled` suele ser `null`, es decir, sin definir):
 
 ```powershell
 adb -s emulator-5554 shell settings put system font_scale 1.0
@@ -2359,5 +2359,4 @@ adb -s emulator-5554 shell settings put system user_rotation 0
 - [ ] `python -m pytest tests/test_01_login_usuario.py -v` termina con `passed`.
 - [ ] Existe `reports/report.html`.
 - [ ] (Opcional) Con un celular preparado, `python -m pytest tests/ -v -m dos_dispositivos` termina con `passed` (receta 8.14).
-- [ ] (Opcional) `python -m pytest tests/ -v -m demo_fallo` termina con `1 failed` y el reporte muestra el mensaje y la captura (receta 8.15).
-- [ ] (Opcional) `python -m pytest tests/ -v -m accesibilidad` termina con `passed` y el emulador queda con letra 1.0 y modo noche `no` (receta 8.16).
+- [ ] (Opcional) `python -m pytest tests/ -v -m accesibilidad` termina con `passed` y el emulador queda con letra 1.0 y modo noche `no` (receta 8.15).

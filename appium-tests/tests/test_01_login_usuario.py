@@ -6,6 +6,7 @@ from pages.login_page import LoginPage
 
 ERROR_CORREO = "Correo inválido"
 ERROR_CLAVE = "La contraseña debe tener al menos 6 caracteres"
+ERROR_CREDENCIALES = "Correo o contraseña incorrectos"
 
 
 @pytest.mark.usuario
@@ -56,15 +57,27 @@ def test_login_invalido_muestra_error_y_no_llega_a_inicio(driver, correo, clave,
 @pytest.mark.parametrize(
     "correo, clave",
     [
-        (f"  {config.TEST_EMAIL}  ", config.TEST_PASSWORD),
+        (config.TEST_EMAIL, "clave-incorrecta"),
         (config.TEST_EMAIL, "      "),
+        ("no.existe@ucb.edu.bo", config.TEST_PASSWORD),
     ],
-    ids=["correo_con_espacios_alrededor", "clave_de_seis_espacios"],
+    ids=["clave_incorrecta", "clave_de_seis_espacios", "correo_sin_cuenta"],
 )
-def test_login_con_espacios_que_la_app_acepta_llega_a_inicio(driver, correo, clave):
+def test_login_con_credenciales_incorrectas_muestra_error_y_no_llega_a_inicio(driver, correo, clave):
     login = LoginPage(driver).wait_loaded()
 
     login.login(correo, clave)
+
+    assert login.error_text() == ERROR_CREDENCIALES
+    assert login.present("login_submit")
+    assert not login.present("tab_inicio")
+
+
+@pytest.mark.usuario
+def test_login_con_espacios_alrededor_del_correo_llega_a_inicio(driver):
+    login = LoginPage(driver).wait_loaded()
+
+    login.login(f"  {config.TEST_EMAIL}  ", config.TEST_PASSWORD)
 
     home = BasePage(driver)
     home.visible("tab_inicio")

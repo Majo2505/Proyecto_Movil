@@ -1,6 +1,8 @@
 import re
 import time
 
+from selenium.common.exceptions import NoSuchElementException
+
 from pages.base_page import BasePage
 
 UNIRSE = "Unirse"
@@ -18,7 +20,15 @@ class SocialPage(BasePage):
         return resource_id.rsplit("_", 1)[-1]
 
     def button_text(self, activity_id):
-        return self.with_retries(lambda: self.inner_text(self.reveal(f"social_join_{activity_id}")))
+        def read():
+            button = self.reveal(f"social_join_{activity_id}")
+            try:
+                return self.inner_text(button)
+            except NoSuchElementException:
+                self.swipe("up", 0.3)
+                raise
+
+        return self.with_retries(read)
 
     def people(self, activity_id):
         text = self.with_retries(lambda: self.reveal(f"social_people_{activity_id}").text)
@@ -58,9 +68,11 @@ class SocialPage(BasePage):
 
     def leave_all(self):
         self.stable_people(self.first_activity_id())
-        for button in self.elements_matching("social_join_.*"):
-            if self.inner_text(button) == UNIDO:
-                button.click()
+        ids = [button.get_attribute("resource-id").rsplit("_", 1)[-1] for button in self.elements_matching("social_join_.*")]
+        for activity_id in ids:
+            if self.button_text(activity_id) == UNIDO:
+                self.toggle(activity_id)
+                self.wait_button(activity_id, UNIRSE)
 
     def open_create_dialog(self):
         self.tap("social_fab")
@@ -78,6 +90,9 @@ class SocialPage(BasePage):
     def activity_id_by_title(self, title):
         def read():
             element = self.reveal_text(title)
-            return element.get_attribute("resource-id").rsplit("_", 1)[-1]
+            resource_id = element.get_attribute("resource-id")
+            if not resource_id or not resource_id.startswith("social_title_"):
+                raise NoSuchElementException(f"la tarjeta de {title} todavía no expone su identificador")
+            return resource_id.rsplit("_", 1)[-1]
 
-        return self.with_retries(read)
+        return self.with_retries(read, attempts=5)

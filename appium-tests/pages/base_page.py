@@ -205,5 +205,6 @@ class BasePage:
         try:
             if self.driver.is_keyboard_shown():
                 self.driver.hide_keyboard()
+                self.until(lambda: not self.driver.is_keyboard_shown(), "el teclado sigue visible", timeout=5)
         except Exception:
             pass
