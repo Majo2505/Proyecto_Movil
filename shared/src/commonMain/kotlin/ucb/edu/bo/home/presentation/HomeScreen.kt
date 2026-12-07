@@ -4,8 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -131,7 +131,6 @@ fun HomeScreen(
     HomeContent(state = state, onEvent = viewModel::emitEvent)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     Column(
@@ -177,11 +176,8 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 
                 Text(stringResource(Res.string.home_mood_title), style = MaterialTheme.typography.titleMedium)
                 val destacada = state.appConfig.categoryDestacadaEnum
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small),
-                    verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.extraSmall),
-                ) {
-                    Category.entries.forEach { category ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.small)) {
+                    items(Category.entries) { category ->
                         BreakUFilterChip(
                             label = category.label,
                             selected = destacada == category,
