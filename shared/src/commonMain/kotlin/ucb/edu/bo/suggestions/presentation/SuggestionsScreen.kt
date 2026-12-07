@@ -74,7 +74,7 @@ import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.SectionHeader
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.core.designsystem.iconContainer
@@ -126,7 +126,7 @@ fun SuggestionsScreen(
 fun SuggestionsContent(state: SuggestionsState, onEvent: (SuggestionsEvent) -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            ScreenTitle("BreakU")
+            BrandHeader()
             IconButton(onClick = { onEvent(SuggestionsEvent.OnSearchClick) }, modifier = Modifier.align(Alignment.CenterEnd)) {
                 Icon(Icons.Filled.Search, contentDescription = stringResource(Res.string.suggestions_search_places))
             }

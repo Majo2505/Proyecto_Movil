@@ -57,6 +57,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ucb.edu.bo.core.designsystem.BreakUTheme
 import ucb.edu.bo.core.designsystem.accent
 import ucb.edu.bo.core.designsystem.iconContainer
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
@@ -92,7 +93,7 @@ fun MoodContent(state: MoodState, onEvent: (MoodEvent) -> Unit) {
             IconButton(onClick = { onEvent(MoodEvent.OnBackClick) }, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
             }
-            Text("BreakU", style = MaterialTheme.typography.titleMedium, color = BreakUTheme.colors.primary)
+            BrandHeader()
         }
 
         Spacer(Modifier.size(16.dp))

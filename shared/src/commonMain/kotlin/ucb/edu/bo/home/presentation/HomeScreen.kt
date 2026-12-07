@@ -87,7 +87,7 @@ import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.SectionHeader
 import ucb.edu.bo.core.designsystem.iconContainer
 import ucb.edu.bo.core.domain.Category
@@ -155,7 +155,7 @@ fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("BreakU")
+        BrandHeader()
         val welcomeText = if (shouldShowDefaultWelcomeMessage(state.appConfig.mensajeBienvenida)) {
             stringResource(Res.string.home_welcome_message)
         } else {

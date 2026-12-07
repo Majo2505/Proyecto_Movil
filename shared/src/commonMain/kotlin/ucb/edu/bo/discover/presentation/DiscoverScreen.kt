@@ -42,7 +42,7 @@ import ucb.edu.bo.core.designsystem.components.BreakUCard
 import ucb.edu.bo.core.designsystem.components.EmptyView
 import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.discover.domain.model.EventTab
 import ucb.edu.bo.discover.domain.model.UniversityEvent
@@ -68,7 +68,7 @@ fun DiscoverScreen(
 @Composable
 fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = BreakUTheme.spacing.large)) {
-        ScreenTitle("BreakU")
+        BrandHeader()
         Text(
             stringResource(Res.string.discover_title),
             style = MaterialTheme.typography.headlineMedium,

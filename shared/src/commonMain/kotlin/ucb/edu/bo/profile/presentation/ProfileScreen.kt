@@ -27,7 +27,7 @@ import proyecto.shared.generated.resources.profile_account
 import proyecto.shared.generated.resources.profile_logout_confirm_title
 import proyecto.shared.generated.resources.profile_logout_confirm_message
 import ucb.edu.bo.core.designsystem.components.SectionHeader
-import ucb.edu.bo.core.designsystem.components.ScreenTitle
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +120,14 @@ fun ProfileContent(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
             .padding(bottom = BreakUTheme.spacing.extraLarge),
         verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.medium),
     ) {
-        ScreenTitle(stringResource(Res.string.profile_title))
+        BrandHeader()
+
+        Text(
+            stringResource(Res.string.profile_title),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         ProfileIdentityCard(state)
 

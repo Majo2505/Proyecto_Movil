@@ -71,7 +71,7 @@ import ucb.edu.bo.core.designsystem.components.ErrorView
 import ucb.edu.bo.core.designsystem.components.LoadingView
 import ucb.edu.bo.core.designsystem.components.OfflineBanner
 import ucb.edu.bo.core.designsystem.components.PlaceLabel
-import ucb.edu.bo.core.designsystem.components.BreakULogo
+import ucb.edu.bo.core.designsystem.components.BrandHeader
 import ucb.edu.bo.core.designsystem.components.SmallButton
 import ucb.edu.bo.core.domain.Category
 import ucb.edu.bo.social.domain.model.SocialActivity
@@ -151,15 +151,10 @@ fun SocialContent(state: SocialState, onEvent: (SocialEvent) -> Unit) {
 
 private val FabClearance = 88.dp
 
-private val HeaderMarkSize = 28.dp
-
 @Composable
 private fun SocialHeader() {
     Column(Modifier.fillMaxWidth()) {
-        BreakULogo(
-            modifier = Modifier.fillMaxWidth().padding(vertical = BreakUTheme.spacing.medium),
-            markSize = HeaderMarkSize,
-        )
+        BrandHeader()
         Text(
             stringResource(Res.string.social_header_title),
             style = MaterialTheme.typography.headlineMedium,
