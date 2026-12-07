@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
-    <string name="network_error_unauthorized">You don\'t have permission to see this content</string>
+    <string name="network_error_unauthorized">You don't have permission to see this content</string>
     <string name="network_error_not_found">Content not found</string>
     <string name="network_error_server">The server returned error %1$d</string>
 </resources>
