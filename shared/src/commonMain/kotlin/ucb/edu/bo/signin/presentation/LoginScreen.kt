@@ -1,6 +1,11 @@
 
 package ucb.edu.bo.signin.presentation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +60,7 @@ import proyecto.shared.generated.resources.signin_submit_button
 import proyecto.shared.generated.resources.signin_submit_loading
 import proyecto.shared.generated.resources.signin_subtitle
 import ucb.edu.bo.core.designsystem.BreakUTheme
+import ucb.edu.bo.core.designsystem.components.BreakULogo
 import ucb.edu.bo.core.designsystem.components.PrimaryButton
 
 @Composable
@@ -111,22 +117,7 @@ fun LoginContent(
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            "BreakU",
-            style = MaterialTheme.typography.headlineLarge,
-            color = BreakUTheme.colors.primary,
-            textAlign = TextAlign.Center,
-        )
-
-        Text(
-            stringResource(Res.string.signin_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = BreakUTheme.colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(
-                bottom = BreakUTheme.spacing.medium,
-            ),
-        )
+        LoginHeader()
 
         Column(
             verticalArrangement = Arrangement.spacedBy(
@@ -261,6 +252,38 @@ fun LoginContent(
         }
     }
 }
+
+@Composable
+private fun LoginHeader() {
+    val visibility = remember { MutableTransitionState(false).apply { targetState = true } }
+
+    AnimatedVisibility(
+        visibleState = visibility,
+        enter = fadeIn(tween(HeaderEnterMillis)) +
+            slideInVertically(tween(HeaderEnterMillis)) { it / 4 },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = BreakUTheme.spacing.extraLarge),
+            verticalArrangement = Arrangement.spacedBy(BreakUTheme.spacing.large),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BreakULogo(modifier = Modifier.fillMaxWidth(), markSize = HeaderMarkSize)
+
+            Text(
+                stringResource(Res.string.signin_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = BreakUTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+private const val HeaderEnterMillis = 450
+
+private val HeaderMarkSize = 64.dp
 
 @Composable
 private fun LoginError(message: String?) {
