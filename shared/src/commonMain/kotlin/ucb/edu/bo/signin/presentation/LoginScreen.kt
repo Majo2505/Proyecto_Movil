@@ -405,7 +405,7 @@ private const val HeaderEnterMillis = 450
 
 private const val BandFraction = 0.37f
 
-private const val DecorationAlpha = 0.16f
+private const val DecorationAlpha = 0.25f
 
 private val HeaderMarkSize = 64.dp
 
