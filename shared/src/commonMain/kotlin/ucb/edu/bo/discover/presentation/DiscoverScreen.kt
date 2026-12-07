@@ -105,7 +105,7 @@ fun DiscoverContent(state: DiscoverState, onEvent: (DiscoverEvent) -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "quote") {
-                DailyQuoteSection(state, onRetry = { onEvent(DiscoverEvent.OnRetryQuote) })
+                DailyQuoteSection(state.quoteDay)
             }
             when {
                 state.isLoading -> item(key = "loading") { SkeletonList(count = 3) }

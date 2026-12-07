@@ -12,30 +12,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ucb.edu.bo.core.domain.ObserveConnectivityUseCase
 import ucb.edu.bo.core.domain.SyncAllUseCase
-import ucb.edu.bo.core.domain.toAppError
+import ucb.edu.bo.core.time.LocalTimeProvider
 import ucb.edu.bo.discover.domain.model.EventTab
-import ucb.edu.bo.discover.domain.usecase.GetDailyQuoteUseCase
 import ucb.edu.bo.discover.domain.usecase.GetEventsUseCase
 
 class DiscoverViewModel(
     private val getEvents: GetEventsUseCase,
     private val syncAll: SyncAllUseCase,
     private val observeConnectivity: ObserveConnectivityUseCase,
-    private val getDailyQuote: GetDailyQuoteUseCase,
+    timeProvider: LocalTimeProvider,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DiscoverState())
+    private val _state = MutableStateFlow(DiscoverState(quoteDay = timeProvider.now().dayOfYear))
     val state: StateFlow<DiscoverState> = _state.asStateFlow()
 
     private val _effect = Channel<DiscoverEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
     private var loadJob: Job? = null
-    private var quoteJob: Job? = null
 
     init {
         loadEvents(EventTab.HOY)
-        loadQuote()
         observeNetwork()
     }
 
@@ -46,7 +43,6 @@ class DiscoverViewModel(
                 _effect.send(DiscoverEffect.NavigateToDetail(event.eventId))
             }
             DiscoverEvent.OnRetry -> loadEvents(_state.value.selectedTab)
-            DiscoverEvent.OnRetryQuote -> loadQuote()
         }
     }
 
@@ -72,16 +68,6 @@ class DiscoverViewModel(
         }
     }
 
-    private fun loadQuote() {
-        quoteJob?.cancel()
-        quoteJob = viewModelScope.launch {
-            _state.update { it.copy(isQuoteLoading = true, quoteError = null) }
-            getDailyQuote()
-                .onSuccess { quote -> _state.update { it.copy(quote = quote, isQuoteLoading = false) } }
-                .onFailure { e -> _state.update { it.copy(isQuoteLoading = false, quoteError = e.toAppError()) } }
-        }
-    }
-
     private fun observeNetwork() {
         viewModelScope.launch {
             observeConnectivity().collect { online ->
@@ -89,7 +75,6 @@ class DiscoverViewModel(
                 _state.update { it.copy(isOffline = !online) }
                 if (online && wasOffline) {
                     loadEvents(_state.value.selectedTab)
-                    loadQuote()
                 }
             }
         }
